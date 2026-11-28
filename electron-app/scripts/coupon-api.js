@@ -393,15 +393,11 @@ function refreshCouponSortIndicators() {
         const key = String(btn.getAttribute("data-sort-key") || "");
         const indicator = btn.querySelector(".accounts-sort-indicator");
         if (!indicator) return;
-        if (key === couponSort.key) {
-            indicator.textContent = couponSort.dir === "desc" ? "▼" : "▲";
-            btn.classList.add("font-extrabold");
-            btn.classList.add("text-white");
-        } else {
-            indicator.textContent = "";
-            btn.classList.remove("font-extrabold");
-            btn.classList.remove("text-white");
-        }
+        const active = key === couponSort.key;
+        indicator.textContent = active ? (couponSort.dir === "desc" ? "▼" : "▲") : "";
+        // Active look comes from th[aria-sort] in main.css (same as the other staff tables)
+        const th = btn.closest("th");
+        if (th) th.setAttribute("aria-sort", active ? (couponSort.dir === "desc" ? "descending" : "ascending") : "none");
     });
 }
 
@@ -449,26 +445,31 @@ function renderCouponsTable(page = 1) {
         .slice(pageStart, pageStart + COUPONS_PER_PAGE)
         .map((c) => {
             const expired = isCouponExpired(c);
-            const expires = c.expires_at ? new Date(c.expires_at).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" }) : "—";
-            const maxDisc =
-                c.max_discount_amount != null
-                    ? `₱${Number(c.max_discount_amount).toLocaleString()}`
-                    : "—";
-            const val =
-                c.discount_type === "percent"
-                    ? `${c.discount_value}%`
-                    : `₱${Number(c.discount_value).toLocaleString()}`;
-            const expClass = expired ? " coupon-expired-text" : "";
+            const money = (v) => `₱${Number(v).toLocaleString()}`;
+            const sub = (text, cls = "") => `<span class="coupon-sub${cls}">${text}</span>`;
+            // Discount: "10% off" + optional cap under it
+            const discount =
+                (c.discount_type === "percent" ? `${c.discount_value}% off` : `${money(c.discount_value)} off`) +
+                (c.max_discount_amount != null ? sub(`up to ${money(c.max_discount_amount)}`) : "");
+            // Uses: "2 of 10" + what's left, or "2 used" + "No limit"
+            const used = Number(c.times_used ?? 0);
+            const limit = c.use_limit;
+            const uses =
+                limit != null
+                    ? `${used} of ${limit}` + sub(used >= limit ? "Limit reached" : `${limit - used} left`, used >= limit ? " is-warn" : "")
+                    : `${used} used` + sub("No limit");
+            // Expires: date (+ "Expired") or a muted "Never"
+            const expires = c.expires_at
+                ? new Date(c.expires_at).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" }) +
+                  (expired ? sub("Expired", " is-warn") : "")
+                : '<span class="coupon-never">Never</span>';
             return `
                 <tr>
-                    <td class="px-4 py-3 heigen-td-strong">${escapeHtml(c.code)}</td>
-                    <td class="coupon-col-center px-4 py-3">${c.discount_type}</td>
-                    <td class="coupon-col-center px-4 py-3 tabular-nums">${val}</td>
-                    <td class="coupon-col-center px-4 py-3 tabular-nums">${c.use_limit ?? "—"}</td>
-                    <td class="coupon-col-center px-4 py-3 tabular-nums">${maxDisc}</td>
-                    <td class="coupon-col-center px-4 py-3${expClass}">${expires}</td>
-                    <td class="coupon-col-center px-4 py-3 tabular-nums">${c.times_used ?? 0}</td>
-                    <td class="px-4 py-3 whitespace-nowrap">
+                    <td class="px-4 py-3 heigen-td-strong coupon-code">${escapeHtml(c.code)}</td>
+                    <td class="px-4 py-3">${discount}</td>
+                    <td class="px-4 py-3 tabular-nums">${uses}</td>
+                    <td class="px-4 py-3 whitespace-nowrap${expired ? " coupon-expired-text" : ""}">${expires}</td>
+                    <td class="is-actions px-4 py-3">
                         <button type="button" onclick="openEditModal(${c.id})" class="heigen-table-action">Edit</button>
                         <button type="button" onclick="openHistoryModal(${c.id})" class="heigen-table-action">History</button>
                         <button type="button" onclick="openSendModal(${c.id})" class="heigen-table-action">Send</button>
@@ -757,10 +758,10 @@ function renderHistoryRecipients(page = 1) {
             return `<tr class="border-b border-[color:var(--heigen-border-ui)]">
                 <td class="px-3 py-2"><a href="customer-details.html?id=${cid}" class="staff-nested-table-link">${name || "—"}</a></td>
                 <td class="px-3 py-2">${email || "—"}</td>
-                <td class="px-3 py-2 text-center">${formatCouponDateTime(r.sent_at)}</td>
-                <td class="px-3 py-2 text-center">${formatCouponDateTime(r.email_sent_at)}</td>
+                <td class="px-3 py-2 whitespace-nowrap">${formatCouponDateTime(r.sent_at)}</td>
+                <td class="px-3 py-2 whitespace-nowrap">${formatCouponDateTime(r.email_sent_at)}</td>
                 <td class="px-3 py-2">${src}</td>
-                <td class="px-3 py-2 text-center tabular-nums">${r.times_used ?? 0}</td>
+                <td class="px-3 py-2 text-right tabular-nums">${r.times_used ?? 0}</td>
             </tr>`;
         }).join("");
     }
@@ -786,11 +787,11 @@ function renderHistoryRedemptions(page = 1) {
             return `<tr class="border-b border-[color:var(--heigen-border-ui)]">
                 <td class="px-3 py-2"><a href="customer-details.html?id=${cid}" class="staff-nested-table-link">${name || "—"}</a></td>
                 <td class="px-3 py-2">${email || "—"}</td>
-                <td class="px-3 py-2 text-center">${formatCouponDateTime(r.used_at)}</td>
-                <td class="px-3 py-2 text-center tabular-nums">₱${Number(r.discount_amount).toLocaleString()}</td>
-                <td class="px-3 py-2 text-center">${sessionCell}</td>
+                <td class="px-3 py-2 whitespace-nowrap">${formatCouponDateTime(r.used_at)}</td>
+                <td class="px-3 py-2 text-right tabular-nums">₱${Number(r.discount_amount).toLocaleString()}</td>
+                <td class="px-3 py-2 whitespace-nowrap">${sessionCell}</td>
                 <td class="px-3 py-2">${escapeHtml(pkg)}</td>
-                <td class="px-3 py-2 text-center font-mono tabular-nums">#${bid}</td>
+                <td class="px-3 py-2 tabular-nums">#${bid}</td>
             </tr>`;
         }).join("");
     }

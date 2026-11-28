@@ -96,20 +96,20 @@
                             <th class="ma-th ma-th--status px-3 py-3.5 text-center align-bottom whitespace-nowrap">
                                 <button type="button" class="accounts-sort-btn customer-sort-btn customer-sort-btn--on-teal" data-sort-key="status"><span class="customer-sort-btn__label">Status</span><span class="customer-sort-btn__hint accounts-sort-indicator" aria-hidden="true"></span></button>
                             </th>
-                            <th class="ma-th ma-th--phone px-4 py-3.5 text-center align-bottom whitespace-nowrap">
+                            <th class="ma-th ma-th--phone px-4 py-3.5 text-left align-bottom whitespace-nowrap">
                                 <button type="button" class="accounts-sort-btn customer-sort-btn customer-sort-btn--on-teal" data-sort-key="phone"><span class="customer-sort-btn__label">Phone</span><span class="customer-sort-btn__hint accounts-sort-indicator" aria-hidden="true"></span></button>
                             </th>
-                            <th class="ma-th ma-th--nickname px-4 py-3.5 text-center align-bottom whitespace-nowrap">
+                            <th class="ma-th ma-th--nickname px-4 py-3.5 text-left align-bottom whitespace-nowrap">
                                 <button type="button" class="accounts-sort-btn customer-sort-btn customer-sort-btn--on-teal" data-sort-key="nickname"><span class="customer-sort-btn__label">Nickname</span><span class="customer-sort-btn__hint accounts-sort-indicator" aria-hidden="true"></span></button>
                             </th>
-                            <th class="ma-th ma-th--actions px-4 py-3.5 text-right align-bottom whitespace-nowrap font-semibold text-[12px] tracking-wide">Actions</th>
+                            <th class="ma-th ma-th--actions is-actions px-4 py-3.5 text-right align-bottom whitespace-nowrap font-semibold text-[12px] tracking-wide">Actions</th>
                         </tr>
                     </thead>
                     <tbody id="accountsBody"></tbody>
                 </table>
             </div>
-            <div id="accountsEmpty" class="hidden mt-4 heigen-surface rounded-2xl p-8 text-center staff-muted-text font-semibold">
-                No matching accounts found.
+            <div id="accountsEmpty" class="hidden mt-4 heigen-surface rounded-2xl">
+                <div class="hg-empty"><div class="hg-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg></div><div class="hg-empty-title">No matching accounts</div><div class="hg-empty-text">Try another search, or clear it to see every staff and admin login.</div></div>
             </div>
             </div>
             <!-- Create Staff Modal -->

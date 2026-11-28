@@ -236,15 +236,11 @@ function refreshSortIndicators() {
         const key = String(btn.getAttribute("data-sort-key") || "");
         const indicator = btn.querySelector(".accounts-sort-indicator");
         if (!indicator) return;
-        if (key === accountSort.key) {
-            indicator.textContent = accountSort.dir === "desc" ? "▼" : "▲";
-            btn.classList.add("font-extrabold");
-            btn.classList.add("text-white");
-        } else {
-            indicator.textContent = "";
-            btn.classList.remove("font-extrabold");
-            btn.classList.remove("text-white");
-        }
+        const active = key === accountSort.key;
+        indicator.textContent = active ? (accountSort.dir === "desc" ? "▼" : "▲") : "";
+        // Active look comes from th[aria-sort] in main.css (same as the other staff tables)
+        const th = btn.closest("th");
+        if (th) th.setAttribute("aria-sort", active ? (accountSort.dir === "desc" ? "descending" : "ascending") : "none");
     });
 }
 
@@ -352,7 +348,7 @@ async function loadManagedAccounts() {
                 return `<tr class="manage-account-row">
                     <td class="ma-td ma-td--name px-4 py-4 align-middle">
                         <div class="manage-account-name-cell">
-                            <img class="manage-account-avatar" src="${avatarSrc}" width="40" height="40" alt="" loading="lazy" />
+                            <img class="manage-account-avatar" src="${avatarSrc}" width="32" height="32" alt="" loading="lazy" />
                             <span class="manage-account-name-text">${maEscape(name)}</span>
                         </div>
                     </td>
@@ -360,9 +356,9 @@ async function loadManagedAccounts() {
                     <td class="ma-td ma-td--email px-4 py-4 align-middle" title="${maEscape(acc.email || "")}">${maEscape(acc.email || "—")}</td>
                     <td class="ma-td ma-td--role px-3 py-4 align-middle text-center">${roleBadge(acc.role)}</td>
                     <td class="ma-td ma-td--status px-3 py-4 align-middle text-center">${activeBadge}</td>
-                    <td class="ma-td ma-td--phone px-4 py-4 align-middle text-center tabular-nums">${maEscape(acc.profile?.phone_number || "—")}</td>
-                    <td class="ma-td ma-td--nickname px-4 py-4 align-middle text-center">${maEscape(acc.profile?.nickname || "—")}</td>
-                    <td class="ma-td ma-td--actions px-4 py-4 align-middle">
+                    <td class="ma-td ma-td--phone px-4 py-4 align-middle tabular-nums">${maEscape(acc.profile?.phone_number || "—")}</td>
+                    <td class="ma-td ma-td--nickname px-4 py-4 align-middle">${maEscape(acc.profile?.nickname || "—")}</td>
+                    <td class="ma-td ma-td--actions is-actions px-4 py-4 align-middle">
                         <div class="manage-account-actions">
                         <button type="button" onclick="openAccountModal(${acc.id})" class="manage-account-action-link">Edit</button>
                         ${canDelete ? `<button type="button" onclick="deleteManagedAccount(${acc.id})" class="manage-account-action-link manage-account-action-link--danger">Delete</button>` : ""}

@@ -1250,7 +1250,7 @@ function formatRenewalRateDisplay(c) {
 function formatLoyaltyPointsDisplay(c) {
     const n = Number(c.loyaltyPoints);
     const v = Number.isFinite(n) ? n : 0;
-    return `<span class="${v > 0 ? "" : "customer-cell-muted"}">${v.toFixed(1)}</span><span class="customer-cell-unit"> pts</span>`;
+    return `<span class="${v > 0 ? "" : "customer-cell-muted"}">${Number.isInteger(v) ? v.toLocaleString("en-PH") : v.toLocaleString("en-PH", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span><span class="customer-cell-unit"> pts</span>`;
 }
 
 /** Up to two initials for the name avatar ("Ana Cruz" -> "AC"). */
@@ -1360,7 +1360,7 @@ function renderTable() {
               </td>`;
             }
             cells += `
-          <td class="customer-td customer-td--id px-3 py-3 text-center align-middle tabular-nums"><span class="customer-cell-muted">#</span>${c.id}</td>
+          <td class="customer-td customer-td--id px-3 py-3 align-middle tabular-nums"><span class="customer-cell-muted">#</span>${c.id}</td>
           <td class="customer-td customer-td--name pl-4 pr-2 py-3 align-middle"${_cellTitleAttr(c.name)}>
             <span class="customer-name-cell">
               <span class="customer-avatar" aria-hidden="true">${cdEscape(customerInitials(c.name))}</span>
@@ -1368,10 +1368,10 @@ function renderTable() {
             </span>
           </td>
           <td class="customer-td customer-td--email pl-2 pr-4 py-3 align-middle"${_cellTitleAttr(c.email)}>${cdEscape(c.email ?? "")}</td>
-          <td class="customer-td customer-td--contact px-4 py-3 text-center align-middle tabular-nums"${_cellTitleAttr(c.contactNo)}>${String(c.contactNo ?? "").trim() ? cdEscape(c.contactNo) : '<span class="customer-cell-muted">—</span>'}</td>
+          <td class="customer-td customer-td--contact px-4 py-3 align-middle tabular-nums"${_cellTitleAttr(c.contactNo)}>${String(c.contactNo ?? "").trim() ? cdEscape(c.contactNo) : '<span class="customer-cell-muted">—</span>'}</td>
           <td class="customer-td customer-td--consent px-2 py-3 text-center align-middle">${consentBadgeHtml(c)}</td>
-          <td class="customer-td customer-td--renewal px-2 py-3 text-center align-middle tabular-nums">${formatRenewalRateDisplay(c)}</td>
-          <td class="customer-td customer-td--points px-2 py-3 text-center align-middle tabular-nums">
+          <td class="customer-td customer-td--renewal is-num px-2 py-3 align-middle">${formatRenewalRateDisplay(c)}</td>
+          <td class="customer-td customer-td--points is-num px-2 py-3 align-middle">
             <span class="customer-points-cell">
               <span>${formatLoyaltyPointsDisplay(c)}</span>
               ${window.loyaltyClaim.canClaim(c, pageState.packages, pageState.loyaltySettings)
@@ -1379,7 +1379,7 @@ function renderTable() {
                   : ""}
             </span>
           </td>
-          <td class="customer-td customer-td--bookings px-2 py-3 text-center align-middle tabular-nums"><span class="${Number(c.bookings) > 0 ? "" : "customer-cell-muted"}">${Number(c.bookings) || 0}</span></td>
+          <td class="customer-td customer-td--bookings is-num px-3 py-3 align-middle"><span class="${Number(c.bookings) > 0 ? "" : "customer-cell-muted"}">${Number(c.bookings) || 0}</span></td>
           <td class="customer-td customer-td--actions py-3 align-middle">
             <button type="button" class="customer-row-open" onclick="navigateToCustomerDetails(${c.id})" aria-label="View customer ${c.id}" title="View details">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>

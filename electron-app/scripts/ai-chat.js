@@ -1,6 +1,7 @@
 // Floating "Ask AI" assistant (ADMIN/OWNER only). Needs api-client.js and staff-auth.js.
 // Topic tabs pick which data the AI gets (any topic works from any page); each topic keeps
-// its own conversation until "New chat".
+// its own conversation until "New chat". Chats live in sessionStorage, so they survive
+// moving between pages (each page is its own frame) and are gone when the app closes.
 // All AI text is rendered with textContent (never innerHTML).
 (function initAiChat() {
     if (!window.staffAuth?.isAdminOrOwner() || !window.apiClient?.ai) return;
@@ -50,8 +51,36 @@
         },
     };
     let topic = document.currentScript?.dataset.page in PAGES ? document.currentScript.dataset.page : "packages";
-    // topic -> { history: [{role, content}], log: element }; created on first visit
+    // topic -> { history: [{role, content}] sent to the AI, items: what the log shows, log: element }
     const chats = {};
+    const STORE_KEY = "heigenAiChat";
+    let restoring = false;
+    // Saved chats belong to one login: another user on this window never sees them.
+    const who = () => {
+        const u = window.staffAuth.getSessionUser?.() || {};
+        return String(u.id ?? u.username ?? "");
+    };
+    function loadStore() {
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(STORE_KEY) || "null");
+            return saved && saved.owner === who() ? saved : null;
+        } catch (_) {
+            return null;
+        }
+    }
+    function saveStore() {
+        refreshFab();
+        if (restoring) return;
+        const data = {};
+        for (const [k, c] of Object.entries(chats)) {
+            if (c.items.length) data[k] = { history: c.history, items: c.items };
+        }
+        try {
+            const next = JSON.stringify({ owner: who(), topic, open: panel.matches(":popover-open"), chats: data });
+            // Unchanged state: skip, so other pages are not woken up for nothing
+            if (sessionStorage.getItem(STORE_KEY) !== next) sessionStorage.setItem(STORE_KEY, next);
+        } catch (_) {} // storage full or blocked: chat still works, just is not kept
+    }
     const css = document.createElement("style");
     css.textContent = `
       #aiChatFab { position: fixed; right: 20px; bottom: 20px; z-index: 50; border-radius: 999px;
@@ -120,16 +149,49 @@
         chats[topic].log.remove();
         delete chats[topic];
         showTopic(topic);
+        saveStore();
     });
-    const close = document.createElement("button");
-    close.type = "button";
-    close.className = "ai-head-btn";
-    close.textContent = "✕";
-    close.setAttribute("aria-label", "Close");
-    close.style.fontSize = "15px";
-    close.setAttribute("popovertarget", "aiChatPanel");
-    close.setAttribute("popovertargetaction", "hide");
-    head.append(title, newChat, close);
+    // Minimize only hides the panel; the conversation stays (use "New chat" to clear it).
+    const minimize = document.createElement("button");
+    minimize.type = "button";
+    minimize.className = "ai-head-btn";
+    minimize.textContent = "–";
+    minimize.title = "Minimize (your chat is kept)";
+    minimize.setAttribute("aria-label", "Minimize assistant");
+    minimize.style.cssText = "font-size:20px;line-height:1;padding:0 10px 4px;";
+    minimize.setAttribute("popovertarget", "aiChatPanel");
+    minimize.setAttribute("popovertargetaction", "hide");
+    // Close = hide and clear every topic's chat (asks first when there is something to lose).
+    const closeAll = document.createElement("button");
+    closeAll.type = "button";
+    closeAll.className = "ai-head-btn";
+    closeAll.textContent = "✕";
+    closeAll.title = "Close and clear all chats";
+    closeAll.setAttribute("aria-label", "Close assistant and clear all chats");
+    closeAll.style.fontSize = "15px";
+    closeAll.addEventListener("click", async () => {
+        const hasChats = Object.values(chats).some((c) => c.items.length);
+        panel.hidePopover(); // the panel sits in the top layer and would cover the confirm dialog
+        if (hasChats && typeof window.heigenConfirm === "function") {
+            const ok = await window.heigenConfirm("Close the assistant and clear all chats? This cannot be undone.", {
+                title: "Clear all chats",
+                confirmText: "Clear chats",
+                cancelText: "Keep chats",
+                dangerous: true,
+            });
+            if (!ok) {
+                panel.showPopover();
+                return;
+            }
+        }
+        for (const k of Object.keys(chats)) {
+            chats[k].log.remove();
+            delete chats[k];
+        }
+        showTopic(topic);
+        saveStore();
+    });
+    head.append(title, newChat, minimize, closeAll);
 
     // Topic switcher: which assistant (and which studio data) the next question goes to.
     const tabs = document.createElement("div");
@@ -141,7 +203,10 @@
         b.type = "button";
         b.dataset.topic = key;
         b.textContent = PAGES[key].tab;
-        b.addEventListener("click", () => showTopic(key));
+        b.addEventListener("click", () => {
+            showTopic(key);
+            saveStore();
+        });
         tabs.append(b);
     }
 
@@ -179,21 +244,72 @@
 
     panel.append(head, tabs, logSlot, chips, form, disclaimer);
     document.body.append(fab, panel);
-    showTopic(topic);
+    panel.addEventListener("toggle", () => {
+        // Hidden logs cannot scroll, so jump to the latest message once the panel is visible
+        const log = chats[topic]?.log;
+        if (log && panel.matches(":popover-open")) log.scrollTop = log.scrollHeight;
+        saveStore();
+    });
+    restoreFromStore();
+
+    // FAB says when a conversation is waiting behind it.
+    function refreshFab() {
+        const active = Object.values(chats).some((c) => c.items.length);
+        fab.textContent = active ? "✨ Continue chat" : "✨ Ask AI";
+    }
+
+    // Rebuild every topic's log from sessionStorage (page load, or another page changed it).
+    function restoreFromStore() {
+        restoring = true;
+        const saved = loadStore();
+        for (const k of Object.keys(chats)) {
+            chats[k].log.remove();
+            delete chats[k];
+        }
+        if (saved) {
+            for (const [k, c] of Object.entries(saved.chats || {})) {
+                if (!PAGES[k]) continue;
+                ensureChat(k);
+                chats[k].history = Array.isArray(c.history) ? c.history : [];
+                for (const item of Array.isArray(c.items) ? c.items : []) replayItem(chats[k], item);
+            }
+            if (saved.topic in PAGES) topic = saved.topic;
+        }
+        showTopic(topic);
+        const open = panel.matches(":popover-open");
+        if (saved?.open && !open) panel.showPopover();
+        else if (saved && !saved.open && open) panel.hidePopover();
+        restoring = false;
+        refreshFab();
+    }
+
+    function replayItem(chat, item) {
+        chat.items.push(item);
+        if (item.draft) addDraft(chat.log, item.draft);
+        else addMessage(chat.log, item.role === "user" ? "user" : "assistant", item.text);
+    }
+
+    // Another page saved a newer chat: show it here too (skip while a reply is on its way).
+    window.addEventListener("storage", (e) => {
+        if (e.key === STORE_KEY && !sendBtn.disabled) restoreFromStore();
+    });
+
+    function ensureChat(key) {
+        if (chats[key]) return;
+        const log = document.createElement("div");
+        log.className = "ai-chat-log";
+        log.setAttribute("aria-live", "polite");
+        chats[key] = { history: [], items: [], log };
+        logSlot.append(log);
+        addMessage(log, "assistant", PAGES[key].greeting);
+    }
 
     function showTopic(key) {
         topic = key;
         const page = PAGES[key];
         title.textContent = page.title;
         for (const b of tabs.children) b.setAttribute("aria-pressed", String(b.dataset.topic === key));
-        if (!chats[key]) {
-            const log = document.createElement("div");
-            log.className = "ai-chat-log";
-            log.setAttribute("aria-live", "polite");
-            chats[key] = { history: [], log };
-            logSlot.append(log);
-            addMessage(log, "assistant", page.greeting);
-        }
+        ensureChat(key);
         for (const t of Object.keys(chats)) chats[t].log.hidden = t !== key;
         // Starter questions only until the first question in this topic.
         chips.replaceChildren();
@@ -339,24 +455,32 @@
         if (!content || sendBtn.disabled) return;
         // Capture this topic's chat: the reply lands here even if the owner switches tabs meanwhile.
         const key = topic;
-        const { history, log } = chats[key];
+        const chat = chats[key];
+        const { history, log } = chat;
         input.value = "";
         chips.hidden = true;
         addMessage(log, "user", content);
         history.push({ role: "user", content });
-        sendBtn.disabled = newChat.disabled = true;
+        chat.items.push({ role: "user", text: content });
+        sendBtn.disabled = newChat.disabled = closeAll.disabled = true;
         const thinking = addMessage(log, "assistant", "Thinking…");
         try {
             const { reply, package_draft } = await window.apiClient.ai.packageChat(history.slice(-8), key);
             fillReply(thinking, reply);
             log.scrollTop = log.scrollHeight;
             history.push({ role: "assistant", content: reply.slice(0, 1500) });
-            if (package_draft) addDraft(log, package_draft);
+            chat.items.push({ role: "assistant", text: reply });
+            if (package_draft) {
+                addDraft(log, package_draft);
+                chat.items.push({ draft: package_draft });
+            }
         } catch (_) {
             history.pop(); // let the owner retry the same question
+            chat.items.pop();
             thinking.textContent = window.apiClient.ai.unavailableLine();
         } finally {
-            sendBtn.disabled = newChat.disabled = false;
+            sendBtn.disabled = newChat.disabled = closeAll.disabled = false;
+            saveStore();
             input.focus();
         }
     }

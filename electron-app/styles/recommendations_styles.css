@@ -903,10 +903,15 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    background: var(--heigen-field-muted-well-bg);
-    color: var(--heigen-table-text-accent);
-    font-weight: 700;
+    /* Same brand header as the other staff tables */
+    background: var(--heigen-table-header-bg);
+    color: #fff;
+    font-weight: 600;
 }
+
+.model-metrics-table .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+.model-metrics-table tbody tr:nth-child(even) { background: var(--heigen-table-stripe-a); }
+.model-metrics-table tbody tr:hover { background: var(--heigen-table-hover); }
 
 /* ==================== VIEW BUTTONS (if not styled elsewhere) ==================== */
 .view-button {

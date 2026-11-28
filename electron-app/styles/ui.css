@@ -81,14 +81,13 @@
 }
 
 /* ---------- Missing-value cells ("—"), marked by ui-kit.js ---------------- */
-/* !important: beats per-table text-left utilities and column rules */
+/* Dimmed only: the dash keeps its column's alignment (text left, numbers right) */
 td.hg-td-empty {
-    text-align: center !important;
+    color: var(--heigen-table-text-muted, #445b66);
+    opacity: 0.7;
 }
 
 /* Centered columns: header label + sort arrow centered like the cells under them */
-.coupon-col-center { text-align: center; }
-.coupon-col-center .customer-sort-btn,
 th.text-center .customer-sort-btn { justify-content: center; }
 
 /* ---------- AI disclaimer: same line under every AI feature --------------- */
@@ -776,7 +775,8 @@ button[aria-busy="true"]::after {
 .hg-sales-table { table-layout: fixed; min-width: 640px; } /* wrapper scrolls on narrow screens */
 .hg-sales-table th,
 .hg-sales-table td {
-    padding: 0.55rem 0.75rem;
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -785,28 +785,6 @@ button[aria-busy="true"]::after {
 .hg-sales-table tbody td:first-child { font-weight: 600; color: var(--heigen-table-text-strong); }
 [data-theme="dark"] .hg-sales-table tbody td:first-child { color: var(--heigen-text, #edf0f3); }
 
-.hg-sort-btn {
-    all: unset;
-    cursor: pointer;
-    font: inherit;
-    color: inherit;
-    white-space: nowrap;
-}
-.hg-sort-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }
-/* Fixed-width arrow box so the header text never shifts when the arrow changes */
-.hg-sort-btn::after {
-    content: "↕";
-    display: inline-block;
-    width: 1em;
-    margin-left: 0.25em;
-    text-align: center;
-    opacity: 0.45;
-}
-/* Number columns: arrow on the left so the label lines up with the right-aligned values */
-th.text-right .hg-sort-btn { display: inline-flex; flex-direction: row-reverse; }
-th.text-right .hg-sort-btn::after { margin-left: 0; margin-right: 0.25em; }
-th[aria-sort="ascending"] .hg-sort-btn::after { content: "▲"; opacity: 1; }
-th[aria-sort="descending"] .hg-sort-btn::after { content: "▼"; opacity: 1; }
 
 .hg-kpi {
     position: relative;

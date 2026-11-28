@@ -113,24 +113,24 @@
         var purgeBtn = canDevPurgePermanent()
             ? '<button type="button" onclick="' +
               purgeFn +
-              '" class="recycle-purge-dev-btn inline-flex min-h-[30px] items-center rounded-full border border-red-400 px-3 py-1 text-[11px] font-bold text-red-700 hover:bg-red-50" title="Dev account only — cannot be undone">Purge (Dev)</button>'
+              '" class="recycle-purge-dev-btn heigen-table-action heigen-table-action--danger" title="Dev account only — cannot be undone">Purge (Dev)</button>'
             : "";
         return (
             "<tr>" +
-            '<td class="px-4 py-3 align-top heigen-td-strong">' +
+            '<td class="px-4 py-3 heigen-td-strong">' +
             escapeHtml(primary) +
             "</td>" +
-            '<td class="px-4 py-3 align-top text-xs">' +
+            '<td class="px-4 py-3">' +
             escapeHtml(secondary || "") +
             "</td>" +
-            '<td class="px-4 py-3 align-top text-center text-xs whitespace-nowrap">' +
+            '<td class="px-4 py-3 whitespace-nowrap">' +
             formatWhen(deletedAt) +
             "</td>" +
-            '<td class="px-4 py-3 align-top text-right whitespace-nowrap">' +
+            '<td class="is-actions px-4 py-3">' +
             (api
                 ? '<button type="button" onclick="' +
                   restoreFn +
-                  '" class="staff-btn-primary mr-1 inline-flex min-h-[30px] items-center rounded-full px-3 py-1 text-[11px] font-bold shadow-sm">Restore</button>' +
+                  '" class="heigen-table-action heigen-table-action--primary">Restore</button>' +
                   purgeBtn
                 : "") +
             "</td>" +
@@ -167,13 +167,15 @@
             escapeHtml(title) +
             "</p>" +
             '<div class="heigen-surface overflow-x-auto max-w-full heigen-table-wrap rounded-2xl shadow-sm">' +
-            '<table class="w-full min-w-[560px] text-sm text-left heigen-table">' +
+            '<table class="w-full min-w-[560px] text-sm text-left heigen-table recycle-table">' +
+            // Same widths in every section so the columns line up down the page
+            '<colgroup><col style="width:26%"><col style="width:36%"><col style="width:20%"><col style="width:18%"></colgroup>' +
             '<thead class="text-white">' +
             "<tr>" +
             '<th class="px-4 py-3 text-left">Item</th>' +
             '<th class="px-4 py-3 text-left">Details</th>' +
-            '<th class="px-4 py-3 text-center">Removed</th>' +
-            '<th class="px-4 py-3 text-right">Actions</th>' +
+            '<th class="px-4 py-3 text-left">Removed</th>' +
+            '<th class="is-actions px-4 py-3">Actions</th>' +
             "</tr></thead>" +
             "<tbody>" +
             rowsHtml +

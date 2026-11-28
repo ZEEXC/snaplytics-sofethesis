@@ -70,7 +70,11 @@
     --heigen-table-stripe-a: rgba(249, 252, 253, 0.97);
     --heigen-table-stripe-b: rgba(255, 255, 255, 0.98);
     /* Thead — fixed brand teal (not --heigen-teal in dark, which is sky accent) */
-    --heigen-table-header-bg: var(--heigen-brand, #165166);
+    /* Light table headers: pale tint, grey caps labels, brand color for the sorted column */
+    --heigen-table-header-bg: #f1f6f8;
+    --heigen-table-header-fg: #5c727d;
+    --heigen-table-header-fg-active: var(--heigen-brand, #165166);
+    --heigen-table-line: #e3ebee;
     --heigen-table-hover: #eef5f7;
     --heigen-table-text-strong: #153947;
     --heigen-table-text-accent: var(--heigen-brand, #165166);
@@ -1167,6 +1171,23 @@ button.heigen-table-action--danger:hover {
 }
 
 /* Nested staff tables (modal histories — not .heigen-table) */
+/* Compact sibling of the shared table look, for tables inside modals */
+table.staff-nested-table { border-collapse: collapse; }
+table.staff-nested-table thead th {
+    height: 36px;
+    padding-top: 0;
+    padding-bottom: 0;
+    vertical-align: middle;
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+table.staff-nested-table tbody td { vertical-align: middle; }
+table.staff-nested-table tbody td { border-bottom: 1px solid var(--heigen-table-line); }
+table.staff-nested-table tbody tr:last-child td { border-bottom: 0; }
+table.staff-nested-table tbody tr:hover { background: var(--heigen-table-hover); }
 .staff-nested-table tbody td {
     color: var(--heigen-table-text-muted);
     font-size: 0.75rem;
@@ -1268,8 +1289,8 @@ thead.staff-thead-brand th {
 }
 
 .manage-account-avatar {
-    width: 40px;
-    height: 40px;
+    width: 32px;
+    height: 32px;
     border-radius: var(--heigen-radius-pill);
     object-fit: cover;
     flex-shrink: 0;
@@ -1345,29 +1366,113 @@ thead.staff-thead-brand th {
     color: #991b1b;
 }
 
-/* Zebra + hover — staff data tables (same tokens everywhere) */
-#couponsTable .heigen-table tbody tr:nth-child(even),
-#recycleSections .heigen-table tbody tr:nth-child(even),
-#accountsTableWrap .manage-accounts-table tbody tr.manage-account-row:nth-child(even),
-#logsTableWrap .action-logs-table tbody tr.action-log-row:nth-child(even),
-.customer-data-heigen-table tbody tr.customer-table-row:nth-child(even) {
-    background: var(--heigen-table-stripe-a);
+/* ── Shared staff table look ─────────────────────────────────────────────
+ * Every .heigen-table: one header height, one row rhythm, zebra + hover,
+ * text left / numbers right / status pills centered / actions right.
+ * `table.` prefix outranks per-page rules and Tailwind padding utilities. */
+table.heigen-table thead th {
+    height: 44px;
+    padding-top: 0;
+    padding-bottom: 0;
+    vertical-align: middle;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--heigen-table-line);
 }
 
-#couponsTable .heigen-table tbody tr:nth-child(odd),
-#recycleSections .heigen-table tbody tr:nth-child(odd),
-#accountsTableWrap .manage-accounts-table tbody tr.manage-account-row:nth-child(odd),
-#logsTableWrap .action-logs-table tbody tr.action-log-row:nth-child(odd),
-.customer-data-heigen-table tbody tr.customer-table-row:nth-child(odd) {
-    background: var(--heigen-table-stripe-b);
+table.heigen-table tbody td {
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
+    vertical-align: middle;
+    font-size: 0.8125rem;
 }
 
-#couponsTable .heigen-table tbody tr:hover,
-#recycleSections .heigen-table tbody tr:hover,
-#accountsTableWrap .manage-accounts-table tbody tr.manage-account-row:hover,
-#logsTableWrap .action-logs-table tbody tr.action-log-row:hover,
-.customer-data-heigen-table tbody tr.customer-table-row:hover {
-    background: var(--heigen-table-hover) !important;
+table.heigen-table tbody tr { background: transparent; }
+table.heigen-table tbody td { border-bottom: 1px solid var(--heigen-table-line); }
+table.heigen-table tbody tr:last-child td { border-bottom: 0; }
+table.heigen-table tbody tr:hover { background: var(--heigen-table-hover); }
+
+table.heigen-table .is-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+table.heigen-table .is-actions {
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* Sort buttons: right-aligned on number columns; active column bold with ▲/▼ */
+/* Arrow slot goes left of the label so the label's right edge lines up with the numbers */
+table.heigen-table th.is-num .customer-sort-btn {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+}
+table.heigen-table th.is-actions { text-align: right; }
+table.heigen-table th[aria-sort="ascending"] .customer-sort-btn,
+table.heigen-table th[aria-sort="descending"] .customer-sort-btn {
+    font-weight: 800;
+}
+/* Fixed arrow slot so labels never shift when the sort changes */
+table.heigen-table .customer-sort-btn__hint {
+    display: inline-block;
+    width: 0.9em;
+    min-width: 0.9em;
+    text-align: center;
+}
+
+/* Row actions: one compact outlined button style for every table */
+table.heigen-table button.heigen-table-action,
+table.heigen-table button.manage-account-action-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    margin: 0 0 0 0.35rem;
+    padding: 0 0.7rem;
+    border: 1px solid var(--heigen-border-ui, #d5e0e4);
+    border-radius: 999px;
+    background: var(--heigen-toolbar-surface-bg, #fff);
+    color: var(--heigen-table-text-accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+table.heigen-table button.heigen-table-action:first-child,
+table.heigen-table button.manage-account-action-link:first-child { margin-left: 0; }
+table.heigen-table button.heigen-table-action:hover,
+table.heigen-table button.manage-account-action-link:hover {
+    border-color: var(--heigen-table-text-accent);
+    background: color-mix(in srgb, var(--heigen-table-text-accent) 7%, transparent);
+    color: var(--heigen-table-text-accent);
+}
+table.heigen-table button.heigen-table-action:focus-visible,
+table.heigen-table button.manage-account-action-link:focus-visible {
+    outline: 2px solid var(--heigen-brand-bright, #1e7a96);
+    outline-offset: 2px;
+}
+table.heigen-table button.heigen-table-action--primary {
+    border-color: var(--heigen-brand, #165166);
+    background: var(--heigen-brand, #165166);
+    color: #fff;
+}
+table.heigen-table button.heigen-table-action--primary:hover {
+    background: var(--heigen-teal-dark, #0d3d4d);
+    color: #fff;
+}
+table.heigen-table button.heigen-table-action--danger,
+table.heigen-table button.manage-account-action-link--danger {
+    color: var(--heigen-btn-danger-fg);
+    border-color: color-mix(in srgb, var(--heigen-btn-danger-fg) 35%, transparent);
+}
+table.heigen-table button.heigen-table-action--danger:hover,
+table.heigen-table button.manage-account-action-link--danger:hover {
+    border-color: var(--heigen-btn-danger-fg);
+    background: color-mix(in srgb, var(--heigen-btn-danger-fg) 8%, transparent);
+    color: var(--heigen-btn-danger-fg);
 }
 
 .account-role-pill {
@@ -2236,3 +2341,84 @@ textarea.heigen-field {
     background: #fef3c7;
     color: #92400e;
 }
+
+/* ── Light header colors for every staff table ─────────────────────────────
+ * Old rules paint header text white (some with !important, some per theme);
+ * :root raises specificity so these win everywhere. */
+:root table.heigen-table thead,
+:root table.heigen-table thead th,
+:root table.staff-nested-table thead,
+:root table.staff-nested-table thead th,
+:root table.customer-import-preview-table thead th,
+:root table.booking-import-review-table thead th,
+:root table.model-metrics-table thead th {
+    background: var(--heigen-table-header-bg) !important;
+    color: var(--heigen-table-header-fg) !important;
+}
+:root table.staff-nested-table thead th,
+:root table.customer-import-preview-table thead th,
+:root table.booking-import-review-table thead th,
+:root table.model-metrics-table thead th {
+    font-weight: 600;
+    border-bottom: 1px solid var(--heigen-table-line);
+}
+:root table thead .customer-sort-btn {
+    color: var(--heigen-table-header-fg) !important;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+:root table thead .customer-sort-btn:hover {
+    background: color-mix(in srgb, var(--heigen-table-header-fg-active) 8%, transparent) !important;
+    color: var(--heigen-table-header-fg-active) !important;
+}
+:root table thead th[aria-sort="ascending"] .customer-sort-btn,
+:root table thead th[aria-sort="descending"] .customer-sort-btn,
+:root table thead .customer-sort-btn--active {
+    color: var(--heigen-table-header-fg-active) !important;
+    font-weight: 800;
+}
+:root table thead .customer-sort-btn:focus-visible {
+    outline: 2px solid var(--heigen-table-header-fg-active) !important;
+    outline-offset: 1px;
+}
+
+/* ── Coupons table ─────────────────────────────────────────────────────── */
+/* Tighter row buttons so all four actions fit beside 8 data columns */
+table.coupons-table button.heigen-table-action {
+    padding: 0 0.55rem;
+    margin-left: 0.25rem;
+}
+/* Code column stays put when the table scrolls sideways on narrow windows */
+table.coupons-table th:first-child,
+table.coupons-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #fff;
+    box-shadow: 1px 0 0 var(--heigen-table-line);
+}
+table.coupons-table thead th:first-child {
+    z-index: 2;
+    background: var(--heigen-table-header-bg) !important;
+}
+table.coupons-table tbody tr:hover td:first-child { background: var(--heigen-table-hover); }
+[data-theme="dark"] table.coupons-table td:first-child { background: var(--heigen-surface, #1e2529); }
+[data-theme="dark"] table.coupons-table tbody tr:hover td:first-child { background: color-mix(in srgb, #71aad0 10%, var(--heigen-surface, #1e2529)); }
+/* Code column is pinned, so no left-edge fade over it; keep the right fade as the "more columns" hint */
+#couponsTable[data-hg-scroller] { animation-name: none, hg-hide-fade-end; }
+/* Coupon cells: main value + small muted line under it ("up to ₱500", "No limit") */
+table.coupons-table td { line-height: 1.3; }
+table.coupons-table .coupon-code { letter-spacing: 0.02em; }
+table.coupons-table .coupon-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--heigen-table-header-fg);
+}
+table.coupons-table .coupon-sub.is-warn { color: var(--heigen-btn-danger-fg); font-weight: 600; }
+table.coupons-table .coupon-never { color: var(--heigen-table-header-fg); }
+/* Sort buttons have 4px inner padding: pull them out so header labels line up with the cell text below */
+table.heigen-table thead th:not(.is-num):not(.text-center) .customer-sort-btn { margin-left: -4px; width: calc(100% + 4px); }
+table.heigen-table thead th.is-num .customer-sort-btn { margin-right: -4px; width: calc(100% + 4px); }

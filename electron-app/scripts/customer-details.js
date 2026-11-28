@@ -666,14 +666,17 @@ function renderRecommendationRowsTable(details) {
     const rows = Array.isArray(details?.rows) ? details.rows : [];
     if (!columns.length || !rows.length) return "";
 
-    const head = columns.map((col) => `<th>${escapeHtml(col)}</th>`).join("");
+    // Numeric columns (judged by the first row) align right, like every other staff table.
+    const isNum = (col) => typeof rows[0][col] === "number";
+    const head = columns.map((col) => `<th${isNum(col) ? ' class="is-num"' : ""}>${escapeHtml(col)}</th>`).join("");
     const body = rows
         .map((row) => {
             const cells = columns
                 .map((col) => {
                     const value = row[col];
-                    if (typeof value === "number" && !Number.isInteger(value)) {
-                        return `<td>${escapeHtml(value.toFixed(6))}</td>`;
+                    if (typeof value === "number") {
+                        const text = Number.isInteger(value) ? value : value.toFixed(6);
+                        return `<td class="is-num">${escapeHtml(text)}</td>`;
                     }
                     return `<td>${escapeHtml(value)}</td>`;
                 })

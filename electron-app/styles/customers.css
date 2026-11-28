@@ -820,7 +820,7 @@ textarea.form-input {
 .customer-data-heigen-table .customer-th--points,
 .customer-data-heigen-table .customer-td--points { width: 8.5rem; }
 .customer-data-heigen-table .customer-th--bookings,
-.customer-data-heigen-table .customer-td--bookings { width: 6rem; }
+.customer-data-heigen-table .customer-td--bookings { width: 7rem; }
 
 .customer-data-heigen-table .customer-th--actions,
 .customer-data-heigen-table .customer-td--actions {
@@ -867,8 +867,7 @@ textarea.form-input {
     outline-offset: 1px;
 }
 
-.customer-data-heigen-table th.text-center .customer-sort-btn,
-.customer-data-heigen-table .customer-th--id .customer-sort-btn {
+.customer-data-heigen-table th.text-center .customer-sort-btn {
     justify-content: center;
 }
 

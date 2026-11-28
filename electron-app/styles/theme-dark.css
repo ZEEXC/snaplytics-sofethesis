@@ -40,7 +40,10 @@
     --heigen-table-stripe-a: rgba(17, 21, 24, 0.45);
     --heigen-table-stripe-b: rgba(30, 37, 41, 0.55);
     --heigen-table-hover: rgba(113, 170, 208, 0.1);
-    --heigen-table-header-bg: #165166;
+    --heigen-table-header-bg: #1b2327;
+    --heigen-table-header-fg: #9fb1bb;
+    --heigen-table-header-fg-active: #7dd3fc;
+    --heigen-table-line: rgba(255, 255, 255, 0.07);
     --heigen-table-text-strong: var(--heigen-text);
     --heigen-table-text-accent: var(--heigen-teal);
     --heigen-table-text-muted: #c8d0d5;
@@ -1544,8 +1547,8 @@
 }
 
 [data-theme="dark"] .model-metrics-table th {
-    background: rgba(22, 81, 102, 0.42);
-    color: var(--heigen-teal);
+    background: var(--heigen-table-header-bg);
+    color: #fff;
 }
 
 /* ── Shell kiosk modal (iframe + fallback) ── */

@@ -97,8 +97,8 @@
         return dt.toLocaleString("en-PH", {
             year: "numeric",
             month: "short",
-            day: "2-digit",
-            hour: "2-digit",
+            day: "numeric",
+            hour: "numeric",
             minute: "2-digit",
         });
     }
@@ -133,13 +133,9 @@
     function humanizeActionType(actionType) {
         if (!actionType) return "Unknown";
         if (ACTION_TYPE_LABELS[actionType]) return ACTION_TYPE_LABELS[actionType];
-        return String(actionType)
-            .split("_")
-            .filter(Boolean)
-            .map(function (part) {
-                return part.charAt(0).toUpperCase() + part.slice(1);
-            })
-            .join(" ");
+        // Sentence case, like the hand-written labels ("model_trained" -> "Model trained")
+        var text = String(actionType).split("_").filter(Boolean).join(" ").toLowerCase();
+        return text.charAt(0).toUpperCase() + text.slice(1);
     }
 
     function isHiddenActionType(actionType) {
@@ -186,7 +182,7 @@
                     "<td class='action-log-td action-log-td--time px-4 py-3.5 whitespace-nowrap tabular-nums'>" + escapeHtml(formatDateTime(row.created_at)) + "</td>",
                     "<td class='action-log-td action-log-td--actor px-4 py-3.5 whitespace-nowrap'>" + escapeHtml(row.actor_label || "System") + "</td>",
                     "<td class='action-log-td action-log-td--text px-4 py-3.5'>" + escapeHtml(row.action_text || "") + "</td>",
-                    "<td class='action-log-td action-log-td--type px-4 py-3.5 whitespace-nowrap'><span class='action-log-type-pill' title='" + escapeHtml(row.action_type || "") + "'>" + escapeHtml(row.action_type || "") + "</span></td>",
+                    "<td class='action-log-td action-log-td--type px-4 py-3.5 whitespace-nowrap'><span class='action-log-type-pill' title='" + escapeHtml(row.action_type || "") + "'>" + escapeHtml(humanizeActionType(row.action_type || "")) + "</span></td>",
                     "</tr>",
                 ].join("");
             })

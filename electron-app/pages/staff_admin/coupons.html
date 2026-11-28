@@ -35,7 +35,8 @@
         </div>
 
         <main class="staff-main flex-1 min-h-0">
-            <div class="max-w-[1029px] mx-auto w-full space-y-6 box-border">
+            <!-- Wider than other pages: the coupon table has 8 columns + 4 row actions -->
+            <div class="max-w-[1200px] mx-auto w-full space-y-6 box-border">
                 <div class="coupons-top-row">
                 <div class="staff-toolbar-surface space-y-2.5 coupons-promo-card">
                     <div class="min-w-0 space-y-0.5">
@@ -92,31 +93,23 @@
                 </div>
 
                 <div id="couponsTable" class="hidden heigen-surface overflow-x-auto max-w-full heigen-table-wrap rounded-2xl shadow-sm">
-                    <table class="w-full min-w-[880px] text-sm heigen-table coupons-table">
+                    <table class="w-full min-w-[720px] text-sm heigen-table coupons-table">
+                        <colgroup><col style="width:24%"><col style="width:20%"><col style="width:18%"><col style="width:17%"><col></colgroup>
                         <thead class="text-white sticky top-0 z-10">
                             <tr>
                                 <th class="text-left px-4 py-3 align-middle whitespace-nowrap">
                                     <button type="button" class="accounts-sort-btn customer-sort-btn customer-sort-btn--on-teal" data-sort-key="code"><span class="customer-sort-btn__label">Code</span><span class="customer-sort-btn__hint accounts-sort-indicator" aria-hidden="true"></span></button>
                                 </th>
-                                <th class="coupon-col-center px-4 py-3 align-middle whitespace-nowrap">
-                                    <button type="button" class="accounts-sort-btn customer-sort-btn customer-sort-btn--on-teal" data-sort-key="discount_type"><span class="customer-sort-btn__label">Type</span><span class="customer-sort-btn__hint accounts-sort-indicator" aria-hidden="true"></span></button>
+                                <th class="text-left px-4 py-3 align-middle whitespace-nowrap">
+                                    <button type="button" class="accounts-sort-btn customer-sort-btn customer-sort-btn--on-teal" data-sort-key="value"><span class="customer-sort-btn__label">Discount</span><span class="customer-sort-btn__hint accounts-sort-indicator" aria-hidden="true"></span></button>
                                 </th>
-                                <th class="coupon-col-center px-4 py-3 align-middle whitespace-nowrap">
-                                    <button type="button" class="accounts-sort-btn customer-sort-btn customer-sort-btn--on-teal" data-sort-key="value"><span class="customer-sort-btn__label">Value</span><span class="customer-sort-btn__hint accounts-sort-indicator" aria-hidden="true"></span></button>
+                                <th class="text-left px-4 py-3 align-middle whitespace-nowrap">
+                                    <button type="button" class="accounts-sort-btn customer-sort-btn customer-sort-btn--on-teal" data-sort-key="used"><span class="customer-sort-btn__label">Uses</span><span class="customer-sort-btn__hint accounts-sort-indicator" aria-hidden="true"></span></button>
                                 </th>
-                                <th class="coupon-col-center px-4 py-3 align-middle whitespace-nowrap">
-                                    <button type="button" class="accounts-sort-btn customer-sort-btn customer-sort-btn--on-teal" data-sort-key="use_limit"><span class="customer-sort-btn__label">Use Limit</span><span class="customer-sort-btn__hint accounts-sort-indicator" aria-hidden="true"></span></button>
-                                </th>
-                                <th class="coupon-col-center px-4 py-3 align-middle whitespace-nowrap">
-                                    <button type="button" class="accounts-sort-btn customer-sort-btn customer-sort-btn--on-teal" data-sort-key="max_discount"><span class="customer-sort-btn__label">Max Discount</span><span class="customer-sort-btn__hint accounts-sort-indicator" aria-hidden="true"></span></button>
-                                </th>
-                                <th class="coupon-col-center px-4 py-3 align-middle whitespace-nowrap">
+                                <th class="text-left px-4 py-3 align-middle whitespace-nowrap">
                                     <button type="button" class="accounts-sort-btn customer-sort-btn customer-sort-btn--on-teal" data-sort-key="expires"><span class="customer-sort-btn__label">Expires</span><span class="customer-sort-btn__hint accounts-sort-indicator" aria-hidden="true"></span></button>
                                 </th>
-                                <th class="coupon-col-center px-4 py-3 align-middle whitespace-nowrap">
-                                    <button type="button" class="accounts-sort-btn customer-sort-btn customer-sort-btn--on-teal" data-sort-key="used"><span class="customer-sort-btn__label">Used</span><span class="customer-sort-btn__hint accounts-sort-indicator" aria-hidden="true"></span></button>
-                                </th>
-                                <th class="text-left px-4 py-3 align-middle font-semibold text-[12px] tracking-wide">Actions</th>
+                                <th class="is-actions px-4 py-3 align-middle">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="couponsBody"></tbody>
@@ -554,10 +547,10 @@
                                 <tr>
                                     <th class="text-left px-3 py-2">Customer</th>
                                     <th class="text-left px-3 py-2">Email</th>
-                                    <th class="text-center px-3 py-2">Registered</th>
-                                    <th class="text-center px-3 py-2">Email sent</th>
+                                    <th class="text-left px-3 py-2">Registered</th>
+                                    <th class="text-left px-3 py-2">Email sent</th>
                                     <th class="text-left px-3 py-2">Source</th>
-                                    <th class="text-center px-3 py-2">Uses</th>
+                                    <th class="text-right px-3 py-2">Uses</th>
                                 </tr>
                             </thead>
                             <tbody id="historyRecipientsBody"></tbody>
@@ -574,11 +567,11 @@
                                 <tr>
                                     <th class="text-left px-3 py-2">Customer</th>
                                     <th class="text-left px-3 py-2">Email</th>
-                                    <th class="text-center px-3 py-2">Used at</th>
-                                    <th class="text-center px-3 py-2">Discount</th>
-                                    <th class="text-center px-3 py-2">Session</th>
+                                    <th class="text-left px-3 py-2">Used at</th>
+                                    <th class="text-right px-3 py-2">Discount</th>
+                                    <th class="text-left px-3 py-2">Session</th>
                                     <th class="text-left px-3 py-2">Package</th>
-                                    <th class="text-center px-3 py-2">Booking</th>
+                                    <th class="text-left px-3 py-2">Booking</th>
                                 </tr>
                             </thead>
                             <tbody id="historyRedemptionsBody"></tbody>

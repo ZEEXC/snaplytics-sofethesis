@@ -361,12 +361,12 @@
                             </colgroup>
                             <thead>
                                 <tr>
-                                    <th class="text-left" data-sort="name" aria-sort="none"><button type="button" class="hg-sort-btn">Package</button></th>
-                                    <th class="text-left" data-sort="category" aria-sort="none"><button type="button" class="hg-sort-btn">Category</button></th>
-                                    <th class="text-right" data-sort="bookings" aria-sort="none"><button type="button" class="hg-sort-btn">Bookings</button></th>
-                                    <th class="text-right" data-sort="revenue" aria-sort="descending"><button type="button" class="hg-sort-btn">Revenue</button></th>
-                                    <th class="text-right" data-sort="avg" aria-sort="none"><button type="button" class="hg-sort-btn">Avg / booking</button></th>
-                                    <th class="text-right" data-sort="share" aria-sort="none"><button type="button" class="hg-sort-btn">Share</button></th>
+                                    <th class="text-left" data-sort="name" aria-sort="none"><button type="button" class="hg-sort-btn customer-sort-btn customer-sort-btn--on-teal"><span class="customer-sort-btn__label">Package</span><span class="customer-sort-btn__hint" aria-hidden="true"></span></button></th>
+                                    <th class="text-left" data-sort="category" aria-sort="none"><button type="button" class="hg-sort-btn customer-sort-btn customer-sort-btn--on-teal"><span class="customer-sort-btn__label">Category</span><span class="customer-sort-btn__hint" aria-hidden="true"></span></button></th>
+                                    <th class="is-num" data-sort="bookings" aria-sort="none"><button type="button" class="hg-sort-btn customer-sort-btn customer-sort-btn--on-teal"><span class="customer-sort-btn__label">Bookings</span><span class="customer-sort-btn__hint" aria-hidden="true"></span></button></th>
+                                    <th class="is-num" data-sort="revenue" aria-sort="descending"><button type="button" class="hg-sort-btn customer-sort-btn customer-sort-btn--on-teal"><span class="customer-sort-btn__label">Revenue</span><span class="customer-sort-btn__hint" aria-hidden="true"></span></button></th>
+                                    <th class="is-num" data-sort="avg" aria-sort="none"><button type="button" class="hg-sort-btn customer-sort-btn customer-sort-btn--on-teal"><span class="customer-sort-btn__label">Avg / booking</span><span class="customer-sort-btn__hint" aria-hidden="true"></span></button></th>
+                                    <th class="is-num" data-sort="share" aria-sort="none"><button type="button" class="hg-sort-btn customer-sort-btn customer-sort-btn--on-teal"><span class="customer-sort-btn__label">Share</span><span class="customer-sort-btn__hint" aria-hidden="true"></span></button></th>
                                 </tr>
                             </thead>
                             <tbody id="salesTopPackages">
@@ -655,15 +655,18 @@
                     ? shown.map((p) => `<tr>
                         <td>${_escHtml(p.name)}</td>
                         <td>${_escHtml(p.category || "—")}</td>
-                        <td class="text-right">${count(p.bookings)}</td>
-                        <td class="text-right">${peso(p.revenue)}</td>
-                        <td class="text-right">${peso(p.avg)}</td>
-                        <td class="text-right">${p.share.toFixed(1)}%</td>
+                        <td class="is-num">${count(p.bookings)}</td>
+                        <td class="is-num">${peso(p.revenue)}</td>
+                        <td class="is-num">${peso(p.avg)}</td>
+                        <td class="is-num">${p.share.toFixed(1)}%</td>
                     </tr>`).join("")
                     : `<tr><td colspan="6" class="staff-muted-text">${q ? "No package matches the filter" : "No confirmed bookings in this range"}</td></tr>`;
 
                 document.querySelectorAll("#salesPkgTable th[data-sort]").forEach((th) => {
-                    th.setAttribute("aria-sort", th.dataset.sort === key ? (dir === "asc" ? "ascending" : "descending") : "none");
+                    const on = th.dataset.sort === key;
+                    th.setAttribute("aria-sort", on ? (dir === "asc" ? "ascending" : "descending") : "none");
+                    const hint = th.querySelector(".customer-sort-btn__hint");
+                    if (hint) hint.textContent = on ? (dir === "asc" ? "▲" : "▼") : "";
                 });
                 if (toggle) {
                     toggle.hidden = !!q || _salesPkg.rows.length <= SALES_PKG_LIMIT;
