@@ -12,7 +12,7 @@
 
 /* Full-width table on this page only (customers.css is scoped to Customer Data) */
 .main-content .page-wrapper {
-    max-width: min(100%, 1204px); /* ~10% narrower than 1560px */
+    max-width: min(100%, var(--hg-page-max, 90rem)); /* same cap as every other tab (ui.css) */
     width: 100%;
 }
 

@@ -174,16 +174,6 @@ body.auth-body--login {
     color: #1a1a1a;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-    }
-}
-
 /* Staff shell: alternate mark only when desktop sidebar is collapsed */
 .sidebar-logo-collapsed {
     display: none;
@@ -386,7 +376,7 @@ body.staff-body:has(> .main-content) > .main-content {
 
 /* ── Top header bar ── */
 .header {
-    min-height: 103px;
+    min-height: 72px;
     height: auto;
     background: linear-gradient(180deg, #fdfcfa 0%, #f3efe6 100%);
     border-bottom: 1px solid rgba(22, 81, 102, 0.07);
@@ -423,7 +413,8 @@ body.staff-body:has(> .main-content) > .main-content {
     justify-content: space-between;
     gap: 16px;
     padding: 0 clamp(1rem, 3.5vw, 1.75rem);
-    min-height: 103px;
+    /* One compact row: well under 12% of a laptop-height viewport */
+    min-height: 72px;
     height: auto;
     background: linear-gradient(180deg, #fdfcfa 0%, #f3efe6 100%);
     border-bottom: 1px solid rgba(22, 81, 102, 0.07);
@@ -435,7 +426,7 @@ body.staff-body:has(> .main-content) > .main-content {
 
 @media (max-width: 767px) {
     .main-content > .header {
-        min-height: 88px;
+        min-height: 60px;
     }
 }
 
@@ -458,7 +449,7 @@ body.staff-body:has(> .main-content) > .main-content {
 .header .header-title {
     margin: 0;
     font-weight: 800;
-    font-size: clamp(1.125rem, 2.2vw, 1.75rem);
+    font-size: clamp(1.125rem, 1.8vw, 1.5rem);
     color: var(--heigen-slate-deep);
     letter-spacing: -0.02em;
     line-height: 1.2;
@@ -491,7 +482,7 @@ body.staff-body:has(> .main-content) > .main-content {
 .staff-header-user-name,
 .header .header-user-name {
     font-weight: 700;
-    font-size: clamp(0.875rem, 1.5vw, 1.125rem);
+    font-size: clamp(0.8125rem, 1.2vw, 0.9375rem);
     color: var(--heigen-slate-deep);
     line-height: 1.2;
 }
@@ -499,15 +490,15 @@ body.staff-body:has(> .main-content) > .main-content {
 .staff-header-user-role,
 .header .header-user-role {
     font-weight: 600;
-    font-size: clamp(0.6875rem, 1.2vw, 0.875rem);
+    font-size: clamp(0.6875rem, 1vw, 0.75rem);
     color: var(--heigen-slate);
     line-height: 1.2;
 }
 
 .staff-header-avatar,
 .header .header-user-avatar {
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     object-fit: cover;
     flex-shrink: 0;
@@ -518,8 +509,8 @@ body.staff-body:has(> .main-content) > .main-content {
 @media (min-width: 1024px) {
     .staff-header-avatar,
     .header .header-user-avatar {
-        width: 61px;
-        height: 61px;
+        width: 44px;
+        height: 44px;
     }
 }
 
@@ -611,7 +602,7 @@ body.staff-body:has(> .main-content) > .main-content {
 }
 
 /* ── Staff sidebar links (icons + text; active = cream pill like Coupons) ── */
-.sidebar nav a.sidebar-nav-item {
+.sidebar nav .sidebar-nav-item {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -628,31 +619,39 @@ body.staff-body:has(> .main-content) > .main-content {
     box-sizing: border-box;
 }
 
-.sidebar nav a.sidebar-nav-item:focus-visible {
+/* Logout is a <button> (it acts, not navigates): match the link items */
+.sidebar nav button.sidebar-nav-item {
+    border: 0;
+    background-color: transparent;
+    text-align: start;
+    cursor: pointer;
+}
+
+.sidebar nav .sidebar-nav-item:focus-visible {
     outline: 2px solid var(--heigen-cream);
     outline-offset: 2px;
 }
 
-.sidebar nav a.sidebar-nav-item svg {
+.sidebar nav .sidebar-nav-item svg {
     flex-shrink: 0;
     width: 24px;
     height: 24px;
 }
 
-.sidebar nav a.sidebar-nav-item:hover {
+.sidebar nav .sidebar-nav-item:hover {
     background-color: rgba(246, 239, 227, 0.95);
     color: var(--heigen-teal);
     text-shadow: none;
 }
 
-.sidebar nav a.sidebar-nav-item.is-active {
+.sidebar nav .sidebar-nav-item.is-active {
     background-color: var(--heigen-cream);
     color: var(--heigen-teal);
     text-shadow: none;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
-.sidebar nav a.sidebar-nav-item.is-active:hover {
+.sidebar nav .sidebar-nav-item.is-active:hover {
     background-color: var(--heigen-cream);
     color: var(--heigen-teal);
 }
@@ -873,6 +872,16 @@ html.shell-root .staff-app-iframe {
 
     .shell-frame-wrap {
         transition: margin-left 0.2s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        /* :root lifts these above the later same-specificity rules */
+        :root .sidebar,
+        :root .main-content,
+        :root .shell-frame-wrap,
+        :root .sidebar-collapse-toggle svg {
+            transition: none;
+        }
     }
 
     /* Match guest booking sidebar `.sidebar-toggle` (double chevron, bottom of column) */
@@ -1121,7 +1130,7 @@ html.shell-root .staff-app-iframe {
  * Staff tables: default td = muted; `.heigen-td-strong` / `.heigen-td-accent` for hierarchy. */
 .heigen-table tbody td {
     color: var(--heigen-table-text-muted);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
 }
 
 .heigen-td-strong {
@@ -1376,7 +1385,7 @@ table.heigen-table thead th {
     padding-bottom: 0;
     vertical-align: middle;
     font-family: var(--font-display);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 0.01em;
     white-space: nowrap;
@@ -1384,10 +1393,10 @@ table.heigen-table thead th {
 }
 
 table.heigen-table tbody td {
-    padding-top: 0.8rem;
-    padding-bottom: 0.8rem;
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
     vertical-align: middle;
-    font-size: 0.8125rem;
+    font-size: 0.875rem; /* 14px: body-size text, readable at arm's length */
 }
 
 table.heigen-table tbody tr { background: transparent; }
@@ -1428,14 +1437,14 @@ table.heigen-table button.heigen-table-action,
 table.heigen-table button.manage-account-action-link {
     display: inline-flex;
     align-items: center;
-    min-height: 28px;
+    min-height: 30px;
     margin: 0 0 0 0.35rem;
-    padding: 0 0.7rem;
+    padding: 0 0.75rem;
     border: 1px solid var(--heigen-border-ui, #d5e0e4);
     border-radius: 999px;
     background: var(--heigen-toolbar-surface-bg, #fff);
     color: var(--heigen-table-text-accent);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
@@ -2407,16 +2416,19 @@ table.coupons-table tbody tr:hover td:first-child { background: var(--heigen-tab
 [data-theme="dark"] table.coupons-table tbody tr:hover td:first-child { background: color-mix(in srgb, #71aad0 10%, var(--heigen-surface, #1e2529)); }
 /* Code column is pinned, so no left-edge fade over it; keep the right fade as the "more columns" hint */
 #couponsTable[data-hg-scroller] { animation-name: none, hg-hide-fade-end; }
-/* Coupon cells: main value + small muted line under it ("up to ₱500", "No limit") */
+/* Coupon cells: main value + muted note on the same line ("0 used · No limit"): one-line rows */
 table.coupons-table td { line-height: 1.3; }
+table.coupons-table tbody td { padding-top: 0.55rem; padding-bottom: 0.55rem; }
 table.coupons-table .coupon-code { letter-spacing: 0.02em; }
 table.coupons-table .coupon-sub {
-    display: block;
-    margin-top: 2px;
-    font-size: 0.72rem;
+    display: inline;
+    white-space: nowrap;
+    font-size: 0.8125rem;
     font-weight: 500;
     color: var(--heigen-table-header-fg);
 }
+/* Decorative separator: empty alt text so screen readers skip it; first value is the fallback */
+table.coupons-table .coupon-sub::before { content: " · "; content: " · " / ""; }
 table.coupons-table .coupon-sub.is-warn { color: var(--heigen-btn-danger-fg); font-weight: 600; }
 table.coupons-table .coupon-never { color: var(--heigen-table-header-fg); }
 /* Sort buttons have 4px inner padding: pull them out so header labels line up with the cell text below */

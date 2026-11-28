@@ -16,6 +16,10 @@
         logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
         user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
     };
+    // Every icon sits beside visible text or inside a named button: decorative
+    Object.keys(ICONS).forEach(function (k) {
+        ICONS[k] = ICONS[k].replace("<svg ", '<svg aria-hidden="true" ');
+    });
     var isMac = /Mac|iPhone|iPad/.test(navigator.platform || "");
     var shortcutLabel = isMac ? "⌘K" : "Ctrl K";
 
@@ -72,13 +76,26 @@
                 '<button type="button" class="hg-icon-btn" data-act="refresh" aria-label="Refresh this page" data-tip="Refresh data">' + ICONS.refresh + "</button>" +
                 '<button type="button" class="hg-icon-btn hg-bell-btn" data-act="bell" aria-label="Booking notifications" data-tip="Notifications">' +
                 ICONS.bell + '<span class="hg-dot-badge hg-bell-badge" hidden>0</span></button>' +
-                // Theme toggle: the icon shows the mode you switch TO (moon in light, sun in dark)
-                '<button type="button" class="hg-icon-btn hg-theme-btn" data-act="theme" data-hg-theme-toggle aria-pressed="false" aria-label="Switch to dark mode" data-tip="Dark mode">' +
+                // Theme toggle: fixed label, aria-pressed carries on/off. The icon shows the mode you switch TO.
+                '<button type="button" class="hg-icon-btn hg-theme-btn" data-act="theme" data-hg-theme-toggle aria-pressed="false" aria-label="Dark mode" data-tip="Dark mode">' +
                 '<span class="hg-theme-icon hg-theme-icon--moon">' + ICONS.moon + '</span>' +
                 '<span class="hg-theme-icon hg-theme-icon--sun">' + ICONS.sun + "</span></button>";
             var user = header.querySelector(".staff-header-user");
             if (user) header.insertBefore(bar, user);
             else header.appendChild(bar);
+            // Name + avatar chip opens Profile. Same nodes are moved, so staff-profile.js keeps updating them.
+            if (user && user.tagName !== "BUTTON") {
+                var chip = doc.createElement("button");
+                chip.type = "button";
+                chip.className = user.className + " hg-user-btn";
+                // Avatar sits next to the name: decorative. Hidden text keeps a name when the meta hides on narrow screens.
+                chip.innerHTML = '<span class="sr-only">Your profile: </span>';
+                while (user.firstChild) chip.appendChild(user.firstChild);
+                var avatar = chip.querySelector("img");
+                if (avatar) avatar.alt = "";
+                user.replaceWith(chip);
+                chip.addEventListener("click", function () { window.staffShellNav("profile.html"); });
+            }
             bar.addEventListener("click", function (e) {
                 var btn = e.target.closest("button[data-act]");
                 if (!btn) return;
@@ -204,12 +221,12 @@
         var lastGroup = "";
         items.forEach(function (it, i) {
             if (it.group !== lastGroup) {
-                html += '<div class="hg-palette-group">' + it.group + "</div>";
+                html += '<div class="hg-palette-group" role="presentation">' + it.group + "</div>";
                 lastGroup = it.group;
             }
             html +=
                 '<button type="button" class="hg-palette-item' + (i === activeIdx ? " is-active" : "") +
-                '" data-idx="' + i + '" role="option" aria-selected="' + (i === activeIdx) + '">' +
+                '" id="hg-pal-opt-' + i + '" data-idx="' + i + '" role="option" tabindex="-1" aria-selected="' + (i === activeIdx) + '">' +
                 (it.icon || "") + "<span>" + escapeHtml(it.label) + "</span>" +
                 (it.hint ? "<small>" + escapeHtml(it.hint) + "</small>" : "") + "</button>";
         });
@@ -218,7 +235,13 @@
         }
         list.innerHTML = html;
         var act = list.querySelector(".is-active");
-        if (act) act.scrollIntoView({ block: "nearest" });
+        var input = paletteEl.querySelector("input");
+        if (act) {
+            act.scrollIntoView({ block: "nearest" });
+            input.setAttribute("aria-activedescendant", act.id);
+        } else {
+            input.removeAttribute("aria-activedescendant");
+        }
     }
 
     function escapeHtml(s) {
@@ -233,11 +256,11 @@
         paletteEl = document.createElement("div");
         paletteEl.className = "hg-palette-backdrop";
         paletteEl.innerHTML =
-            '<div class="hg-palette" role="dialog" aria-modal="true" aria-label="Quick search">' +
+            '<div class="hg-palette" role="dialog" aria-label="Quick search">' +
             '<label class="hg-palette-input">' + ICONS.search.replace("<svg", '<svg width="20" height="20"') +
-            '<input type="text" placeholder="Type a page, an action, or a customer name…" autocomplete="off" spellcheck="false" />' +
+            '<input type="text" role="combobox" aria-expanded="true" aria-controls="hgPaletteList" aria-autocomplete="list" aria-label="Quick search" placeholder="Type a page, an action, or a customer name…" autocomplete="off" spellcheck="false" />' +
             '<kbd class="hg-kbd">Esc</kbd></label>' +
-            '<div class="hg-palette-list" role="listbox"></div>' +
+            '<div class="hg-palette-list" id="hgPaletteList" role="listbox" aria-label="Results"></div>' +
             '<div class="hg-palette-foot"><span>↑↓ to move</span><span>Enter to open</span><span>Esc to close</span></div>' +
             "</div>";
         document.body.appendChild(paletteEl);

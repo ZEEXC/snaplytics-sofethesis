@@ -27,7 +27,7 @@
 
         <!-- Sidebar -->
         <template id="legacy-sidebar">
-            <button class="close-btn" onclick="toggleMobileSidebar(false)">
+            <button aria-label="Close menu" class="close-btn" onclick="toggleMobileSidebar(false)">
                 ✕
             </button>
 
@@ -241,7 +241,7 @@
 
             <!-- Dashboard Section -->
             <main id="dashboard" class="section active staff-main flex-1 min-h-0">
-                <div class="max-w-[1029px] mx-auto w-full space-y-6 box-border">
+                <div class="hg-page mx-auto w-full space-y-6 box-border">
                 <!-- Greeting + at-a-glance numbers -->
                 <section class="hg-greeting" aria-live="polite">
                     <div>
@@ -378,9 +378,7 @@
                 </div>
 
                 <!-- Analytics Overview -->
-                <div
-                    class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6"
-                >
+                <div class="hg-dash-charts">
                     <!-- General Risk Overview -->
                     <div class="heigen-surface rounded-2xl p-4 lg:p-6">
                         <header class="space-y-1 mb-4">
@@ -389,27 +387,22 @@
                                 Risk overview
                             </p>
                         </header>
-                        <div
-                            class="flex items-center justify-center py-4 lg:py-8"
-                        >
-                            <div
-                                class="chart-container"
-                                style="max-width: 250px"
-                            >
+                        <div class="hg-risk-body">
+                            <div class="chart-container hg-risk-chart">
                                 <canvas id="riskChart"></canvas>
                             </div>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:gap-4 mt-4">
-                            <div class="flex items-center gap-2">
-                                <div class="w-3 h-3 lg:w-4 lg:h-4 rounded-full bg-[#A78BFA]"></div>
-                                <span class="text-xs lg:text-sm staff-muted-text">Unlikely</span>
-                                <span class="text-xs lg:text-sm font-bold ml-auto text-[color:var(--heigen-table-text-strong)]" id="risk_unlikely">—</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <div class="w-3 h-3 lg:w-4 lg:h-4 rounded-full bg-[#E8E0F5]"></div>
-                                <span class="text-xs lg:text-sm staff-muted-text">Likely</span>
-                                <span class="text-xs lg:text-sm font-bold ml-auto text-[color:var(--heigen-table-text-strong)]" id="risk_likely">—</span>
-                            </div>
+                            <ul class="hg-risk-legend">
+                                <li>
+                                    <span class="hg-risk-dot" style="background:#A78BFA" aria-hidden="true"></span>
+                                    <span class="staff-muted-text">Unlikely to book again</span>
+                                    <strong id="risk_unlikely">—</strong>
+                                </li>
+                                <li>
+                                    <span class="hg-risk-dot" style="background:#E8E0F5" aria-hidden="true"></span>
+                                    <span class="staff-muted-text">Likely to book again</span>
+                                    <strong id="risk_likely">—</strong>
+                                </li>
+                            </ul>
                         </div>
                     </div>
 
@@ -1335,7 +1328,7 @@
         <div class="booking-status-panel" id="bookingStatusPanel" style="display:none;">
             <div class="booking-status-header">
                 <h2>BOOKING STATUS</h2>
-                <button class="close-panel-btn" onclick="closeBookingStatusPanel()">×</button>
+                <button aria-label="Close booking status" class="close-panel-btn" onclick="closeBookingStatusPanel()">×</button>
             </div>
             <div class="booking-status-content" id="bookingStatusContent"></div>
         </div>

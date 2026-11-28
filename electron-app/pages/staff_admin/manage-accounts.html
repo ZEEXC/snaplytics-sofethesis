@@ -32,7 +32,7 @@
         </div>
 
         <main class="staff-main flex-1 min-h-0">
-            <div class="max-w-[1140px] mx-auto w-full space-y-6 box-border">
+            <div class="hg-page mx-auto w-full space-y-6 box-border">
             <div class="staff-toolbar-surface space-y-4">
                 <div class="space-y-1 min-w-0">
                     <p class="staff-eyebrow">Accounts</p>
@@ -115,7 +115,7 @@
             <!-- Create Staff Modal -->
             <div id="createStaffModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 staff-modal-overlay bg-black/60">
                 <div class="bg-white rounded-2xl w-full max-w-3xl max-h-[95vh] overflow-y-auto shadow-2xl relative border border-[#e0e7ef] flex flex-col">
-                    <button onclick="closeCreateStaffModal()" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600 text-3xl leading-none z-10 bg-white/80 rounded-full w-10 h-10 flex items-center justify-center shadow">&times;</button>
+                    <button aria-label="Close" onclick="closeCreateStaffModal()" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600 text-3xl leading-none z-10 bg-white/80 rounded-full w-10 h-10 flex items-center justify-center shadow">&times;</button>
                     <div id="createStaffModalContent" class="p-0 sm:p-6 md:p-8 flex-1 overflow-y-auto min-h-[400px] bg-gradient-to-br from-[#eaf3f7] via-[#f6fafe] to-[#eaf3f7] rounded-2xl"></div>
                 </div>
             </div>
@@ -126,7 +126,7 @@
         <div class="bg-white rounded-2xl p-6 w-full max-w-[720px] max-h-[92vh] overflow-y-auto shadow-xl border border-[#E3EAED]">
             <div class="flex justify-between items-center mb-4">
                 <h4 class="text-[#4F6E79] font-bold text-base" id="accountModalTitle">Edit account</h4>
-                <button onclick="closeAccountModal()" class="text-gray-400 hover:text-gray-600 text-xl leading-none">✕</button>
+                <button aria-label="Close" onclick="closeAccountModal()" class="text-gray-400 hover:text-gray-600 text-xl leading-none">✕</button>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
@@ -177,6 +177,7 @@
                     <button
                         type="button"
                         id="accPhotoReplaceBtn"
+                        aria-label="Replace profile photo"
                         class="w-full flex items-center justify-center border border-[#A3A2A2] rounded-md p-3 text-left hover:bg-gray-50"
                     >
                         <img

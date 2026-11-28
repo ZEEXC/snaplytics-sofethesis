@@ -62,8 +62,11 @@ function setShellNavActive(base) {
     document.querySelectorAll("#sidebar .sidebar-nav-item").forEach(function (el) {
         var nav = el.getAttribute("data-nav");
         el.classList.toggle("is-active", nav === base);
-        if (nav === base) el.setAttribute("aria-current", "page");
-        else el.removeAttribute("aria-current");
+        if (nav === base) {
+            el.setAttribute("aria-current", "page");
+            // One tab title per page, front-loaded, so tabs and screen readers can tell them apart
+            document.title = el.textContent.trim() + " | Heigen Staff";
+        } else el.removeAttribute("aria-current");
     });
 }
 
@@ -559,13 +562,7 @@ window.addEventListener("message", function (ev) {
     if (!ev.data || ev.data.type !== "heigen-staff-nav") return;
     var page = ev.data.page;
     if (!page) return;
-    document.querySelectorAll("#sidebar .sidebar-nav-item").forEach(function (el) {
-        var nav = el.getAttribute("data-nav");
-        if (!nav) return;
-        el.classList.toggle("is-active", nav === page);
-        if (nav === page) el.setAttribute("aria-current", "page");
-        else el.removeAttribute("aria-current");
-    });
+    setShellNavActive(page);
 });
 
 function getCurrentShellRole() {

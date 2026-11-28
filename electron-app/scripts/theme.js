@@ -59,9 +59,8 @@
         });
         docs.forEach(function (d) {
             d.querySelectorAll("[data-hg-theme-toggle]").forEach(function (b) {
+                // Label stays "Dark mode"; aria-pressed alone says whether it is on
                 b.setAttribute("aria-pressed", dark ? "true" : "false");
-                b.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
-                b.setAttribute("data-tip", dark ? "Light mode" : "Dark mode");
             });
         });
     }

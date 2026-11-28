@@ -422,9 +422,38 @@ button[aria-busy="true"]::after {
     cursor: pointer;
     transition: background-color 0.15s, border-color 0.15s;
 }
-.hg-icon-btn:hover {
+/* Hover only where a pointer can hover: touch taps must not leave a stuck highlight */
+@media (hover: hover) {
+    .hg-icon-btn:hover,
+    .hg-user-btn:hover {
+        background: var(--heigen-table-hover, #eef5f7);
+        border-color: var(--heigen-border-ui, #e3eaed);
+    }
+}
+/* Toggled state comes from aria-pressed, so look and announcement cannot drift apart */
+.hg-icon-btn[aria-pressed="true"] {
     background: var(--heigen-table-hover, #eef5f7);
     border-color: var(--heigen-border-ui, #e3eaed);
+}
+/* Name + avatar chip: opens Profile. Thin rule splits it from the page actions. */
+.hg-user-btn {
+    gap: 0.75rem;
+    min-block-size: 44px;
+    padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+@media (max-width: 639px) {
+    .hg-user-btn { padding: 0.25rem; } /* name hidden: avatar only */
+}
+.hg-header-actions {
+    padding-right: 0.75rem;
+    border-right: 1px solid var(--heigen-border-ui, #e3eaed);
 }
 .hg-icon-btn svg { width: 20px; height: 20px; }
 .hg-icon-btn.is-spinning svg { animation: hg-spin 0.8s linear infinite; }
@@ -459,6 +488,8 @@ button[aria-busy="true"]::after {
     left: 50%;
     transform: translateX(-50%);
     padding: 0.35rem 0.6rem;
+    /* Transparent border: forced colors drops the background, the border keeps the box */
+    border: 1px solid transparent;
     border-radius: 8px;
     background: #10313d;
     color: #f4fafb;
@@ -613,6 +644,64 @@ button[aria-busy="true"]::after {
 }
 @media (max-width: 1100px) { .hg-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .hg-kpis { grid-template-columns: 1fr; } }
+
+/* ---------- Page width: one cap for every tab, no dead gutters ---------- */
+:root { --hg-page-max: 90rem; }
+.hg-page { max-width: var(--hg-page-max); }
+/* Small donut beside a wide trend line: give the line chart the room */
+.hg-dash-charts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+@media (min-width: 1024px) {
+    .hg-dash-charts {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        gap: 1.5rem;
+    }
+}
+.hg-dash-charts > :last-child { grid-column: 1 / -1; }
+/* Risk card: donut and legend side by side when the card is wide enough */
+.hg-dash-charts > .heigen-surface:first-child { container-type: inline-size; }
+.hg-risk-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    min-height: 300px;
+}
+.hg-risk-chart {
+    width: min(100%, 220px);
+    height: 220px;
+}
+@container (min-width: 26rem) {
+    .hg-risk-body { flex-direction: row; gap: 2rem; }
+}
+.hg-risk-legend {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+}
+.hg-risk-legend li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.6rem;
+}
+.hg-risk-legend strong {
+    padding-left: 1rem;
+    color: var(--heigen-table-text-strong, #153947);
+    font-variant-numeric: tabular-nums;
+}
+.hg-risk-dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+}
 /* Dashboard sales summary: range chips and sortable table headers */
 /* Solid chips so they stand out on the tinted page background */
 .hg-chip {
@@ -853,11 +942,20 @@ button[aria-busy="true"]::after {
 [data-theme="dark"] .hg-kpi-value { color: var(--heigen-text, #edf0f3); }
 
 /* ---------- Motion preferences ------------------------------------------ */
+/* Case by case (no global 0.01ms kill switch): busy indicators keep moving,
+   only slower, so "still working" stays visible; slide/scale entrances go. */
 @media (prefers-reduced-motion: reduce) {
     .hg-skel::after,
     .hg-progress::before,
-    button[aria-busy="true"]::after { animation-duration: 2.5s; }
-    .hg-toast, .hg-palette, .hg-palette-backdrop,
+    button[aria-busy="true"]::after,
+    .hg-icon-btn.is-spinning svg,
+    .heigen-spinner,
+    .notif-spinner,
+    .page-loading-overlay .spinner,
+    .global-refresh-btn.refreshing svg,
+    .cdx-spinner { animation-duration: 2.5s; }
+    .hg-toast, .hg-palette, .hg-palette-backdrop, .cdx-fade-in,
+    [data-tip]::before,
     .shell-frame-wrap > iframe.staff-app-iframe { animation: none; transition: none; }
 }
 
