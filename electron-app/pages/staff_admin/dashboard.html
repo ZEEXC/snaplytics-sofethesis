@@ -250,8 +250,8 @@
                     </div>
                 </section>
                 <div class="hg-range-chips" role="group" aria-label="Dashboard date range" id="dashRangeChips">
-                    <button type="button" class="hg-chip" data-range="default" aria-pressed="false">Last 12 months</button>
                     <button type="button" class="hg-chip" data-range="this_month" aria-pressed="false">This month</button>
+                    <button type="button" class="hg-chip" data-range="default" aria-pressed="false">Last 12 months</button>
                     <button type="button" class="hg-chip" data-range="last_month" aria-pressed="false">Last month</button>
                     <button type="button" class="hg-chip" data-range="30d" aria-pressed="false">Last 30 days</button>
                     <button type="button" class="hg-chip" data-range="90d" aria-pressed="false">Last 90 days</button>
@@ -747,13 +747,19 @@
                 }
             }
 
+            // Dashboard opens on "This month"; Reset in the custom-range dialog returns here too.
+            const DEFAULT_DASH_RANGE = "this_month";
+            function _applyPresetRange(name) {
+                const fromEl = document.getElementById("analyticsDateFrom");
+                const toEl = document.getElementById("analyticsDateTo");
+                const r = _presetRange(name);
+                if (fromEl) fromEl.value = r ? _isoLocal(r[0]) : "";
+                if (toEl) toEl.value = r ? _isoLocal(r[1]) : "";
+            }
+
             document.querySelectorAll("#dashRangeChips .hg-chip[data-range]").forEach((chip) => {
                 chip.addEventListener("click", () => {
-                    const fromEl = document.getElementById("analyticsDateFrom");
-                    const toEl = document.getElementById("analyticsDateTo");
-                    const r = _presetRange(chip.dataset.range);
-                    if (fromEl) fromEl.value = r ? _isoLocal(r[0]) : "";
-                    if (toEl) toEl.value = r ? _isoLocal(r[1]) : "";
+                    _applyPresetRange(chip.dataset.range);
                     updateAnalyticsRangeSummary();
                     initCharts();
                 });
@@ -1084,10 +1090,7 @@
             };
 
             window.resetAnalyticsDateFilter = function resetAnalyticsDateFilter() {
-                const fromEl = document.getElementById("analyticsDateFrom");
-                const toEl = document.getElementById("analyticsDateTo");
-                if (fromEl) fromEl.value = "";
-                if (toEl) toEl.value = "";
+                _applyPresetRange(DEFAULT_DASH_RANGE);
                 updateAnalyticsRangeSummary();
                 window.closeAnalyticsRangeModal();
                 initCharts();
@@ -1294,6 +1297,7 @@
 
             // Initialize charts on page load (package recommendation section removed)
             window.addEventListener("load", () => {
+                _applyPresetRange(DEFAULT_DASH_RANGE);
                 syncRangeChips();
                 initCharts();
             });
