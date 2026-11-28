@@ -70,6 +70,8 @@ DATABASES = {
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # ETag + 304 for unchanged responses: less data over the public tunnel
+    "django.middleware.http.ConditionalGetMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -77,6 +79,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Reuse GET /api/ responses until a write changes the data (endpoints/api_cache.py)
+    "endpoints.api_cache.ApiResponseCacheMiddleware",
 ]
 
 CORS_ALLOWED_ORIGINS = [

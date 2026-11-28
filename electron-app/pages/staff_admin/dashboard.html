@@ -257,6 +257,7 @@
                     <button type="button" class="hg-chip" data-range="90d" aria-pressed="false">Last 90 days</button>
                     <button type="button" class="hg-chip" data-range="this_year" aria-pressed="false">This year</button>
                     <button type="button" class="hg-chip" data-range="default" aria-pressed="false">Last 12 months</button>
+                    <button type="button" class="hg-chip" data-range="all" aria-pressed="false">All time</button>
                     <button type="button" id="analyticsRangeBtn" class="hg-chip hg-chip--custom" onclick="openAnalyticsRangeModal()"
                             aria-haspopup="dialog" aria-controls="analyticsRangeModal" aria-pressed="false">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
@@ -694,6 +695,8 @@
             });
 
             // ── Quick date ranges: they set the dashboard-wide range ─────────
+            // "All time" has no dates on the client: the server starts at the first confirmed booking.
+            var _dashAllTime = false;
             function _isoLocal(d) {
                 return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
             }
@@ -716,6 +719,7 @@
             window._dashRangeLabel = function _dashRangeLabel() {
                 const from = document.getElementById("analyticsDateFrom")?.value || "";
                 const to = document.getElementById("analyticsDateTo")?.value || "";
+                if (_dashAllTime) return "all time";
                 if (!from && !to) return "the last 12 months";
                 if (from && to) return `${_fmtRangeDate(from)} – ${_fmtRangeDate(to)}`;
                 return from ? `from ${_fmtRangeDate(from)}` : `until ${_fmtRangeDate(to)}`;
@@ -729,8 +733,10 @@
                 document.querySelectorAll("#dashRangeChips .hg-chip[data-range]").forEach((chip) => {
                     const name = chip.dataset.range;
                     const r = _presetRange(name);
-                    const on = name === "default"
-                        ? !from && !to
+                    const on = name === "all"
+                        ? _dashAllTime
+                        : name === "default"
+                        ? !from && !to && !_dashAllTime
                         : !!r && _isoLocal(r[0]) === from && _isoLocal(r[1]) === to;
                     if (on) matched = true;
                     chip.setAttribute("aria-pressed", String(on));
@@ -742,7 +748,9 @@
                 document.dispatchEvent(new CustomEvent("heigen:range-change"));
                 const note = document.getElementById("salesRangeNote");
                 if (note) {
-                    note.textContent = from && to
+                    note.textContent = _dashAllTime
+                        ? "Confirmed bookings only · all time."
+                        : from && to
                         ? `Confirmed bookings only · ${_fmtRangeDate(from)} – ${_fmtRangeDate(to)}, compared with the same number of days before.`
                         : "Confirmed bookings only · last 12 months, compared with the 12 months before.";
                 }
@@ -754,6 +762,7 @@
                 const fromEl = document.getElementById("analyticsDateFrom");
                 const toEl = document.getElementById("analyticsDateTo");
                 const r = _presetRange(name);
+                _dashAllTime = name === "all";
                 if (fromEl) fromEl.value = r ? _isoLocal(r[0]) : "";
                 if (toEl) toEl.value = r ? _isoLocal(r[1]) : "";
             }
@@ -1044,6 +1053,7 @@
                 const fromEl = document.getElementById("analyticsDateFrom");
                 const toEl = document.getElementById("analyticsDateTo");
                 const params = {};
+                if (_dashAllTime) return { range: "all" };
                 if (fromEl?.value && toEl?.value) {
                     params.date_from = fromEl.value;
                     params.date_to = toEl.value;
@@ -1085,6 +1095,7 @@
             });
 
             window.applyAnalyticsDateFilter = function applyAnalyticsDateFilter() {
+                _dashAllTime = false; // picked dates win over "All time"
                 updateAnalyticsRangeSummary();
                 window.closeAnalyticsRangeModal();
                 initCharts();

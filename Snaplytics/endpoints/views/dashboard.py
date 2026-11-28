@@ -109,10 +109,26 @@ def dashboard_analytics(request):
     date_to_s = (request.query_params.get("date_to") or "").strip()
     df = parse_date(date_from_s) if date_from_s else None
     dt = parse_date(date_to_s) if date_to_s else None
+    # range=all: first confirmed booking → today. Trends bucket by month, so no 730-day cap.
+    all_time = (request.query_params.get("range") or "").strip() == "all"
+    if all_time:
+        first = (
+            Booking.objects.filter(session_status__in=ACCEPTED_BOOKING_STATUSES)
+            .annotate(event_date=Coalesce("session_date", "created_at"))
+            .order_by("event_date")
+            .values_list("event_date", flat=True)
+            .first()
+        )
+        dt = timezone.localdate()
+        if first is None:
+            df = dt
+        else:
+            df = (timezone.localtime(first) if timezone.is_aware(first) else first).date()
+        date_from_s, date_to_s = df.isoformat(), dt.isoformat()
     use_custom_range = df is not None and dt is not None
     if use_custom_range and df > dt:
         df, dt = dt, df
-    if use_custom_range and (dt - df).days > 730:
+    if use_custom_range and not all_time and (dt - df).days > 730:
         return Response(
             {"detail": "date range cannot exceed 730 days"},
             status=status.HTTP_400_BAD_REQUEST,

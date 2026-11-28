@@ -244,6 +244,7 @@ window.apiClient = {
             const q = new URLSearchParams();
             if (params.date_from) q.set("date_from", params.date_from);
             if (params.date_to) q.set("date_to", params.date_to);
+            if (params.range) q.set("range", params.range); // "all" = every confirmed booking
             const qs = q.toString();
             return _request(
                 "GET",
@@ -259,6 +260,12 @@ window.apiClient = {
                 "/analytics/model-metrics/recompute-recommendation/",
                 {},
             ),
+    },
+
+    // Server reuses GET answers until data changes; this makes the next reads recompute.
+    cache: {
+        /** POST /api/cache/bust/ → 204 */
+        bust: () => _request("POST", "/cache/bust/", {}),
     },
 
     // ── Recommendations ───────────────────────────────────────────────────────
@@ -333,6 +340,7 @@ window.apiClient = {
             const q = new URLSearchParams();
             if (params.date_from) q.set("date_from", params.date_from);
             if (params.date_to) q.set("date_to", params.date_to);
+            if (params.range) q.set("range", params.range); // "all" = every confirmed booking
             const qs = q.toString();
             return _request("GET", `/ai/insights/${qs ? `?${qs}` : ""}`);
         },

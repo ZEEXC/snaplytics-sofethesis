@@ -119,7 +119,12 @@
             if (btn) btn.classList.remove("is-spinning");
             if (window.heigenToast) window.heigenToast("Up to date", { type: "info", duration: 1800 });
         };
-        Promise.resolve(typeof window.refreshPage === "function" ? window.refreshPage() : null)
+        // Refresh means "show me the latest": drop the server's reused answers first
+        var bust = window.apiClient && window.apiClient.cache
+            ? window.apiClient.cache.bust().catch(function () {})
+            : Promise.resolve();
+        bust
+            .then(function () { return typeof window.refreshPage === "function" ? window.refreshPage() : null; })
             .then(done, done);
     }
 
