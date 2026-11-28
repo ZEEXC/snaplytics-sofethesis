@@ -104,6 +104,25 @@
       .ai-msg.assistant li::marker { color: #2b7a96; }
       [data-theme="dark"] .ai-msg.assistant { background: #232b30; border-color: #34414a; color: #e6ebee; }
       [data-theme="dark"] .ai-msg.assistant li::marker { color: #7dd3fc; }
+      /* Waiting for a reply: three bouncing dots + a short label */
+      .ai-typing { display: inline-flex; align-items: center; gap: 10px; color: #5b6f78; font-size: 13px; }
+      .ai-typing-dots { display: inline-flex; gap: 4px; }
+      .ai-typing-dots i { width: 7px; height: 7px; border-radius: 50%; background: #2b7a96; opacity: 0.35; }
+      [data-theme="dark"] .ai-typing { color: #a9b7bf; }
+      [data-theme="dark"] .ai-typing-dots i { background: #7dd3fc; }
+      @media (prefers-reduced-motion: no-preference) {
+        .ai-typing-dots i { animation: ai-dot 1.2s ease-in-out infinite; }
+        .ai-typing-dots i:nth-child(2) { animation-delay: 0.15s; }
+        .ai-typing-dots i:nth-child(3) { animation-delay: 0.3s; }
+      }
+      /* Reduced motion: no bouncing, the dots only fade in turn */
+      @media (prefers-reduced-motion: reduce) {
+        .ai-typing-dots i { animation: ai-dot-fade 1.8s ease-in-out infinite; }
+        .ai-typing-dots i:nth-child(2) { animation-delay: 0.3s; }
+        .ai-typing-dots i:nth-child(3) { animation-delay: 0.6s; }
+      }
+      @keyframes ai-dot { 0%, 60%, 100% { translate: 0 0; opacity: 0.35; } 30% { translate: 0 -5px; opacity: 1; } }
+      @keyframes ai-dot-fade { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
       .ai-draft { align-self: stretch; border: 1px dashed #244855; border-radius: 12px; padding: 12px; font-size: 13px; }
       .ai-draft h4 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
       .ai-draft ul { margin: 6px 0; padding-left: 18px; list-style: disc; }
@@ -361,6 +380,24 @@
         return div;
     }
 
+    // Placeholder bubble while the AI works; the reply replaces its content.
+    function addTyping(log) {
+        const div = document.createElement("div");
+        div.className = "ai-msg assistant";
+        div.setAttribute("aria-busy", "true");
+        div.innerHTML =
+            '<span class="ai-typing"><span class="ai-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
+            '<span class="ai-typing-label">Thinking…</span></span>';
+        log.append(div);
+        log.scrollTop = log.scrollHeight;
+        // Long waits: say it is still going, so it does not look stuck
+        div._slowTimer = setTimeout(() => {
+            const label = div.querySelector(".ai-typing-label");
+            if (label) label.textContent = "Still working on it…";
+        }, 8000);
+        return div;
+    }
+
     function addDraft(log, draft) {
         const card = document.createElement("div");
         card.className = "ai-draft";
@@ -463,7 +500,7 @@
         history.push({ role: "user", content });
         chat.items.push({ role: "user", text: content });
         sendBtn.disabled = newChat.disabled = closeAll.disabled = true;
-        const thinking = addMessage(log, "assistant", "Thinking…");
+        const thinking = addTyping(log);
         try {
             const { reply, package_draft } = await window.apiClient.ai.packageChat(history.slice(-8), key);
             fillReply(thinking, reply);
@@ -479,6 +516,8 @@
             chat.items.pop();
             thinking.textContent = window.apiClient.ai.unavailableLine();
         } finally {
+            clearTimeout(thinking._slowTimer);
+            thinking.removeAttribute("aria-busy");
             sendBtn.disabled = newChat.disabled = closeAll.disabled = false;
             saveStore();
             input.focus();
