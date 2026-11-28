@@ -1,6 +1,5 @@
 /* Admin shell extras (loaded by shell.html after staff-shell.js):
- *  - Puts Search / Kiosk / Refresh / Notifications buttons into each page's
- *    header, replacing the three floating circles
+ *  - Puts Search / Kiosk / Refresh / Notifications buttons into each page's header
  *  - Mirrors the pending-bookings count onto the header bell
  *  - Ctrl+K quick search: jump to any page, search customers, run actions
  */
@@ -45,16 +44,6 @@
             } catch (e) {}
         });
     }
-
-    function onFrameShown(frame) {
-        var hasActions = false;
-        try {
-            hasActions = !!(frame && frame.contentDocument && frame.contentDocument.querySelector(".hg-header-actions"));
-        } catch (e) {}
-        // Fall back to the floating buttons on pages without a header (e.g. onboarding)
-        document.documentElement.classList.toggle("hg-header-actions-on", hasActions);
-    }
-    window.heigenShellOnFrameShown = onFrameShown;
 
     function decorateFrame(frame) {
         var doc;
@@ -101,10 +90,8 @@
                 else if (act === "theme" && window.heigenToggleTheme) window.heigenToggleTheme();
             });
             if (window.heigenRefreshThemeToggles) window.heigenRefreshThemeToggles();
-            doc.documentElement.classList.add("hg-header-actions-on");
         }
         syncBadges();
-        if (frame.id === "staffFrame") onFrameShown(frame);
     }
     window.heigenShellDecorateFrame = decorateFrame;
 

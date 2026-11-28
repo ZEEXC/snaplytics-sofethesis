@@ -681,7 +681,6 @@ html.staff-embed .mobile-overlay.show {
 
 html.staff-embed .floating-notification-btn,
 html.staff-embed .global-refresh-btn,
-html.staff-embed .global-kiosk-btn,
 html.staff-embed .kiosk-launch-btn,
 html.staff-embed .booking-status-panel,
 html.staff-embed .booking-status-panel-overlay,
@@ -1888,8 +1887,9 @@ thead.staff-thead-brand th {
     justify-content: center;
     min-height: 224px;
     border-radius: var(--heigen-radius);
-    border: 2px dashed rgba(22, 81, 102, 0.2);
-    background: rgba(255, 255, 255, 0.5);
+    border: 2px dashed rgba(22, 81, 102, 0.4);
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 2px 10px rgba(22, 81, 102, 0.06);
     cursor: pointer;
     font-family: inherit;
     transition:
@@ -1900,8 +1900,8 @@ thead.staff-thead-brand th {
 }
 
 .staff-create-tile:hover {
-    border-color: rgba(22, 81, 102, 0.38);
-    background: rgba(255, 255, 255, 0.85);
+    border-color: rgba(22, 81, 102, 0.65);
+    background: #fff;
     box-shadow: 0 6px 24px rgba(22, 81, 102, 0.08);
 }
 
@@ -1919,6 +1919,11 @@ thead.staff-thead-brand th {
     font-weight: 800;
     letter-spacing: 0.06em;
     color: var(--heigen-teal);
+}
+
+/* Hint line under the label: placeholder grey was too faint on the tinted page */
+.staff-create-tile > span + span {
+    color: var(--heigen-table-text-muted, #445b66);
 }
 
 .staff-btn-primary {

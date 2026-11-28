@@ -248,19 +248,24 @@
                         <h2 id="hgGreetingTitle">Welcome back</h2>
                         <p id="hgGreetingText">Here's how the studio is doing.</p>
                     </div>
-                    <button type="button" id="analyticsRangeBtn" class="hg-range-btn" onclick="openAnalyticsRangeModal()"
-                            aria-haspopup="dialog" aria-controls="analyticsRangeModal">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                        <span class="hg-range-btn-text">
-                            <span class="hg-range-btn-title">Date range</span>
-                            <span class="hg-range-btn-sub" id="analyticsRangeSummary">Default window</span>
-                        </span>
-                    </button>
                 </section>
+                <div class="hg-range-chips" role="group" aria-label="Dashboard date range" id="dashRangeChips">
+                    <button type="button" class="hg-chip" data-range="default" aria-pressed="false">Last 12 months</button>
+                    <button type="button" class="hg-chip" data-range="this_month" aria-pressed="false">This month</button>
+                    <button type="button" class="hg-chip" data-range="last_month" aria-pressed="false">Last month</button>
+                    <button type="button" class="hg-chip" data-range="30d" aria-pressed="false">Last 30 days</button>
+                    <button type="button" class="hg-chip" data-range="90d" aria-pressed="false">Last 90 days</button>
+                    <button type="button" class="hg-chip" data-range="this_year" aria-pressed="false">This year</button>
+                    <button type="button" id="analyticsRangeBtn" class="hg-chip hg-chip--custom" onclick="openAnalyticsRangeModal()"
+                            aria-haspopup="dialog" aria-controls="analyticsRangeModal" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                        <span id="analyticsRangeSummary">Custom range</span>
+                    </button>
+                </div>
                 <section class="hg-kpis" aria-label="Key numbers">
                     <article class="hg-kpi" style="--hg-kpi-accent:#165166">
                         <div class="hg-kpi-head">
-                            <span class="hg-kpi-label" id="kpiBookingsLabel">Bookings this month</span>
+                            <span class="hg-kpi-label" id="kpiBookingsLabel">Confirmed bookings this month</span>
                             <span class="hg-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
                         </div>
                         <div class="hg-kpi-value" id="kpiBookings"><span class="hg-skel" style="width:4rem;height:1.6rem"></span></div>
@@ -268,7 +273,7 @@
                     </article>
                     <article class="hg-kpi" style="--hg-kpi-accent:#c98a1e">
                         <div class="hg-kpi-head">
-                            <span class="hg-kpi-label" id="kpiRevenueLabel">Revenue this month</span>
+                            <span class="hg-kpi-label" id="kpiRevenueLabel">Confirmed revenue this month</span>
                             <span class="hg-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21V3h6a5 5 0 0 1 0 10H7"/><path d="M4 8h14M4 11h14"/></svg></span>
                         </div>
                         <div class="hg-kpi-value" id="kpiRevenue"><span class="hg-skel" style="width:6rem;height:1.6rem"></span></div>
@@ -291,6 +296,87 @@
                         <div class="hg-kpi-trend" id="kpiLikelyHint">&nbsp;</div>
                     </article>
                 </section>
+                <!-- AI suggestions (ADMIN/OWNER, Groq): near the top so the owner sees what to do next -->
+                <section id="aiInsightsCard" class="hg-ai-card" aria-labelledby="aiInsightsTitle" hidden>
+                    <div class="hg-ai-head">
+                        <span class="hg-ai-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></span>
+                        <div class="min-w-0">
+                            <p class="staff-eyebrow">AI suggestions</p>
+                            <h3 id="aiInsightsTitle" class="text-base font-bold text-[color:var(--heigen-table-text-strong)] leading-snug">Ideas for the owner</h3>
+                            <p id="aiInsightsStatus" class="text-sm staff-muted-text" aria-live="polite">
+                                Ideas based on the date range above. Only totals are sent to the AI, never customer details.
+                            </p>
+                        </div>
+                        <button type="button" id="aiInsightsBtn" class="staff-btn-secondary text-sm px-3 py-2 rounded-xl">Generate ideas</button>
+                    </div>
+                    <ol id="aiInsightsList" class="hg-ai-list"></ol>
+                    <p class="ai-disclaimer mt-3" id="aiInsightsDisclaimer" hidden>AI-generated. It can make mistakes, so check it before you use it.</p>
+                </section>
+
+                <!-- Sales Summary -->
+                <div class="heigen-surface rounded-2xl p-4 lg:p-6">
+                    <header class="space-y-1 mb-4">
+                        <p class="staff-eyebrow">Sales</p>
+                        <p class="text-base font-bold text-[color:var(--heigen-table-text-strong)] leading-snug">
+                            Sales summary
+                        </p>
+                        <p class="text-xs staff-muted-text" id="salesRangeNote">Confirmed bookings only.</p>
+                    </header>
+                    <div class="hg-kpis" aria-label="Sales totals">
+                        <article class="hg-kpi" style="--hg-kpi-accent:#c98a1e">
+                            <div class="hg-kpi-head"><span class="hg-kpi-label">Revenue</span></div>
+                            <div class="hg-kpi-value" id="salesRevenue"><span class="hg-skel" style="width:6rem;height:1.6rem"></span></div>
+                            <div class="hg-kpi-trend" id="salesRevenueTrend">&nbsp;</div>
+                        </article>
+                        <article class="hg-kpi" style="--hg-kpi-accent:#165166">
+                            <div class="hg-kpi-head"><span class="hg-kpi-label">Bookings</span></div>
+                            <div class="hg-kpi-value" id="salesBookings"><span class="hg-skel" style="width:4rem;height:1.6rem"></span></div>
+                            <div class="hg-kpi-trend" id="salesBookingsTrend">&nbsp;</div>
+                        </article>
+                        <article class="hg-kpi" style="--hg-kpi-accent:#4F9BB8">
+                            <div class="hg-kpi-head"><span class="hg-kpi-label">Average per booking</span></div>
+                            <div class="hg-kpi-value" id="salesAvg"><span class="hg-skel" style="width:5rem;height:1.6rem"></span></div>
+                            <div class="hg-kpi-trend" id="salesAvgTrend">&nbsp;</div>
+                        </article>
+                        <article class="hg-kpi" style="--hg-kpi-accent:#6BA38A">
+                            <div class="hg-kpi-head"><span class="hg-kpi-label">Add-on revenue</span></div>
+                            <div class="hg-kpi-value" id="salesAddons"><span class="hg-skel" style="width:5rem;height:1.6rem"></span></div>
+                            <div class="hg-kpi-trend" id="salesAddonsHint">&nbsp;</div>
+                        </article>
+                    </div>
+                    <ul class="hg-sales-facts" id="salesDetails" aria-label="Sales details"></ul>
+                    <div class="hg-sales-toolbar">
+                        <p class="text-sm font-semibold text-[color:var(--heigen-table-text-strong)]">Sales by package</p>
+                        <div class="hg-sales-toolbar-controls">
+                            <label for="salesPkgSearch" class="sr-only">Filter packages</label>
+                            <input type="search" id="salesPkgSearch" class="staff-input heigen-field rounded-lg px-3 py-1 text-sm" placeholder="Filter package or category" autocomplete="off" />
+                            <button type="button" id="salesPkgToggle" class="hg-chip" aria-pressed="false" hidden>Show all</button>
+                        </div>
+                    </div>
+                    <div class="heigen-table-wrap overflow-x-auto rounded-2xl mt-2">
+                        <table class="w-full text-sm heigen-table hg-sales-table" id="salesPkgTable">
+                            <colgroup>
+                                <col style="width:24%" /><col style="width:18%" /><col style="width:13%" />
+                                <col style="width:17%" /><col style="width:16%" /><col style="width:12%" />
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th class="text-left" data-sort="name" aria-sort="none"><button type="button" class="hg-sort-btn">Package</button></th>
+                                    <th class="text-left" data-sort="category" aria-sort="none"><button type="button" class="hg-sort-btn">Category</button></th>
+                                    <th class="text-right" data-sort="bookings" aria-sort="none"><button type="button" class="hg-sort-btn">Bookings</button></th>
+                                    <th class="text-right" data-sort="revenue" aria-sort="descending"><button type="button" class="hg-sort-btn">Revenue</button></th>
+                                    <th class="text-right" data-sort="avg" aria-sort="none"><button type="button" class="hg-sort-btn">Avg / booking</button></th>
+                                    <th class="text-right" data-sort="share" aria-sort="none"><button type="button" class="hg-sort-btn">Share</button></th>
+                                </tr>
+                            </thead>
+                            <tbody id="salesTopPackages">
+                                <tr><td colspan="6" class="staff-muted-text">Loading…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-xs staff-muted-text mt-2" id="salesPkgFoot" aria-live="polite">&nbsp;</p>
+                </div>
+
                 <!-- Analytics Overview -->
                 <div
                     class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6"
@@ -330,7 +416,7 @@
                     <!-- Booking Trends -->
                     <div class="heigen-surface rounded-2xl p-4 lg:p-6">
                         <header class="space-y-1 mb-4">
-                            <p class="staff-eyebrow">Volume &amp; revenue</p>
+                            <p class="staff-eyebrow">Confirmed volume &amp; revenue</p>
                             <p class="text-base font-bold text-[color:var(--heigen-table-text-strong)] leading-snug">
                                 Booking trends
                             </p>
@@ -355,25 +441,6 @@
                         </div>
                     </div>
 
-                    <!-- AI suggestions (ADMIN/OWNER, Groq) -->
-                    <div id="aiInsightsCard" class="heigen-surface rounded-2xl p-4 lg:p-6 lg:col-span-2" hidden>
-                        <header class="flex items-start justify-between gap-3 mb-4">
-                            <div class="space-y-1">
-                                <p class="staff-eyebrow">AI suggestions</p>
-                                <p class="text-base font-bold text-[color:var(--heigen-table-text-strong)] leading-snug">
-                                    Ideas for the owner
-                                </p>
-                            </div>
-                            <button type="button" id="aiInsightsBtn" class="staff-btn-secondary text-sm px-3 py-2 rounded-xl">
-                                Generate
-                            </button>
-                        </header>
-                        <p id="aiInsightsStatus" class="text-sm staff-muted-text" aria-live="polite">
-                            Generates ideas from the analytics range above. Only totals are sent to the AI, never customer details.
-                        </p>
-                        <ol id="aiInsightsList" class="space-y-3 mt-3"></ol>
-                        <p class="ai-disclaimer mt-3">AI-generated. It can make mistakes, so check it before you use it.</p>
-                    </div>
                 </div>
                 </div>
             </main>
@@ -386,7 +453,7 @@
                     <button type="button" onclick="closeAnalyticsRangeModal()" class="text-gray-400 hover:text-gray-600" aria-label="Close">✕</button>
                 </div>
                 <p class="text-sm staff-muted-text leading-snug mb-4">
-                    Filters booking trends, package popularity and the PDF export. Leave both empty to use the default window.
+                    Filters booking trends, the sales summary, package popularity and the PDF export. Leave both empty to use the default window.
                 </p>
                 <div class="grid grid-cols-2 gap-3">
                     <div class="flex flex-col gap-1 min-w-0">
@@ -501,6 +568,201 @@
                 return `<span class="${up ? "is-up" : "is-down"}">${up ? "▲" : "▼"} ${Math.abs(pct).toFixed(0)}%</span> vs ${_escHtml(prevLabel)} (${fmt(prev)})`;
             }
 
+            const peso = (v) => "₱" + Number(v || 0).toLocaleString("en-PH", { maximumFractionDigits: 0 });
+            const _setHtml = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+
+            function renderSalesSummary(s) {
+                const set = _setHtml;
+                if (!s) {
+                    ["salesRevenue", "salesBookings", "salesAvg", "salesAddons"].forEach((id) => set(id, "—"));
+                    ["salesRevenueTrend", "salesBookingsTrend", "salesAvgTrend", "salesAddonsHint"].forEach((id) => set(id, "&nbsp;"));
+                    set("salesDetails", `<li><span class="hg-sales-fact-label">Sales data unavailable</span></li>`);
+                    _salesPkg.rows = [];
+                    renderSalesPackages();
+                    return;
+                }
+                const revenue = Number(s.revenue || 0);
+                const count = (v) => Number(v || 0).toLocaleString("en-PH");
+                const prev = "prior period"; // short so the trend fits on one line in the narrow cards
+                set("salesRevenue", peso(revenue));
+                set("salesBookings", count(s.bookings));
+                set("salesAvg", peso(s.avg_order_value));
+                set("salesAddons", peso(s.addon_revenue));
+                set("salesRevenueTrend", _trendHtml(revenue, Number(s.prev_revenue || 0), prev, peso));
+                set("salesBookingsTrend", _trendHtml(Number(s.bookings || 0), Number(s.prev_bookings || 0), prev, count));
+                set("salesAvgTrend", _trendHtml(Number(s.avg_order_value || 0), Number(s.prev_avg_order_value || 0), prev, peso));
+                set("salesAddonsHint", revenue > 0 ? `${((Number(s.addon_revenue || 0) / revenue) * 100).toFixed(0)}% of revenue` : "&nbsp;");
+
+                const cash = Number(s.cash || 0);
+                const gcash = Number(s.gcash || 0);
+                const unrecorded = revenue - cash - gcash;
+                const plural = (n, word) => `${count(n)} ${word}${n === 1 ? "" : "s"}`;
+                // [label, value, sub-line]
+                const facts = [
+                    ["Cash", peso(cash), ""],
+                    ["GCash", peso(gcash), ""],
+                ];
+                if (unrecorded >= 1) facts.push(["Payment not recorded", peso(unrecorded), "older or imported bookings"]);
+                facts.push(["Coupon discounts", peso(s.coupon_discount), plural(s.coupon_bookings, "booking")]);
+                if (s.loyalty_claims) facts.push(["Loyalty claims", count(s.loyalty_claims), "add-ons paid only"]);
+                if (s.pending_bookings) facts.push(["Still pending", peso(s.pending_revenue), plural(s.pending_bookings, "unconfirmed booking")]);
+                set("salesDetails", facts.map(([label, value, sub]) => `<li>
+                    <span class="hg-sales-fact-label">${_escHtml(label)}</span>
+                    <span class="hg-sales-fact-value">${value}</span>
+                    ${sub ? `<span class="hg-sales-fact-sub">${_escHtml(sub)}</span>` : ""}
+                </li>`).join(""));
+
+                _salesPkg.rows = (s.packages || []).map((p) => {
+                    const b = Number(p.bookings || 0);
+                    const r = Number(p.revenue || 0);
+                    return {
+                        name: p.name || "—",
+                        category: p.category || "",
+                        bookings: b,
+                        revenue: r,
+                        avg: b ? r / b : 0,
+                        share: revenue > 0 ? (r / revenue) * 100 : 0,
+                    };
+                });
+                renderSalesPackages();
+            }
+
+            // ── Sales by package: sort, filter, show all ─────────────────────
+            const SALES_PKG_LIMIT = 5;
+            const _salesPkg = { rows: [], key: "revenue", dir: "desc", showAll: false };
+
+            function renderSalesPackages() {
+                const body = document.getElementById("salesTopPackages");
+                const foot = document.getElementById("salesPkgFoot");
+                const toggle = document.getElementById("salesPkgToggle");
+                if (!body) return;
+                const q = (document.getElementById("salesPkgSearch")?.value || "").trim().toLowerCase();
+                const { key, dir } = _salesPkg;
+                const sign = dir === "asc" ? 1 : -1;
+                const rows = _salesPkg.rows
+                    .filter((p) => !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
+                    .sort((a, b) => {
+                        const x = a[key], y = b[key];
+                        const c = typeof x === "string" ? x.localeCompare(y, "en", { sensitivity: "base" }) : x - y;
+                        return c * sign || a.name.localeCompare(b.name);
+                    });
+                // A filter shows every match; otherwise collapse to the first few.
+                const limited = !q && !_salesPkg.showAll && rows.length > SALES_PKG_LIMIT;
+                const shown = limited ? rows.slice(0, SALES_PKG_LIMIT) : rows;
+                const count = (v) => Number(v || 0).toLocaleString("en-PH");
+
+                body.innerHTML = shown.length
+                    ? shown.map((p) => `<tr>
+                        <td>${_escHtml(p.name)}</td>
+                        <td>${_escHtml(p.category || "—")}</td>
+                        <td class="text-right">${count(p.bookings)}</td>
+                        <td class="text-right">${peso(p.revenue)}</td>
+                        <td class="text-right">${peso(p.avg)}</td>
+                        <td class="text-right">${p.share.toFixed(1)}%</td>
+                    </tr>`).join("")
+                    : `<tr><td colspan="6" class="staff-muted-text">${q ? "No package matches the filter" : "No confirmed bookings in this range"}</td></tr>`;
+
+                document.querySelectorAll("#salesPkgTable th[data-sort]").forEach((th) => {
+                    th.setAttribute("aria-sort", th.dataset.sort === key ? (dir === "asc" ? "ascending" : "descending") : "none");
+                });
+                if (toggle) {
+                    toggle.hidden = !!q || _salesPkg.rows.length <= SALES_PKG_LIMIT;
+                    toggle.setAttribute("aria-pressed", String(_salesPkg.showAll));
+                    toggle.textContent = _salesPkg.showAll ? `Top ${SALES_PKG_LIMIT} only` : `Show all (${_salesPkg.rows.length})`;
+                }
+                if (foot) {
+                    foot.textContent = _salesPkg.rows.length
+                        ? `Showing ${shown.length} of ${_salesPkg.rows.length} package${_salesPkg.rows.length === 1 ? "" : "s"}`
+                        : " ";
+                }
+            }
+
+            document.querySelectorAll("#salesPkgTable th[data-sort] .hg-sort-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const key = btn.closest("th").dataset.sort;
+                    if (_salesPkg.key === key) {
+                        _salesPkg.dir = _salesPkg.dir === "asc" ? "desc" : "asc";
+                    } else {
+                        _salesPkg.key = key;
+                        // Text sorts A→Z first, numbers largest first.
+                        _salesPkg.dir = key === "name" || key === "category" ? "asc" : "desc";
+                    }
+                    renderSalesPackages();
+                });
+            });
+            document.getElementById("salesPkgSearch")?.addEventListener("input", renderSalesPackages);
+            document.getElementById("salesPkgToggle")?.addEventListener("click", () => {
+                _salesPkg.showAll = !_salesPkg.showAll;
+                renderSalesPackages();
+            });
+
+            // ── Quick date ranges: they set the dashboard-wide range ─────────
+            function _isoLocal(d) {
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+            }
+
+            function _presetRange(name) {
+                const t = new Date();
+                const y = t.getFullYear(), m = t.getMonth();
+                const daysAgo = (n) => new Date(y, m, t.getDate() - n);
+                switch (name) {
+                    case "this_month": return [new Date(y, m, 1), t];
+                    case "last_month": return [new Date(y, m - 1, 1), new Date(y, m, 0)];
+                    case "30d": return [daysAgo(29), t];
+                    case "90d": return [daysAgo(89), t];
+                    case "this_year": return [new Date(y, 0, 1), t];
+                    default: return null; // default window: both dates empty
+                }
+            }
+
+            // Human label for the active range (also used by the AI card).
+            window._dashRangeLabel = function _dashRangeLabel() {
+                const from = document.getElementById("analyticsDateFrom")?.value || "";
+                const to = document.getElementById("analyticsDateTo")?.value || "";
+                if (!from && !to) return "the last 12 months";
+                if (from && to) return `${_fmtRangeDate(from)} – ${_fmtRangeDate(to)}`;
+                return from ? `from ${_fmtRangeDate(from)}` : `until ${_fmtRangeDate(to)}`;
+            };
+
+            // Presets light up when they match; otherwise the "Custom range" chip does and shows the dates.
+            function syncRangeChips() {
+                const from = document.getElementById("analyticsDateFrom")?.value || "";
+                const to = document.getElementById("analyticsDateTo")?.value || "";
+                let matched = false;
+                document.querySelectorAll("#dashRangeChips .hg-chip[data-range]").forEach((chip) => {
+                    const name = chip.dataset.range;
+                    const r = _presetRange(name);
+                    const on = name === "default"
+                        ? !from && !to
+                        : !!r && _isoLocal(r[0]) === from && _isoLocal(r[1]) === to;
+                    if (on) matched = true;
+                    chip.setAttribute("aria-pressed", String(on));
+                });
+                const custom = document.getElementById("analyticsRangeBtn");
+                if (custom) custom.setAttribute("aria-pressed", String(!matched));
+                const label = document.getElementById("analyticsRangeSummary");
+                if (label) label.textContent = matched ? "Custom range" : window._dashRangeLabel();
+                document.dispatchEvent(new CustomEvent("heigen:range-change"));
+                const note = document.getElementById("salesRangeNote");
+                if (note) {
+                    note.textContent = from && to
+                        ? `Confirmed bookings only · ${_fmtRangeDate(from)} – ${_fmtRangeDate(to)}, compared with the same number of days before.`
+                        : "Confirmed bookings only · last 12 months, compared with the 12 months before.";
+                }
+            }
+
+            document.querySelectorAll("#dashRangeChips .hg-chip[data-range]").forEach((chip) => {
+                chip.addEventListener("click", () => {
+                    const fromEl = document.getElementById("analyticsDateFrom");
+                    const toEl = document.getElementById("analyticsDateTo");
+                    const r = _presetRange(chip.dataset.range);
+                    if (fromEl) fromEl.value = r ? _isoLocal(r[0]) : "";
+                    if (toEl) toEl.value = r ? _isoLocal(r[1]) : "";
+                    updateAnalyticsRangeSummary();
+                    initCharts();
+                });
+            });
+
             function renderKpis(analytics) {
                 const bt = (analytics && analytics.booking_trends) || {};
                 const ro = (analytics && analytics.risk_overview) || {};
@@ -508,14 +770,13 @@
                 const bookings = bt.bookings || [];
                 const revenue = bt.revenue || [];
                 const last = labels.length - 1;
-                const peso = (v) => "₱" + Number(v || 0).toLocaleString("en-PH", { maximumFractionDigits: 0 });
-                const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+                const set = _setHtml;
 
                 if (last >= 0) {
                     const lbl = labels[last];
                     const prevLbl = last > 0 ? labels[last - 1] : null;
-                    set("kpiBookingsLabel", `Bookings · ${_escHtml(lbl)}`);
-                    set("kpiRevenueLabel", `Revenue · ${_escHtml(lbl)}`);
+                    set("kpiBookingsLabel", `Confirmed bookings · ${_escHtml(lbl)}`);
+                    set("kpiRevenueLabel", `Confirmed revenue · ${_escHtml(lbl)}`);
                     set("kpiBookings", Number(bookings[last] || 0).toLocaleString("en-PH"));
                     set("kpiRevenue", peso(revenue[last]));
                     set("kpiBookingsTrend", prevLbl ? _trendHtml(Number(bookings[last] || 0), Number(bookings[last - 1]), prevLbl, (v) => v) : "&nbsp;");
@@ -794,17 +1055,7 @@
             }
 
             function updateAnalyticsRangeSummary() {
-                const from = document.getElementById("analyticsDateFrom")?.value || "";
-                const to = document.getElementById("analyticsDateTo")?.value || "";
-                const el = document.getElementById("analyticsRangeSummary");
-                const btn = document.getElementById("analyticsRangeBtn");
-                const active = !!(from || to);
-                if (el) {
-                    el.textContent = !active ? "Default window"
-                        : from && to ? `${_fmtRangeDate(from)} – ${_fmtRangeDate(to)}`
-                        : from ? `From ${_fmtRangeDate(from)}` : `Until ${_fmtRangeDate(to)}`;
-                }
-                if (btn) btn.classList.toggle("is-active", active);
+                syncRangeChips();
             }
 
             function _setRangeModal(open) {
@@ -853,6 +1104,7 @@
                     );
                     window.__lastDashboardAnalytics = analytics;
                     renderKpis(analytics);
+                    renderSalesSummary(analytics.sales_summary || null);
                     renderGreeting();
                     renderRiskChart(analytics.risk_overview       || {});
                     renderTrendsChart(analytics.booking_trends    || { labels:[], bookings:[], revenue:[] });
@@ -861,6 +1113,7 @@
                     console.warn("[charts] analytics endpoint unavailable, using static fallback:", err.message);
                     window.__lastDashboardAnalytics = null;
                     renderKpis(null);
+                    renderSalesSummary(null);
                     renderRiskChart({ unlikely:0, likely:0, booking_rate:0 });
                     renderTrendsChart({ labels:["No data"], bookings:[0], revenue:[0] });
                     renderPopularityChart({ labels:["No data"], datasets:[] });
@@ -891,6 +1144,54 @@
                 );
                 y += 22;
 
+                // jsPDF's built-in fonts lack "₱", so the PDF uses "PHP".
+                const php = (v) => `PHP ${Number(v || 0).toLocaleString("en-PH", { minimumFractionDigits: 2 })}`;
+                const ss = d.sales_summary;
+                if (ss) {
+                    doc.setFontSize(13);
+                    doc.setTextColor(0, 68, 92);
+                    doc.text("Sales summary (confirmed bookings)", margin, y);
+                    y += 8;
+                    doc.autoTable({
+                        startY: y,
+                        head: [["Metric", "This period", "Previous period"]],
+                        body: [
+                            ["Revenue", php(ss.revenue), php(ss.prev_revenue)],
+                            ["Bookings", String(ss.bookings ?? 0), String(ss.prev_bookings ?? 0)],
+                            ["Average per booking", php(ss.avg_order_value), php(ss.prev_avg_order_value)],
+                            ["Add-on revenue", php(ss.addon_revenue), ""],
+                            ["Coupon discounts", `${php(ss.coupon_discount)} (${ss.coupon_bookings ?? 0} bookings)`, ""],
+                            ["Cash / GCash", `${php(ss.cash)} / ${php(ss.gcash)}`, ""],
+                            ["Loyalty claims", String(ss.loyalty_claims ?? 0), ""],
+                            ["Pending (unconfirmed)", `${php(ss.pending_revenue)} (${ss.pending_bookings ?? 0} bookings)`, ""],
+                        ],
+                        styles: { fontSize: 9 },
+                        headStyles: { fillColor: [22, 81, 102] },
+                        margin: { left: margin, right: margin },
+                    });
+                    y = doc.lastAutoTable.finalY + 12;
+                    const pkgs = ss.packages || [];
+                    const pct = (v) => (ss.revenue > 0 ? ((Number(v || 0) / ss.revenue) * 100).toFixed(1) + "%" : "—");
+                    doc.autoTable({
+                        startY: y,
+                        head: [["Package", "Category", "Bookings", "Revenue", "Avg / booking", "Share"]],
+                        body: pkgs.length
+                            ? pkgs.map((p) => [
+                                p.name || "—",
+                                p.category || "—",
+                                String(p.bookings ?? 0),
+                                php(p.revenue),
+                                php(p.bookings ? p.revenue / p.bookings : 0),
+                                pct(p.revenue),
+                            ])
+                            : [["—", "—", "0", php(0), php(0), "—"]],
+                        styles: { fontSize: 9 },
+                        headStyles: { fillColor: [22, 81, 102] },
+                        margin: { left: margin, right: margin },
+                    });
+                    y = doc.lastAutoTable.finalY + 24;
+                }
+
                 doc.setFontSize(13);
                 doc.setTextColor(0, 68, 92);
                 doc.text("Booking trends", margin, y);
@@ -900,12 +1201,12 @@
                 const rows = labels.map((lab, i) => [
                     lab,
                     String((bt.bookings || [])[i] ?? ""),
-                    `₱${Number((bt.revenue || [])[i] || 0).toLocaleString("en-PH", { minimumFractionDigits: 2 })}`,
+                    php((bt.revenue || [])[i]),
                 ]);
                 doc.autoTable({
                     startY: y,
                     head: [["Period", "Bookings", "Revenue"]],
-                    body: rows.length ? rows : [["—", "0", "₱0.00"]],
+                    body: rows.length ? rows : [["—", "0", php(0)]],
                     styles: { fontSize: 9 },
                     headStyles: { fillColor: [22, 81, 102] },
                     margin: { left: margin, right: margin },
@@ -997,6 +1298,7 @@
 
             // Initialize charts on page load (package recommendation section removed)
             window.addEventListener("load", () => {
+                syncRangeChips();
                 initCharts();
             });
 
@@ -1034,23 +1336,6 @@
             </div>
             <div class="booking-status-content" id="bookingStatusContent"></div>
         </div>
-        <!-- ── FLOATING NOTIFICATION BUTTON ── -->
-        <button class="floating-notification-btn" id="floatingNotificationBtn"
-                aria-label="Notifications" onclick="toggleBookingStatusPanel()">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <path d="M4.50763 17.625H19.4933C19.9097 17.625 20.1458 16.961 19.9006 16.5805C19.3329 15.6996 18.7814 14.401 18.7814 12.835L18.8058 10.6931C18.8058 6.44431 15.7588 3 12 3C8.29581 3 5.29296 6.39431 5.29296 10.5814L5.26855 12.835C5.26855 14.3903 4.69736 15.6818 4.10557 16.5624C3.85054 16.9419 4.08602 17.625 4.50763 17.625Z" fill="white"/>
-                <path d="M9.33333 21C9.33333 22.1 10.1 23 12 23C13.9 23 14.6667 22.1 14.6667 21H9.33333Z" fill="white"/>
-            </svg>
-            <span class="notification-badge" id="notificationBadge" style="display:none;">0</span>
-        </button>
-        <!-- ── GLOBAL REFRESH BUTTON ── -->
-        <button class="global-refresh-btn" id="globalRefreshBtn"
-                aria-label="Refresh" onclick="refreshPage()" title="Refresh">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="23 4 23 10 17 10"/>
-                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-            </svg>
-        </button>
         <!-- ── PAGE LOADING OVERLAY ── -->
         <div class="page-loading-overlay" id="pageLoadingOverlay" style="display:none;">
             <progress class="spinner" aria-label="Loading"></progress>
@@ -1068,19 +1353,33 @@
                 const btn = document.getElementById("aiInsightsBtn");
                 const statusEl = document.getElementById("aiInsightsStatus");
                 const list = document.getElementById("aiInsightsList");
+                const disclaimer = document.getElementById("aiInsightsDisclaimer");
+                const rangeLabel = () => (window._dashRangeLabel ? window._dashRangeLabel() : "the selected range");
+                let generatedFor = null; // range label the shown ideas belong to
+
+                // Ideas describe one range; say so when the range moves on.
+                document.addEventListener("heigen:range-change", () => {
+                    if (generatedFor && list.children.length && rangeLabel() !== generatedFor) {
+                        statusEl.textContent = `These ideas are for ${generatedFor}. Generate again for the new range.`;
+                    }
+                });
+
                 btn.addEventListener("click", async () => {
                     btn.disabled = true;
+                    btn.setAttribute("aria-busy", "true");
                     statusEl.textContent = "Thinking…";
                     list.replaceChildren();
+                    disclaimer.hidden = true;
                     try {
                         const params = typeof _analyticsQueryParams === "function" ? _analyticsQueryParams() : {};
                         const { insights = [] } = await window.apiClient.ai.insights(params);
-                        statusEl.textContent = insights.length ? "" : "No suggestions right now.";
+                        generatedFor = rangeLabel();
+                        statusEl.textContent = insights.length ? `Ideas for ${generatedFor}.` : "No suggestions right now.";
                         for (const item of insights) {
                             const li = document.createElement("li");
-                            li.className = "rounded-xl";
+                            li.className = "hg-ai-item";
                             const title = document.createElement("p");
-                            title.className = "font-bold text-sm text-[color:var(--heigen-table-text-strong)]";
+                            title.className = "hg-ai-item-title";
                             title.textContent = item.title;
                             const detail = document.createElement("p");
                             detail.className = "text-sm staff-muted-text mt-1";
@@ -1088,16 +1387,19 @@
                             li.append(title, detail);
                             if (item.action) {
                                 const action = document.createElement("p");
-                                action.className = "text-sm font-semibold mt-1";
+                                action.className = "hg-ai-item-action";
                                 action.textContent = "Next step: " + item.action;
                                 li.append(action);
                             }
                             list.append(li);
                         }
+                        disclaimer.hidden = !insights.length;
+                        btn.textContent = insights.length ? "Regenerate" : "Generate ideas";
                     } catch (_) {
                         statusEl.textContent = window.apiClient.ai.unavailableLine();
                     } finally {
                         btn.disabled = false;
+                        btn.removeAttribute("aria-busy");
                     }
                 });
             })();

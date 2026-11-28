@@ -450,13 +450,6 @@ button[aria-busy="true"]::after {
     .hg-search-trigger span, .hg-search-trigger .hg-kbd { display: none; }
 }
 
-/* Floating circles are replaced by the header actions inside the shell */
-html.hg-header-actions-on .floating-notification-btn,
-html.hg-header-actions-on .global-refresh-btn,
-html.hg-header-actions-on .global-kiosk-btn {
-    display: none !important;
-}
-
 /* ---------- Tooltips (data-tip="…") -------------------------------------- */
 [data-tip] { position: relative; }
 [data-tip]:hover::before,
@@ -621,6 +614,200 @@ html.hg-header-actions-on .global-kiosk-btn {
 }
 @media (max-width: 1100px) { .hg-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .hg-kpis { grid-template-columns: 1fr; } }
+/* Dashboard sales summary: range chips and sortable table headers */
+/* Solid chips so they stand out on the tinted page background */
+.hg-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 36px;
+    padding: 0.4rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--heigen-border-ui, #d5e0e4);
+    background: var(--heigen-toolbar-surface-bg, #fff);
+    box-shadow: var(--heigen-shadow-surface, 0 1px 2px rgba(15, 23, 42, 0.06));
+    color: var(--heigen-brand, #165166);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.hg-chip:hover { border-color: var(--heigen-brand, #165166); background: #f2f7f9; }
+.hg-chip:focus-visible { outline: 2px solid var(--heigen-brand-bright, #1e7a96); outline-offset: 2px; }
+.hg-chip[aria-pressed="true"] {
+    background: var(--heigen-brand, #165166);
+    border-color: var(--heigen-brand, #165166);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(22, 81, 102, 0.28);
+}
+[data-theme="dark"] .hg-chip { color: #dee4e8; background: var(--heigen-surface, #1e2529); }
+[data-theme="dark"] .hg-chip:hover { color: #fff; border-color: rgba(125, 211, 252, 0.55); background: rgba(125, 211, 252, 0.08); }
+[data-theme="dark"] .hg-chip[aria-pressed="true"] { background: #2b7a96; border-color: #2b7a96; color: #fff; }
+.hg-chip > svg { width: 1rem; height: 1rem; flex-shrink: 0; }
+/* Custom-range chip shows the picked dates, so let it grow but not overflow */
+.hg-chip--custom { max-width: 100%; }
+.hg-chip--custom > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hg-range-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: -0.75rem; /* sits tight under the greeting, which owns the custom range button */
+}
+
+/* AI suggestions card: accent band so it reads as "what to do next" */
+.hg-ai-card {
+    position: relative;
+    padding: 1.15rem 1.25rem;
+    border-radius: 16px;
+    border: 1px solid color-mix(in srgb, #7c3aed 22%, var(--hg-card-border));
+    background:
+        linear-gradient(135deg, color-mix(in srgb, #7c3aed 7%, transparent), transparent 55%),
+        var(--hg-card-bg);
+    box-shadow: 0 6px 24px rgba(22, 81, 102, 0.07);
+}
+.hg-ai-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+}
+.hg-ai-head > .min-w-0 { flex: 1; }
+.hg-ai-head > button { flex-shrink: 0; }
+.hg-ai-icon {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, #7c3aed 14%, transparent);
+    color: #7c3aed;
+    flex-shrink: 0;
+}
+.hg-ai-icon svg { width: 1.25rem; height: 1.25rem; }
+.hg-ai-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: hg-ai;
+}
+.hg-ai-list:not(:empty) { margin-top: 1rem; }
+.hg-ai-item {
+    counter-increment: hg-ai;
+    padding: 0.85rem 0.95rem;
+    border-radius: 12px;
+    border: 1px solid var(--hg-card-border);
+    background: var(--hg-card-bg);
+}
+.hg-ai-item-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--heigen-table-text-strong);
+}
+.hg-ai-item-title::before {
+    content: counter(hg-ai);
+    display: inline-grid;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin-right: 0.45rem;
+    border-radius: 999px;
+    background: #7c3aed;
+    color: #fff;
+    font-size: 0.72rem;
+}
+.hg-ai-item-action {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px dashed var(--hg-card-border);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #6d28d9;
+}
+[data-theme="dark"] .hg-ai-icon { color: #c4b5fd; }
+[data-theme="dark"] .hg-ai-item-action { color: #c4b5fd; }
+@media (max-width: 520px) {
+    .hg-ai-head { flex-wrap: wrap; }
+    .hg-ai-head > button { width: 100%; }
+}
+
+/* Sales summary: facts row, toolbar, package table */
+.hg-sales-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.5rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+.hg-sales-facts li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 12px;
+    border: 1px solid var(--hg-card-border);
+    background: color-mix(in srgb, var(--heigen-brand) 4%, transparent);
+}
+.hg-sales-fact-label { font-size: 0.72rem; font-weight: 600; color: var(--heigen-table-text-muted, #445b66); }
+.hg-sales-fact-value { font-size: 1rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--heigen-table-text-strong); }
+.hg-sales-fact-sub { font-size: 0.7rem; color: var(--heigen-table-text-muted, #445b66); }
+[data-theme="dark"] .hg-sales-fact-value { color: var(--heigen-text, #edf0f3); }
+
+.hg-sales-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+}
+.hg-sales-toolbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 0 1 26rem;
+}
+.hg-sales-toolbar-controls input { flex: 1; min-width: 0; }
+.hg-sales-toolbar-controls .hg-chip { flex-shrink: 0; min-width: 7.5rem; } /* label changes length; keep width */
+
+/* Fixed layout: column widths come from <colgroup>, so sorting never shifts columns. */
+.hg-sales-table { table-layout: fixed; min-width: 640px; } /* wrapper scrolls on narrow screens */
+.hg-sales-table th,
+.hg-sales-table td {
+    padding: 0.55rem 0.75rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.hg-sales-table tbody td:first-child { font-weight: 600; color: var(--heigen-table-text-strong); }
+[data-theme="dark"] .hg-sales-table tbody td:first-child { color: var(--heigen-text, #edf0f3); }
+
+.hg-sort-btn {
+    all: unset;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    white-space: nowrap;
+}
+.hg-sort-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }
+/* Fixed-width arrow box so the header text never shifts when the arrow changes */
+.hg-sort-btn::after {
+    content: "↕";
+    display: inline-block;
+    width: 1em;
+    margin-left: 0.25em;
+    text-align: center;
+    opacity: 0.45;
+}
+/* Number columns: arrow on the left so the label lines up with the right-aligned values */
+th.text-right .hg-sort-btn { display: inline-flex; flex-direction: row-reverse; }
+th.text-right .hg-sort-btn::after { margin-left: 0; margin-right: 0.25em; }
+th[aria-sort="ascending"] .hg-sort-btn::after { content: "▲"; opacity: 1; }
+th[aria-sort="descending"] .hg-sort-btn::after { content: "▼"; opacity: 1; }
+
 .hg-kpi {
     position: relative;
     padding: 1.05rem 1.15rem 1rem;
@@ -680,6 +867,9 @@ html.hg-header-actions-on .global-kiosk-btn {
     font-weight: 600;
     color: var(--heigen-table-text-muted, #445b66);
 }
+.hg-kpi-trend { flex-wrap: wrap; column-gap: 0.3rem; }
+.hg-kpi-trend .is-up,
+.hg-kpi-trend .is-down { white-space: nowrap; }
 .hg-kpi-trend .is-up { color: var(--hg-success-fg); }
 .hg-kpi-trend .is-down { color: var(--hg-danger-fg); }
 [data-theme="dark"] .hg-kpi-value { color: var(--heigen-text, #edf0f3); }
@@ -797,44 +987,6 @@ html.hg-theme-switching *::after {
 [data-theme="dark"] #loyaltySettingsModal .text-\[\#7D8B93\] { color: #98a5ae; }
 
 /* ---------- Dashboard: greeting-row "Date range" button ------------------- */
-.hg-greeting > .hg-range-btn { margin-left: auto; }
-.hg-range-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    max-width: 100%;
-    min-height: 44px;
-    padding: 0.35rem 1rem 0.35rem 0.8rem;
-    border-radius: 999px;
-    border: 1px solid var(--heigen-border-ui, #d5e0e4);
-    background: var(--heigen-toolbar-surface-bg, #fff);
-    box-shadow: var(--heigen-shadow-surface, 0 1px 2px rgba(15, 23, 42, 0.06));
-    color: var(--heigen-brand, #165166);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-}
-.hg-range-btn > svg { width: 1.1rem; height: 1.1rem; flex-shrink: 0; }
-.hg-range-btn:hover { border-color: var(--heigen-brand, #165166); background: rgba(22, 81, 102, 0.05); }
-.hg-range-btn:focus-visible { outline: 2px solid var(--heigen-brand-bright, #1e7a96); outline-offset: 2px; }
-.hg-range-btn-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
-.hg-range-btn-title { font-size: 0.8rem; font-weight: 700; }
-.hg-range-btn-sub {
-    font-size: 0.72rem;
-    color: var(--heigen-table-text-muted, #445b66);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.hg-range-btn.is-active { border-color: var(--heigen-brand, #165166); background: rgba(22, 81, 102, 0.08); }
-.hg-range-btn.is-active .hg-range-btn-sub { color: var(--heigen-brand, #165166); font-weight: 600; }
-[data-theme="dark"] .hg-range-btn { color: #dee4e8; background: var(--heigen-surface, #1e2529); }
-[data-theme="dark"] .hg-range-btn > svg { color: #a0c9e3; }
-[data-theme="dark"] .hg-range-btn:hover,
-[data-theme="dark"] .hg-range-btn.is-active { border-color: rgba(125, 211, 252, 0.55); background: rgba(125, 211, 252, 0.08); }
-[data-theme="dark"] .hg-range-btn-sub { color: #c8d0d5; }
-[data-theme="dark"] .hg-range-btn.is-active .hg-range-btn-sub { color: #a0c9e3; }
 
 /* ---------- Post-login intro (scripts/post-login-intro.js) ----------------- */
 .hg-intro {

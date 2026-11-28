@@ -90,41 +90,6 @@
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ── Global kiosk button (shared in shell) ── */
-.global-kiosk-btn {
-    position: fixed;
-    bottom: 100px;
-    right: 30px;
-    width: 60px;
-    height: 60px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--heigen-brand, #165166);
-    border: none;
-    border-radius: 50%;
-    box-shadow: 0 4px 20px rgba(22, 81, 102, 0.35);
-    cursor: pointer;
-    z-index: 9999;
-    transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-    color: white;
-}
-
-.global-kiosk-btn:hover {
-    background: #134152;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 28px rgba(22, 81, 102, 0.42);
-}
-
-.global-kiosk-btn:active {
-    transform: scale(0.96);
-}
-
-.global-kiosk-btn:focus-visible {
-    outline: 3px solid rgba(246, 239, 227, 0.95);
-    outline-offset: 3px;
-}
-
 /* ── Notification badge ── */
 .notification-badge {
     position: absolute;
@@ -971,9 +936,8 @@
         right: 0;
         min-width: 0;
     }
-    .floating-notification-btn, .global-refresh-btn, .global-kiosk-btn { width: 52px; height: 52px; }
-    .global-refresh-btn   { bottom: 154px; right: 18px; }
-    .global-kiosk-btn     { bottom: 90px; right: 18px; }
+    .floating-notification-btn, .global-refresh-btn { width: 52px; height: 52px; }
+    .global-refresh-btn   { bottom: 90px; right: 18px; }
     .floating-notification-btn { bottom: 26px; right: 18px; }
 }
 

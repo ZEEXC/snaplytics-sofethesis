@@ -4,13 +4,13 @@ import csv
 import math
 import subprocess
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
-from backend.models import Booking, Customer
+from backend.models import Booking, BookingAddon, Customer
 from backend.renewal_model import predict_for_renewals
 from django.conf import settings
-from django.db.models import Count, Sum
+from django.db.models import Count, Q, Sum
 from django.db.models.functions import Coalesce, TruncMonth
 from recommender.service import get_recommendations
 from rest_framework import status
@@ -50,8 +50,8 @@ def dashboard_analytics(request):
       },
       "booking_trends": {
           "labels":   ["2024-10", "2024-11", ...],  # last 12 months YYYY-MM
-          "bookings": [12, 8, ...],                  # total bookings per month
-          "revenue":  [12500.0, 9800.0, ...]         # total revenue per month
+          "bookings": [12, 8, ...],                  # BOOKED bookings per month
+          "revenue":  [12500.0, 9800.0, ...]         # BOOKED revenue per month
       },
       "package_popularity": {
           "labels":   ["Jan 2025", "Feb 2025", ...],  # last 6 months
@@ -60,6 +60,15 @@ def dashboard_analytics(request):
               {"label": "Delight", "data": [4, 6, 3, 5, 8, 7]},
               ...
           ]
+      },
+      "sales_summary": {                               # BOOKED bookings in the range
+          "revenue": float, "bookings": int, "avg_order_value": float,
+          "addon_revenue": float, "coupon_discount": float, "coupon_bookings": int,
+          "loyalty_claims": int, "cash": float, "gcash": float,
+          "prev_revenue": float, "prev_bookings": int,  # same-length window before
+          "prev_avg_order_value": float,
+          "pending_revenue": float, "pending_bookings": int,  # Pending + Ongoing
+          "packages": [{"name": str, "category": str, "bookings": int, "revenue": float}]  # by revenue
       }
     }
     """
@@ -120,9 +129,14 @@ def dashboard_analytics(request):
         pop_filter_start = six_months_ago
         pop_filter_end = now
 
+    # Confirmed bookings only, so these numbers match the sales summary.
     booking_base = Booking.objects.annotate(
         event_date=Coalesce("session_date", "created_at")
-    ).filter(event_date__gte=trend_start, event_date__lte=trend_end)
+    ).filter(
+        event_date__gte=trend_start,
+        event_date__lte=trend_end,
+        session_status__in=ACCEPTED_BOOKING_STATUSES,
+    )
 
     monthly_bookings = (
         booking_base.annotate(month=TruncMonth("event_date"))
@@ -175,6 +189,7 @@ def dashboard_analytics(request):
             event_date__gte=pop_filter_start,
             event_date__lte=pop_filter_end,
             package__isnull=False,
+            session_status__in=ACCEPTED_BOOKING_STATUSES,
         )
     )
     pkg_monthly = (
@@ -254,6 +269,8 @@ def dashboard_analytics(request):
         "datasets": datasets,
     }
 
+    sales_summary = _build_sales_summary(trend_start, trend_end)
+
     applied_from = date_from_s if use_custom_range else twelve_months_ago.date().isoformat()
     applied_to = date_to_s if use_custom_range else now.date().isoformat()
 
@@ -261,12 +278,100 @@ def dashboard_analytics(request):
         "risk_overview":       risk_data,
         "booking_trends":      booking_trends,
         "package_popularity":  package_popularity,
+        "sales_summary":       sales_summary,
         "filters": {
             "date_from": applied_from,
             "date_to":   applied_to,
             "custom":    use_custom_range,
         },
     }, status=status.HTTP_200_OK)
+
+
+def _money(value):
+    # Postgres SUM over a NaN total_price returns NaN, which JSON cannot carry.
+    try:
+        value = float(value or 0)
+    except (TypeError, ValueError):
+        return 0.0
+    return 0.0 if math.isnan(value) else round(value, 2)
+
+
+def _sales_totals(start, end):
+    """Totals of BOOKED bookings whose session (or creation) date is in [start, end]."""
+    qs = Booking.objects.annotate(
+        event_date=Coalesce("session_date", "created_at")
+    ).filter(
+        event_date__gte=start,
+        event_date__lte=end,
+        session_status__in=ACCEPTED_BOOKING_STATUSES,
+    )
+    totals = qs.aggregate(
+        revenue=Sum("total_price"),
+        bookings=Count("id"),
+        cash=Sum("cash_payment"),
+        gcash=Sum("gcash_payment"),
+        coupon_discount=Sum("coupon_discount_amount"),
+        coupon_bookings=Count("id", filter=Q(coupon__isnull=False)),
+        loyalty_claims=Count("id", filter=Q(loyalty_claim=True)),
+    )
+    return qs, totals
+
+
+def _build_sales_summary(start, end):
+    qs, t = _sales_totals(start, end)
+    revenue = _money(t["revenue"])
+    bookings = t["bookings"] or 0
+
+    # Previous window of the same length, ending just before this one starts.
+    prev_end = start - timedelta(microseconds=1)
+    _, prev = _sales_totals(prev_end - (end - start), prev_end)
+    prev_revenue = _money(prev["revenue"])
+    prev_bookings = prev["bookings"] or 0
+
+    addon_revenue = BookingAddon.objects.filter(booking__in=qs.values("id")).aggregate(
+        total=Sum("total_addon_cost")
+    )["total"]
+
+    # Every package sold in the range; the catalog is small, so no limit.
+    packages = (
+        qs.filter(package__isnull=False)
+        .values("package__name", "package__category")
+        .annotate(bookings=Count("id"), revenue=Sum("total_price"))
+        .order_by("-revenue", "package__name")
+    )
+
+    # Bookings not yet confirmed in the same range: revenue still to come.
+    pending = (
+        Booking.objects.annotate(event_date=Coalesce("session_date", "created_at"))
+        .filter(event_date__gte=start, event_date__lte=end, session_status__in=("Pending", "Ongoing"))
+        .aggregate(revenue=Sum("total_price"), bookings=Count("id"))
+    )
+
+    return {
+        "revenue": revenue,
+        "bookings": bookings,
+        "avg_order_value": _money(revenue / bookings) if bookings else 0.0,
+        "addon_revenue": _money(addon_revenue),
+        "coupon_discount": _money(t["coupon_discount"]),
+        "coupon_bookings": t["coupon_bookings"] or 0,
+        "loyalty_claims": t["loyalty_claims"] or 0,
+        "cash": _money(t["cash"]),
+        "gcash": _money(t["gcash"]),
+        "prev_revenue": prev_revenue,
+        "prev_bookings": prev_bookings,
+        "prev_avg_order_value": _money(prev_revenue / prev_bookings) if prev_bookings else 0.0,
+        "pending_revenue": _money(pending["revenue"]),
+        "pending_bookings": pending["bookings"] or 0,
+        "packages": [
+            {
+                "name": row["package__name"],
+                "category": row["package__category"] or "",
+                "bookings": row["bookings"],
+                "revenue": _money(row["revenue"]),
+            }
+            for row in packages
+        ],
+    }
 
 
 def _parse_recommender_csv_value(value):

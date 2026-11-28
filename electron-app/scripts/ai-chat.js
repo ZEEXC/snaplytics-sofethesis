@@ -56,16 +56,25 @@
     css.textContent = `
       #aiChatFab { position: fixed; right: 20px; bottom: 20px; z-index: 50; border-radius: 999px;
         padding: 12px 18px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
-      #aiChatPanel { position: fixed; inset: auto 20px 76px auto; margin: 0; width: min(400px, calc(100vw - 40px));
+      #aiChatPanel { position: fixed; inset: auto 20px 76px auto; margin: 0; width: min(460px, calc(100vw - 40px));
         height: min(600px, calc(100vh - 120px)); padding: 0; border: 1px solid #d9e2e6; border-radius: 16px;
         box-shadow: 0 16px 40px rgba(0,0,0,.2); overflow: hidden; }
       #aiChatPanel:popover-open { display: flex; flex-direction: column; }
-      .ai-chat-log { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+      .ai-chat-log { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+        scrollbar-width: thin; scrollbar-color: rgba(36,72,85,.35) transparent; }
       .ai-chat-log[hidden], .ai-chips[hidden] { display: none; }
-      .ai-msg { max-width: 88%; padding: 9px 12px; border-radius: 12px; font-size: 14px; line-height: 1.5;
+      .ai-msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.55;
         white-space: pre-wrap; overflow-wrap: anywhere; }
-      .ai-msg.user { align-self: flex-end; background: #244855; color: #fff; }
-      .ai-msg.assistant { align-self: flex-start; background: rgba(36,72,85,.08); }
+      .ai-msg.user { align-self: flex-end; background: #244855; color: #fff; border-bottom-right-radius: 4px; }
+      .ai-msg.assistant { align-self: flex-start; max-width: 94%; white-space: normal; background: #fff;
+        border: 1px solid #dde6ea; border-bottom-left-radius: 4px; color: #1f3b47; }
+      .ai-msg.assistant p { margin: 0; }
+      .ai-msg.assistant p + p, .ai-msg.assistant p + ul, .ai-msg.assistant ul + p { margin-top: 8px; }
+      .ai-msg.assistant ul { margin: 6px 0 0; padding-left: 18px; list-style: disc; }
+      .ai-msg.assistant li + li { margin-top: 4px; }
+      .ai-msg.assistant li::marker { color: #2b7a96; }
+      [data-theme="dark"] .ai-msg.assistant { background: #232b30; border-color: #34414a; color: #e6ebee; }
+      [data-theme="dark"] .ai-msg.assistant li::marker { color: #7dd3fc; }
       .ai-draft { align-self: stretch; border: 1px dashed #244855; border-radius: 12px; padding: 12px; font-size: 13px; }
       .ai-draft h4 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
       .ai-draft ul { margin: 6px 0; padding-left: 18px; list-style: disc; }
@@ -75,8 +84,8 @@
       .ai-tabs button { flex: 1; padding: 6px 4px; border-radius: 8px; font-size: 12px; font-weight: 600;
         color: var(--heigen-text-muted, #5f6e79); transition: background-color .15s, color .15s; }
       .ai-tabs button:hover { background: color-mix(in srgb, var(--heigen-teal, #165166) 7%, transparent); }
-      .ai-tabs button[aria-pressed="true"] { color: var(--heigen-teal, #165166);
-        background: color-mix(in srgb, var(--heigen-teal, #165166) 13%, transparent); }
+      .ai-tabs button[aria-pressed="true"] { color: #fff; background: var(--heigen-teal, #165166); }
+      [data-theme="dark"] .ai-tabs button[aria-pressed="true"] { background: #2b7a96; }
       .ai-tabs button:focus-visible, .ai-head-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
       .ai-head-btn { color: #fff; font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 8px; }
       .ai-head-btn:hover { background: rgba(255,255,255,.14); }
@@ -200,10 +209,37 @@
         input.placeholder = `Ask the ${page.title.toLowerCase()}…`;
     }
 
+    // Blank lines become paragraphs and "- " lines become a list. Built with textContent only,
+    // so model output can never inject markup.
+    function fillReply(div, text) {
+        div.replaceChildren();
+        const clean = String(text || "").replace(/\*\*(.+?)\*\*/g, "$1").trim();
+        for (const block of clean.split(/\n\s*\n/)) {
+            let list = null;
+            for (const raw of block.split("\n")) {
+                const line = raw.trim();
+                if (!line) continue;
+                const bullet = line.match(/^(?:[-•*]|\d+[.)])\s+(.*)$/);
+                if (bullet) {
+                    if (!list) { list = document.createElement("ul"); div.append(list); }
+                    const li = document.createElement("li");
+                    li.textContent = bullet[1];
+                    list.append(li);
+                } else {
+                    list = null;
+                    const p = document.createElement("p");
+                    p.textContent = line;
+                    div.append(p);
+                }
+            }
+        }
+    }
+
     function addMessage(log, role, text) {
         const div = document.createElement("div");
         div.className = `ai-msg ${role}`;
-        div.textContent = text;
+        if (role === "assistant") fillReply(div, text);
+        else div.textContent = text;
         log.append(div);
         log.scrollTop = log.scrollHeight;
         return div;
@@ -312,7 +348,8 @@
         const thinking = addMessage(log, "assistant", "Thinking…");
         try {
             const { reply, package_draft } = await window.apiClient.ai.packageChat(history.slice(-8), key);
-            thinking.textContent = reply;
+            fillReply(thinking, reply);
+            log.scrollTop = log.scrollHeight;
             history.push({ role: "assistant", content: reply.slice(0, 1500) });
             if (package_draft) addDraft(log, package_draft);
         } catch (_) {

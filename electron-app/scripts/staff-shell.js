@@ -99,7 +99,6 @@ function showStaffFrame(frame) {
     var key = frame.getAttribute("data-page-key");
     if (key && shellFrames[key]) shellFrames[key].shownAt = Date.now();
     if (typeof window.heigenSyncIframeTheme === "function") window.heigenSyncIframeTheme();
-    if (typeof window.heigenShellOnFrameShown === "function") window.heigenShellOnFrameShown(frame);
     requestAnimationFrame(focusStaffIframeForScroll);
 }
 

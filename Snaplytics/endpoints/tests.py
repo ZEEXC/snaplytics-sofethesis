@@ -14,7 +14,9 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
-from backend.models import ActionLog, Addon, Booking, Category, Coupon, Customer, Package
+from backend.models import (
+    ActionLog, Addon, Booking, BookingAddon, Category, Coupon, Customer, Package,
+)
 from endpoints.serializers import BookingSerializer
 
 
@@ -925,3 +927,68 @@ class PackageMoveTests(APITestCase):
         self.assertEqual(r.status_code, 200)
         self.pkg.refresh_from_db()
         self.assertEqual(self.pkg.category, "Barkada")
+
+
+class SalesSummaryTests(APITestCase):
+    """Dashboard sales summary counts only BOOKED bookings in the range."""
+
+    def setUp(self):
+        self.client.force_authenticate(
+            get_user_model().objects.create_user(username="sales-admin", password="pw", is_staff=True)
+        )
+        Category.objects.create(name="Portraits")
+        solo = Package.objects.create(category="Portraits", name="Solo", price=1000)
+        duo = Package.objects.create(category="Portraits", name="Duo", price=2000)
+        print_addon = Addon.objects.create(name="Extra print", price=100)
+        coupon = Coupon.objects.create(code="SAVE200", discount_type="fixed", discount_value=200)
+        ana = Customer.objects.create(full_name="Ana", email="sales-a@x.com")
+        now = timezone.now()
+
+        Booking.objects.create(
+            customer=ana, package=duo, session_date=now, session_status="BOOKED",
+            total_price=1800, coupon=coupon, coupon_discount_amount=200, gcash_payment=1800,
+        )
+        with_addon = Booking.objects.create(
+            customer=ana, package=solo, session_date=now, session_status="BOOKED",
+            total_price=1200, cash_payment=1200,
+        )
+        BookingAddon.objects.create(
+            booking=with_addon, addon=print_addon, addon_quantity=2, addon_price=100, total_addon_cost=200,
+        )
+        claim = Booking.objects.create(
+            customer=ana, package=solo, session_date=now, session_status="BOOKED",
+            total_price=100, loyalty_claim=True,
+        )
+        BookingAddon.objects.create(
+            booking=claim, addon=print_addon, addon_quantity=1, addon_price=100, total_addon_cost=100,
+        )
+        # Not sales: must not count
+        Booking.objects.create(customer=ana, package=duo, session_date=now, session_status="Pending", total_price=5000)
+        Booking.objects.create(customer=ana, package=duo, session_date=now, session_status="Cancelled", total_price=7000)
+        # Previous period (400 days ago, default window is the last 365 days)
+        Booking.objects.create(
+            customer=ana, package=solo, session_date=now - timedelta(days=400),
+            session_status="BOOKED", total_price=1000,
+        )
+
+    def test_summary_counts_booked_only(self):
+        r = self.client.get("/api/analytics/dashboard/")
+        self.assertEqual(r.status_code, 200)
+        s = r.json()["sales_summary"]
+        self.assertEqual(s["revenue"], 3100)
+        self.assertEqual(s["bookings"], 3)
+        self.assertEqual(s["avg_order_value"], round(3100 / 3, 2))
+        self.assertEqual(s["addon_revenue"], 300)
+        self.assertEqual(s["coupon_discount"], 200)
+        self.assertEqual(s["coupon_bookings"], 1)
+        self.assertEqual(s["loyalty_claims"], 1)
+        self.assertEqual((s["cash"], s["gcash"]), (1200, 1800))
+        self.assertEqual((s["prev_revenue"], s["prev_bookings"]), (1000, 1))
+        self.assertEqual((s["pending_revenue"], s["pending_bookings"]), (5000, 1))
+        self.assertEqual(
+            s["packages"],
+            [
+                {"name": "Duo", "category": "Portraits", "bookings": 1, "revenue": 1800},
+                {"name": "Solo", "category": "Portraits", "bookings": 2, "revenue": 1300},
+            ],
+        )
