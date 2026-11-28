@@ -306,7 +306,7 @@
                             <p class="staff-eyebrow">AI suggestions</p>
                             <h3 id="aiInsightsTitle" class="text-base font-bold text-[color:var(--heigen-table-text-strong)] leading-snug">Ideas for the owner</h3>
                             <p id="aiInsightsStatus" class="text-sm staff-muted-text" aria-live="polite">
-                                Ideas based on the date range above. Only totals are sent to the AI, never customer details.
+                                General ideas from your recent bookings. Only totals are sent to the AI, never customer details.
                             </p>
                         </div>
                         <button type="button" id="aiInsightsBtn" class="staff-btn-secondary text-sm px-3 py-2 rounded-xl">Generate ideas</button>
@@ -1366,16 +1366,6 @@
                 const statusEl = document.getElementById("aiInsightsStatus");
                 const list = document.getElementById("aiInsightsList");
                 const disclaimer = document.getElementById("aiInsightsDisclaimer");
-                const rangeLabel = () => (window._dashRangeLabel ? window._dashRangeLabel() : "the selected range");
-                let generatedFor = null; // range label the shown ideas belong to
-
-                // Ideas describe one range; say so when the range moves on.
-                document.addEventListener("heigen:range-change", () => {
-                    if (generatedFor && list.children.length && rangeLabel() !== generatedFor) {
-                        statusEl.textContent = `These ideas are for ${generatedFor}. Generate again for the new range.`;
-                    }
-                });
-
                 btn.addEventListener("click", async () => {
                     btn.disabled = true;
                     btn.setAttribute("aria-busy", "true");
@@ -1383,10 +1373,9 @@
                     list.replaceChildren();
                     disclaimer.hidden = true;
                     try {
-                        const params = typeof _analyticsQueryParams === "function" ? _analyticsQueryParams() : {};
-                        const { insights = [] } = await window.apiClient.ai.insights(params);
-                        generatedFor = rangeLabel();
-                        statusEl.textContent = insights.length ? `Ideas for ${generatedFor}.` : "No suggestions right now.";
+                        // General ideas: no date range, so the server uses its default (last 12 months)
+                        const { insights = [] } = await window.apiClient.ai.insights();
+                        statusEl.textContent = insights.length ? "Ideas to grow the studio." : "No suggestions right now.";
                         for (const item of insights) {
                             const li = document.createElement("li");
                             li.className = "hg-ai-item";

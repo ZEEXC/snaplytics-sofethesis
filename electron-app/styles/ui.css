@@ -773,7 +773,8 @@ button[aria-busy="true"]::after {
 .hg-ai-icon svg { width: 1.25rem; height: 1.25rem; }
 .hg-ai-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    /* auto-fit: the ideas share the full width (2 = halves, 5 = one row), no side gaps */
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 0.75rem;
     margin: 0;
     padding: 0;
@@ -781,6 +782,7 @@ button[aria-busy="true"]::after {
     counter-reset: hg-ai;
 }
 .hg-ai-list:not(:empty) { margin-top: 1rem; }
+.hg-ai-card .ai-disclaimer { text-align: center; }
 .hg-ai-item {
     counter-increment: hg-ai;
     padding: 0.85rem 0.95rem;

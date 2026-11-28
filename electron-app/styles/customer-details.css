@@ -586,6 +586,17 @@
     scrollbar-color: rgba(22, 81, 102, 0.35) transparent;
 }
 .cdx-history.is-scrollable { padding-right: 0.35rem; }
+/* 3 or fewer bookings: no scroller at all, so nothing (e.g. a tooltip) can trigger a scrollbar */
+.cdx-history:not(.is-scrollable) { overflow: visible; }
+/* Row-action tooltips sit left of the button, inside the row: below it they spill out of
+   the scroller, which adds a scrollbar and makes the row jump */
+.cdx-history [data-tip]:is(:hover, :focus-visible)::before {
+    top: 50%;
+    left: auto;
+    right: calc(100% + 6px);
+    transform: translateY(-50%);
+    animation-name: hg-fade;
+}
 .cdx-history.is-empty {
     flex: 1 1 auto;
     max-height: none;
@@ -1050,3 +1061,230 @@
 [data-theme="dark"] .cdx-rec--top { border-color: rgba(113, 170, 208, 0.45); box-shadow: 0 0 0 1px rgba(113, 170, 208, 0.2); }
 [data-theme="dark"] .cdx-avatar { background: linear-gradient(135deg, #447fa7, #165166); }
 [data-theme="dark"] .cdx-spinner { border-color: rgba(113, 170, 208, 0.2); border-top-color: #71aad0; }
+
+/* ==========================================================================
+ * Edit customer dialog (customer-details.js → openCustomerEditModal)
+ * Overlay fills the native <dialog> host; panel is a compact two-column form.
+ * ========================================================================== */
+.cdx-edit-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(8, 24, 31, 0.45);
+}
+.cdx-edit {
+    width: min(100%, 34rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 18px;
+    border: 1px solid var(--hg-card-border);
+    background: var(--hg-card-bg);
+    box-shadow: 0 24px 64px rgba(8, 24, 31, 0.3);
+}
+.cdx-edit-head {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1.1rem 1.25rem;
+    border-bottom: 1px solid var(--hg-card-border);
+}
+.cdx-edit-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #1e7a96, #165166);
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 800;
+}
+.cdx-edit-heading { flex: 1; min-width: 0; }
+.cdx-edit-heading h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--heigen-table-text-strong, #153947);
+}
+.cdx-edit-heading p { margin: 0.1rem 0 0; font-size: 0.8125rem; color: var(--heigen-table-text-muted, #445b66); }
+.cdx-edit-close {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--heigen-table-text-muted, #445b66);
+    cursor: pointer;
+}
+.cdx-edit-close svg { width: 1.1rem; height: 1.1rem; }
+@media (hover: hover) {
+    .cdx-edit-close:hover { background: var(--heigen-table-hover, #eef5f7); }
+}
+.cdx-edit-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 1.25rem;
+}
+.cdx-edit-full { grid-column: 1 / -1; }
+@media (max-width: 520px) {
+    .cdx-edit-form { grid-template-columns: 1fr; }
+}
+.cdx-edit-field { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.cdx-edit-field label,
+.cdx-edit-consent legend {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--heigen-table-text-strong, #153947);
+}
+.cdx-edit-optional { margin-left: 0.25rem; font-weight: 500; color: var(--heigen-table-text-muted, #445b66); }
+.cdx-edit-field input { min-height: 40px; }
+/* Required fields: show the problem only after the user has typed something */
+.cdx-edit-field input:user-invalid { border-color: var(--heigen-btn-danger-fg, #c0392b); }
+.cdx-edit-consent {
+    margin: 0;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--hg-card-border);
+    border-radius: 12px;
+}
+.cdx-edit-consent legend { padding: 0 0.3rem; }
+.cdx-edit-consent p { margin: 0 0 0.7rem; font-size: 0.8125rem; color: var(--heigen-table-text-muted, #445b66); }
+.cdx-edit-choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.cdx-edit-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 36px;
+    padding: 0 0.9rem;
+    border: 1px solid var(--heigen-field-border, rgba(22, 81, 102, 0.2));
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--heigen-table-text-strong, #153947);
+    cursor: pointer;
+}
+.cdx-edit-choice input { accent-color: var(--heigen-teal, #165166); margin: 0; }
+.cdx-edit-choice:has(input:checked) {
+    border-color: var(--heigen-teal, #165166);
+    background: var(--heigen-table-hover, #eef5f7);
+}
+.cdx-edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding-top: 0.25rem;
+}
+
+/* ---- Add / edit booking dialog (shares the .cdx-edit shell) ---- */
+.cdx-edit-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--heigen-table-text-strong, #153947);
+}
+.cdx-edit-field select.staff-input { min-height: 40px; }
+.cdx-edit-note { margin: 0; font-size: 0.8125rem; color: var(--heigen-table-text-muted, #445b66); }
+.cdx-addon-list { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.cdx-addon-list:empty { display: none; }
+.cdx-addon-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.5rem;
+}
+.cdx-stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--heigen-field-border, rgba(22, 81, 102, 0.2));
+    border-radius: 999px;
+    overflow: hidden;
+}
+.cdx-stepper button {
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    background: transparent;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--heigen-table-text-accent, #165166);
+    cursor: pointer;
+}
+.cdx-stepper output {
+    min-width: 1.75rem;
+    text-align: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--heigen-table-text-strong, #153947);
+}
+.cdx-icon-btn {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--heigen-btn-danger-fg, #c0392b);
+    cursor: pointer;
+}
+.cdx-icon-btn svg { width: 1.05rem; height: 1.05rem; }
+@media (hover: hover) {
+    .cdx-stepper button:hover,
+    .cdx-icon-btn:hover { background: var(--heigen-table-hover, #eef5f7); }
+}
+.cdx-add-addon {
+    justify-self: start;
+    min-height: 34px;
+    padding: 0 0.9rem;
+    border: 1px dashed var(--heigen-field-border, rgba(22, 81, 102, 0.3));
+    border-radius: 999px;
+    background: transparent;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--heigen-table-text-accent, #165166);
+    cursor: pointer;
+}
+.cdx-add-addon:disabled { opacity: 0.5; cursor: not-allowed; }
+/* Running total sits beside the discount it depends on */
+.cdx-booking-total-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-end;
+    padding: 0.5rem 0.9rem;
+    border-radius: 12px;
+    background: var(--heigen-table-hover, #eef5f7);
+}
+.cdx-booking-total-box span { font-size: 0.75rem; font-weight: 600; color: var(--heigen-table-text-muted, #445b66); }
+.cdx-booking-total-box strong {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--heigen-table-text-strong, #153947);
+}
+/* Review step: receipt-style lines */
+.cdx-receipt { margin: 0; display: grid; gap: 0.55rem; font-size: 0.875rem; }
+.cdx-receipt-row { display: flex; justify-content: space-between; gap: 1rem; }
+.cdx-receipt-row dt { color: var(--heigen-table-text-strong, #153947); }
+.cdx-receipt-row dd { margin: 0; font-variant-numeric: tabular-nums; color: var(--heigen-table-text-strong, #153947); }
+.cdx-receipt-row.is-sub {
+    margin-top: 0.3rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--hg-card-border);
+}
+.cdx-receipt-row.is-sub dt,
+.cdx-receipt-row.is-sub dd { color: var(--heigen-table-text-muted, #445b66); }
+.cdx-receipt-row.is-total {
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--hg-card-border);
+    font-size: 1.05rem;
+    font-weight: 800;
+}

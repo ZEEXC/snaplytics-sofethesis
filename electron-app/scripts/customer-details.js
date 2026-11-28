@@ -1641,102 +1641,140 @@ function pruneCurrentBookingUnavailableAddons() {
 
 // ── Package info modal ────────────────────────────────────────────────────────
 
+const _peso = (n) =>
+    "₱" + Number(n || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Live total for step 1 (same price rule as handlePackageInfoNext: package list price). */
+function _currentBookingTotals() {
+    const b = detailsState.currentBooking || {};
+    const pkg = detailsState.packages.find((p) => p.name === b.packageName);
+    const packagePrice = pkg?.price ? Number(pkg.price) : 0;
+    const addonsTotal = (b.addons || []).reduce((s, a) => s + (a.price ?? 0) * (a.quantity ?? 1), 0);
+    const discount = Number(b.discount) || 0;
+    return { packagePrice, addonsTotal, discount, total: packagePrice + addonsTotal - discount };
+}
+
+function cdxUpdateBookingTotal() {
+    const el = document.getElementById("bookingTotalPreview");
+    if (el) el.textContent = _peso(_currentBookingTotals().total);
+}
+
+/** Type and discount live in state, so re-rendering (package / add-on change) keeps them. */
+function cdxBookingField(field, value) {
+    detailsState.currentBooking = detailsState.currentBooking || {};
+    detailsState.currentBooking[field] = field === "discount" ? Math.max(0, parseFloat(value) || 0) : value;
+    if (field === "discount") cdxUpdateBookingTotal();
+}
+
+function _bookingDialog({ id, closeFn, title, subtitle, body }) {
+    // Rendered into #modalsContainer, so HeigenModal hosts it in a native <dialog>.
+    return `
+      <div class="cdx-edit-overlay" id="${id}"
+           onclick="if(event.target.id==='${id}') ${closeFn}()">
+        <div class="cdx-edit" role="dialog" aria-labelledby="${id}Title">
+          <header class="cdx-edit-head">
+            <div class="cdx-edit-heading">
+              <h2 id="${id}Title">${title}</h2>
+              <p>${subtitle}</p>
+            </div>
+            <button type="button" class="cdx-edit-close" aria-label="Close" onclick="${closeFn}()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </header>
+          ${body}
+        </div>
+      </div>`;
+}
+
 function renderPackageInfoModal() {
     const booking = detailsState.currentBooking || {};
     pruneCurrentBookingUnavailableAddons();
     const packages = detailsState.packages;
     const addons = getAvailableAddonsForBooking(booking);
+    const type = booking.type ?? "Walk-In";
+    const customerName = escapeHtml(detailsState.customer?.name || "this customer");
 
     const pkgOptions = packages
         .map(
             (p) =>
-                `<option value="${escapeHtml(p.name)}"
-                 ${booking.packageName === p.name ? "selected" : ""}>
-           ${escapeHtml(p.name)} – ₱${p.price}
-         </option>`,
+                `<option value="${escapeHtml(p.name)}" ${booking.packageName === p.name ? "selected" : ""}>${escapeHtml(p.name)} – ${_peso(p.price)}</option>`,
         )
         .join("");
 
     const addonsRows = (booking.addons || [])
         .map(
             (addon, idx) => `
-      <div class="addon-item">
-        <select class="addon-select"
-                onchange="handleAddonChange(${idx}, this.value)">
-          <option value="">Select Addons</option>
-          ${addons
-              .map(
-                  (a) =>
-                      `<option value="${a.id}"
-                       ${
-                           addon.addonId === a.id || addon.name === a.name
-                               ? "selected"
-                               : ""
-                       }>
-                 ${a.name} – ₱${a.price}
-               </option>`,
-              )
-              .join("")}
-        </select>
-        <div class="quantity-input" id="quantity-${idx}">
-          ${addon.quantity ?? 1}
-        </div>
-        <div class="quantity-buttons">
-          <button type="button" class="quantity-button"
-                  onclick="handleAddonQuantity(${idx}, 1)">+</button>
-          <button type="button" class="quantity-button"
-                  onclick="handleAddonQuantity(${idx}, -1)">−</button>
-        </div>
-        <button type="button" class="addon-remove"
-                onclick="handleRemoveAddon(${idx})">🗑</button>
-      </div>`,
+        <li class="cdx-addon-row">
+          <label class="sr-only" for="addon-${idx}">Add-on ${idx + 1}</label>
+          <select id="addon-${idx}" class="staff-input" onchange="handleAddonChange(${idx}, this.value)">
+            <option value="">Choose an add-on</option>
+            ${addons
+                .map(
+                    (a) =>
+                        `<option value="${a.id}" ${addon.addonId === a.id || addon.name === a.name ? "selected" : ""}>${escapeHtml(a.name)} – ${_peso(a.price)}</option>`,
+                )
+                .join("")}
+          </select>
+          <div class="cdx-stepper" role="group" aria-label="Quantity of add-on ${idx + 1}">
+            <button type="button" aria-label="Fewer" onclick="handleAddonQuantity(${idx}, -1)">−</button>
+            <output id="quantity-${idx}" aria-live="polite">${addon.quantity ?? 1}</output>
+            <button type="button" aria-label="More" onclick="handleAddonQuantity(${idx}, 1)">+</button>
+          </div>
+          <button type="button" class="cdx-icon-btn" aria-label="Remove add-on ${idx + 1}" onclick="handleRemoveAddon(${idx})">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </li>`,
         )
         .join("");
 
-    document.getElementById("modalsContainer").innerHTML = `
-      <div class="modal-overlay" id="packageModal"
-           onclick="if(event.target.id==='packageModal') closePackageModal()">
-        <div class="modal-content">
-          <h2 class="modal-title">Package Info</h2>
-          <form class="modal-form" onsubmit="handlePackageInfoNext(event)">
-            <div class="form-group">
-              <label class="form-label">Booking Type</label>
-              <select class="form-select" id="bookingType">
-                <option value="Walk-In"
-                  ${(booking.type ?? "Walk-In") === "Walk-In" ? "selected" : ""}>
-                  Walk-In</option>
-                <option value="Reserved"
-                  ${booking.type === "Reserved" ? "selected" : ""}>
-                  Reserved</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Package Name</label>
-              <select class="form-select" id="packageName"
-                      onchange="handlePackageSelect(this.value)" required>
-                <option value="">Select Package</option>
+    const addonHint = !booking.packageName
+        ? "Choose a package first."
+        : !addons.length
+          ? "No add-ons for this package."
+          : "";
+
+    document.getElementById("modalsContainer").innerHTML = _bookingDialog({
+        id: "packageModal",
+        closeFn: "closePackageModal",
+        title: detailsState.isEditingBooking ? "Edit booking" : "Add booking",
+        subtitle: `Step 1 of 2 · Package for ${customerName}`,
+        body: `
+          <form class="cdx-edit-form" onsubmit="handlePackageInfoNext(event)">
+            <fieldset class="cdx-edit-consent cdx-edit-full">
+              <legend>Booking type</legend>
+              <div class="cdx-edit-choices">
+                <label class="cdx-edit-choice"><input type="radio" name="bookingType" value="Walk-In" ${type === "Walk-In" ? "checked" : ""} onchange="cdxBookingField('type', this.value)"> Walk-In</label>
+                <label class="cdx-edit-choice"><input type="radio" name="bookingType" value="Reserved" ${type === "Reserved" ? "checked" : ""} onchange="cdxBookingField('type', this.value)"> Reserved</label>
+              </div>
+            </fieldset>
+            <div class="cdx-edit-field cdx-edit-full">
+              <label for="packageName">Package</label>
+              <select class="staff-input" id="packageName" onchange="handlePackageSelect(this.value)" required>
+                <option value="">Choose a package</option>
                 ${pkgOptions}
               </select>
             </div>
-            <div class="form-group">
-              <label class="form-label">Addons</label>
-              <div id="addonsList">${addonsRows}</div>
-              <button type="button" class="addon-add"
-                      onclick="handleAddAddon()">+</button>
+            <div class="cdx-edit-field cdx-edit-full">
+              <span class="cdx-edit-label" id="addonsLabel">Add-ons <span class="cdx-edit-optional">Optional</span></span>
+              <ul class="cdx-addon-list" id="addonsList" aria-labelledby="addonsLabel">${addonsRows}</ul>
+              ${addonHint ? `<p class="cdx-edit-note">${addonHint}</p>` : ""}
+              <button type="button" class="cdx-add-addon" onclick="handleAddAddon()" ${addonHint ? "disabled" : ""}>+ Add an add-on</button>
             </div>
-            <div class="form-group">
-              <label class="form-label">Discount</label>
-              <input type="number" id="discount" min="0" step="1"
-                     value="${booking.discount ?? 0}" class="form-input">
+            <div class="cdx-edit-field">
+              <label for="discount">Discount (₱) <span class="cdx-edit-optional">Optional</span></label>
+              <input type="number" id="discount" min="0" step="1" inputmode="decimal" class="staff-input"
+                     value="${booking.discount ?? 0}" oninput="cdxBookingField('discount', this.value)">
             </div>
-            <div class="modal-actions">
-              <button type="button" class="btn-back"
-                      onclick="closePackageModal()">Back</button>
-              <button type="submit" class="btn-next">Next</button>
+            <div class="cdx-booking-total-box">
+              <span>Total</span>
+              <strong id="bookingTotalPreview">${_peso(_currentBookingTotals().total)}</strong>
             </div>
-          </form>
-        </div>
-      </div>`;
+            <div class="cdx-edit-actions cdx-edit-full">
+              <button type="button" class="staff-btn-secondary" onclick="closePackageModal()">Cancel</button>
+              <button type="submit" class="staff-btn-primary">Review booking</button>
+            </div>
+          </form>`,
+    });
 }
 
 function handlePackageSelect(value) {
@@ -1754,6 +1792,9 @@ function handlePackageSelect(value) {
         pkg.promo_price ?? pkg.price ?? 0;
     pruneCurrentBookingUnavailableAddons();
     renderPackageInfoModal();
+    // The dialog is re-rendered: put keyboard focus back where the user was
+    // queueMicrotask: run after HeigenModal's observer opens the dialog (which focuses its first control)
+    queueMicrotask(() => document.getElementById("packageName")?.focus());
 }
 
 function handleAddonChange(index, value) {
@@ -1769,6 +1810,7 @@ function handleAddonChange(index, value) {
         price: found.price ?? 0,
         quantity: qty,
     };
+    cdxUpdateBookingTotal();
 }
 
 function handleAddonQuantity(index, delta) {
@@ -1777,11 +1819,13 @@ function handleAddonQuantity(index, delta) {
     addon.quantity = Math.max(1, (addon.quantity ?? 1) + delta);
     const el = document.getElementById(`quantity-${index}`);
     if (el) el.textContent = addon.quantity;
+    cdxUpdateBookingTotal();
 }
 
 function handleRemoveAddon(index) {
     detailsState.currentBooking.addons.splice(index, 1);
     renderPackageInfoModal();
+    queueMicrotask(() => document.querySelector(".cdx-add-addon")?.focus());
 }
 
 function handleAddAddon() {
@@ -1801,6 +1845,8 @@ function handleAddAddon() {
         price: 0,
     });
     renderPackageInfoModal();
+    const last = detailsState.currentBooking.addons.length - 1;
+    queueMicrotask(() => document.getElementById(`addon-${last}`)?.focus());
 }
 
 function handlePackageInfoNext(event) {
@@ -1811,21 +1857,19 @@ function handlePackageInfoNext(event) {
         return;
     }
 
-    const bookingType = document.getElementById("bookingType").value;
-    const discount = parseFloat(document.getElementById("discount").value) || 0;
+    const bookingType =
+        document.querySelector('input[name="bookingType"]:checked')?.value || "Walk-In";
+    const discount = Math.max(0, parseFloat(document.getElementById("discount").value) || 0);
 
     // ── Always look up the price fresh — never trust currentBooking.packagePrice
     // which may be stale if the modal was re-rendered after addon changes
     const pkg = detailsState.packages.find((p) => p.name === packageName);
-    console.log("Package: ", pkg);
-    console.log("package.price: ", pkg.price);
     const packagePrice = pkg.price ? pkg.price : 0;
 
     const addonsTotal = (detailsState.currentBooking.addons || []).reduce(
         (s, a) => s + (a.price ?? 0) * (a.quantity ?? 1),
         0,
     );
-    console.log("Package price: ", detailsState.currentBooking.packagePrice);
 
     const subtotal = packagePrice + addonsTotal;
     const total = subtotal - discount;
@@ -1874,11 +1918,8 @@ async function confirmBookingSummary() {
             })),
     };
 
-    const overlay = document.getElementById("pageLoadingOverlay");
-    if (overlay) {
-        overlay.style.display = "flex";
-        overlay.querySelector(".loading-label").textContent = "Saving booking…";
-    }
+    const confirmBtn = document.getElementById("bookingConfirmBtn");
+    confirmBtn?.setAttribute("aria-busy", "true");
     try {
         let saved;
         if (detailsState.isEditingBooking && detailsState.selectedBooking) {
@@ -1908,7 +1949,10 @@ async function confirmBookingSummary() {
         console.error("confirmBookingSummary:", err);
         window.heigenAlert("Failed to save booking: " + err.message);
         return;
+    } finally {
+        confirmBtn?.removeAttribute("aria-busy");
     }
+    const wasEdit = detailsState.isEditingBooking;
 
     Object.assign(detailsState, {
         currentBooking: null,
@@ -1916,9 +1960,9 @@ async function confirmBookingSummary() {
         selectedBooking: null,
         isHistoryExpanded: true,
     });
-    if (overlay) overlay.style.display = "none";
     document.getElementById("modalsContainer").replaceChildren();
     renderCustomerDetails();
+    window.heigenToast?.(wasEdit ? "Booking updated" : "Booking added");
 }
 
 /**
@@ -1964,80 +2008,33 @@ function closePackageModal() {
 function renderBookingSummaryModal() {
     const b = detailsState.currentBooking;
     if (!b) return;
-    const addonsRows = (b.addons || [])
-        .map(
-            (a) =>
-                `<div style="display:flex;justify-content:space-between;">
-           <span style="color:#909090;font-size:0.875rem;">
-             ${escapeHtml(a.name)} x ${a.quantity}
-           </span>
-           <span style="color:#909090;font-size:0.875rem;">
-             ₱${((a.price ?? 0) * (a.quantity ?? 1)).toFixed(2)}
-           </span>
-         </div>`,
-        )
+    const line = (label, value, cls = "") =>
+        `<div class="cdx-receipt-row${cls}"><dt>${label}</dt><dd>${value}</dd></div>`;
+    const addonLines = (b.addons || [])
+        .filter((a) => a.name)
+        .map((a) => line(`${escapeHtml(a.name)} × ${a.quantity ?? 1}`, _peso((a.price ?? 0) * (a.quantity ?? 1))))
         .join("");
 
-    document.getElementById("modalsContainer").innerHTML = `
-      <div class="modal-overlay" id="summaryModal"
-           onclick="if(event.target.id==='summaryModal') closeBookingSummaryModal()">
-        <div class="modal-content" style="justify-content:center;align-items:center;">
-          <div style="display:flex;flex-direction:column;align-items:center;
-                      gap:20px;width:100%;">
-            <h2 class="modal-title">Summary</h2>
-            <div style="width:310px;display:flex;flex-direction:column;gap:20px;">
-              <div style="display:flex;flex-direction:column;gap:8px;">
-                <span style="color:#ABB7C2;font-size:0.875rem;">Package Name</span>
-                <div style="display:flex;justify-content:space-between;">
-                  <span style="color:#909090;font-size:0.875rem;">
-                    ${escapeHtml(b.packageName ?? "N/A")}
-                  </span>
-                  <span style="color:#909090;font-size:0.875rem;">
-                    ₱${(b.packagePrice ?? 0).toFixed(2)}
-                  </span>
-                </div>
-              </div>
-              ${
-                  b.addons?.length
-                      ? `<div style="display:flex;flex-direction:column;gap:12px;">
-                       <span style="color:#616161;font-size:0.75rem;">Addon</span>
-                       ${addonsRows}
-                     </div>`
-                      : ""
-              }
-              <div style="height:1px;background:#A2A2A2;"></div>
-              <div style="display:flex;flex-direction:column;gap:12px;">
-                <div style="display:flex;justify-content:space-between;">
-                  <span style="color:#616161;font-size:0.875rem;">Subtotal:</span>
-                  <span style="color:#616161;font-size:0.875rem;">
-                    ₱${(b.subtotal ?? 0).toFixed(2)}
-                  </span>
-                </div>
-                <div style="display:flex;justify-content:space-between;">
-                  <span style="color:#616161;font-size:0.875rem;">Voucher Amount:</span>
-                  <span style="color:#616161;font-size:0.875rem;">
-                    ₱${(b.discount ?? 0).toFixed(2)}
-                  </span>
-                </div>
-                <div style="display:flex;justify-content:space-between;">
-                  <span style="color:#616161;font-size:0.875rem;font-weight:700;">
-                    Total:
-                  </span>
-                  <span style="color:#616161;font-size:0.875rem;font-weight:700;">
-                    ₱${(b.total ?? 0).toFixed(2)}
-                  </span>
-                </div>
-              </div>
+    document.getElementById("modalsContainer").innerHTML = _bookingDialog({
+        id: "summaryModal",
+        closeFn: "closeBookingSummaryModal",
+        title: detailsState.isEditingBooking ? "Edit booking" : "Add booking",
+        subtitle: `Step 2 of 2 · Review · ${escapeHtml(b.type ?? "Walk-In")}`,
+        body: `
+          <div class="cdx-edit-form">
+            <dl class="cdx-receipt cdx-edit-full">
+              ${line(escapeHtml(b.packageName ?? "N/A"), _peso(b.packagePrice))}
+              ${addonLines}
+              ${line("Subtotal", _peso(b.subtotal), " is-sub")}
+              ${b.discount ? line("Discount", "− " + _peso(b.discount)) : ""}
+              ${line("Total", _peso(b.total), " is-total")}
+            </dl>
+            <div class="cdx-edit-actions cdx-edit-full">
+              <button type="button" class="staff-btn-secondary" onclick="goBackToPackageInfo()">Back</button>
+              <button type="button" class="staff-btn-primary" id="bookingConfirmBtn" onclick="confirmBookingSummary()">Confirm booking</button>
             </div>
-            <div style="display:flex;align-items:center;gap:15px;">
-              <button type="button" class="btn-back"
-                      onclick="goBackToPackageInfo()">Back</button>
-              <button type="button" class="btn-next"
-                      onclick="confirmBookingSummary()">Confirm</button>
-            </div>
-          </div>
-        </div>
-      </div>`;
+          </div>`,
+    });
 }
 
 function closeBookingSummaryModal() {
@@ -2273,45 +2270,58 @@ function openCustomerEditModal() {
     if (!c) return;
     const container = document.getElementById("modalsContainer");
     if (!container) return;
+    const initials = String(c.name || "?")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w[0] || "")
+        .join("")
+        .toUpperCase();
+    // Opened through #modalsContainer, so HeigenModal hosts it in a native <dialog>
+    // (Esc, focus trap, top layer); role/label move onto that dialog.
     container.innerHTML = `
-      <div class="modal-overlay" id="customerEditModal"
+      <div class="cdx-edit-overlay" id="customerEditModal"
            onclick="if(event.target.id==='customerEditModal') closeCustomerEditModal()">
-        <div class="modal-content">
-          <h2 class="modal-title">Edit customer</h2>
-          <form id="customerEditForm"
-                style="width:100%;display:flex;flex-direction:column;gap:32px;">
-            <div class="form-group">
-              <label class="form-label">Name</label>
-              <input type="text" id="customerEditName"
-                     placeholder="Enter full name"
-                     class="form-input" required
-                     autocomplete="off">
+        <div class="cdx-edit" role="dialog" aria-labelledby="customerEditTitle">
+          <header class="cdx-edit-head">
+            <span class="cdx-edit-avatar" aria-hidden="true">${escapeHtml(initials)}</span>
+            <div class="cdx-edit-heading">
+              <h2 id="customerEditTitle">Edit customer</h2>
+              <p>Customer ID ${escapeHtml(String(detailsState.customerId ?? ""))}</p>
             </div>
-            <div class="form-group">
-              <label class="form-label">Email</label>
-              <input type="email" id="customerEditEmail"
-                     placeholder="Enter email"
-                     class="form-input" required
-                     autocomplete="off">
+            <button type="button" class="cdx-edit-close" aria-label="Close"
+                    onclick="closeCustomerEditModal()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </header>
+          <form id="customerEditForm" class="cdx-edit-form">
+            <div class="cdx-edit-field cdx-edit-full">
+              <label for="customerEditName">Full name</label>
+              <input type="text" id="customerEditName" class="staff-input"
+                     required autocomplete="off" autocapitalize="words" autofocus>
             </div>
-            <div class="form-group">
-              <label class="form-label">Contact No.</label>
-              <input type="tel" id="customerEditContactNo"
-                     placeholder="Enter contact no."
-                     class="form-input"
-                     autocomplete="off">
+            <div class="cdx-edit-field">
+              <label for="customerEditEmail">Email</label>
+              <input type="email" id="customerEditEmail" class="staff-input"
+                     required autocomplete="off" spellcheck="false">
             </div>
-            <div class="checkbox-wrapper">
-              <input type="checkbox" id="customerEditConsent" class="checkbox">
-              <label class="checkbox-label">
-                I hereby consent to Heigen Studio releasing my photos on
-                public and social media platforms.
-              </label>
+            <div class="cdx-edit-field">
+              <label for="customerEditContactNo">Contact no. <span class="cdx-edit-optional">Optional</span></label>
+              <input type="tel" id="customerEditContactNo" class="staff-input"
+                     inputmode="tel" autocomplete="off" placeholder="e.g. 0917 123 4567">
             </div>
-            <div class="modal-actions">
-              <button type="button" class="btn-back"
+            <fieldset class="cdx-edit-consent cdx-edit-full" aria-describedby="customerEditConsentHint">
+              <legend>Photo consent</legend>
+              <p id="customerEditConsentHint">May Heigen Studio post this customer's photos on public and social media?</p>
+              <div class="cdx-edit-choices">
+                <label class="cdx-edit-choice"><input type="radio" name="customerEditConsent" value="I Agree"> Agreed</label>
+                <label class="cdx-edit-choice"><input type="radio" name="customerEditConsent" value="I Disagree"> Not agreed</label>
+              </div>
+            </fieldset>
+            <div class="cdx-edit-actions cdx-edit-full">
+              <button type="button" class="staff-btn-secondary"
                       onclick="closeCustomerEditModal()">Cancel</button>
-              <button type="submit" class="btn-next">Save</button>
+              <button type="submit" class="staff-btn-primary" id="customerEditSave">Save changes</button>
             </div>
           </form>
         </div>
@@ -2319,8 +2329,13 @@ function openCustomerEditModal() {
     document.getElementById("customerEditName").value = c.name ?? "";
     document.getElementById("customerEditEmail").value = c.email ?? "";
     document.getElementById("customerEditContactNo").value = c.contactNo ?? "";
-    document.getElementById("customerEditConsent").checked =
-        normalizeConsentDetail(c.consent) === "I Agree";
+    // Blank consent stays "Not set": neither choice is ticked, and saving leaves it alone.
+    const rawConsent = c.consent;
+    if (rawConsent !== null && rawConsent !== undefined && String(rawConsent).trim() !== "") {
+        const value = normalizeConsentDetail(rawConsent);
+        const radio = document.querySelector(`input[name="customerEditConsent"][value="${value}"]`);
+        if (radio) radio.checked = true;
+    }
     document.getElementById("customerEditForm").addEventListener(
         "submit",
         handleSaveCustomerEdit,
@@ -2339,15 +2354,11 @@ async function handleSaveCustomerEdit(event) {
         name: document.getElementById("customerEditName").value.trim(),
         email: document.getElementById("customerEditEmail").value.trim(),
         contactNo: document.getElementById("customerEditContactNo").value.trim(),
-        consent: document.getElementById("customerEditConsent").checked
-            ? "I Agree"
-            : "I Disagree",
     };
-    const overlay = document.getElementById("pageLoadingOverlay");
-    if (overlay) {
-        overlay.style.display = "flex";
-        overlay.querySelector(".loading-label").textContent = "Saving…";
-    }
+    const consent = document.querySelector('input[name="customerEditConsent"]:checked');
+    if (consent) payload.consent = consent.value;
+    const saveBtn = document.getElementById("customerEditSave");
+    saveBtn?.setAttribute("aria-busy", "true");
     try {
         const updated = await window.apiClient.customers.update(id, payload);
         const prev = detailsState.customer;
@@ -2358,11 +2369,12 @@ async function handleSaveCustomerEdit(event) {
         };
         closeCustomerEditModal();
         renderCustomerDetails();
+        window.heigenToast?.("Customer saved");
     } catch (err) {
         console.error("handleSaveCustomerEdit:", err);
         window.heigenAlert("Failed to save customer: " + err.message);
     } finally {
-        if (overlay) overlay.style.display = "none";
+        saveBtn?.removeAttribute("aria-busy");
     }
 }
 
@@ -2402,6 +2414,7 @@ Object.assign(window, {
     handleClaimPackage,
     openCustomerEditModal,
     closeCustomerEditModal,
+    cdxBookingField,
     cdxBackToList,
     cdxBookRecommendation,
 });
