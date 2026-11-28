@@ -121,6 +121,22 @@
         .ai-typing-dots i:nth-child(2) { animation-delay: 0.3s; }
         .ai-typing-dots i:nth-child(3) { animation-delay: 0.6s; }
       }
+      /* Thinking state looks unlike a reply: no bubble, dashed outline, italic shimmering label */
+      .ai-msg.assistant.is-thinking { background: transparent; border: 1px dashed #b9cbd2; box-shadow: none; }
+      [data-theme="dark"] .ai-msg.assistant.is-thinking { background: transparent; border-color: #3d4c55; }
+      .ai-msg.is-thinking .ai-typing-label {
+        font-style: italic;
+        background: linear-gradient(90deg, #5b6f78 0%, #5b6f78 40%, #2b7a96 50%, #5b6f78 60%, #5b6f78 100%);
+        background-size: 250% 100%;
+        background-clip: text; -webkit-background-clip: text; color: transparent;
+      }
+      [data-theme="dark"] .ai-msg.is-thinking .ai-typing-label {
+        background-image: linear-gradient(90deg, #a9b7bf 0%, #a9b7bf 40%, #7dd3fc 50%, #a9b7bf 60%, #a9b7bf 100%);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .ai-msg.is-thinking .ai-typing-label { animation: ai-shimmer 1.6s linear infinite; }
+      }
+      @keyframes ai-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
       @keyframes ai-dot { 0%, 60%, 100% { translate: 0 0; opacity: 0.35; } 30% { translate: 0 -5px; opacity: 1; } }
       @keyframes ai-dot-fade { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
       .ai-draft { align-self: stretch; border: 1px dashed #244855; border-radius: 12px; padding: 12px; font-size: 13px; }
@@ -383,7 +399,7 @@
     // Placeholder bubble while the AI works; the reply replaces its content.
     function addTyping(log) {
         const div = document.createElement("div");
-        div.className = "ai-msg assistant";
+        div.className = "ai-msg assistant is-thinking";
         div.setAttribute("aria-busy", "true");
         div.innerHTML =
             '<span class="ai-typing"><span class="ai-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
@@ -517,6 +533,7 @@
             thinking.textContent = window.apiClient.ai.unavailableLine();
         } finally {
             clearTimeout(thinking._slowTimer);
+            thinking.classList.remove("is-thinking"); // becomes a normal reply bubble
             thinking.removeAttribute("aria-busy");
             sendBtn.disabled = newChat.disabled = closeAll.disabled = false;
             saveStore();
