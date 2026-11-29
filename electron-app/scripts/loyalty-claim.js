@@ -40,39 +40,72 @@
      */
     function openClaimModal(customer, packages, settings) {
         const balance = Number(customer?.loyaltyPoints || 0);
-        const options = (packages || [])
+        const fmt = (n) => Number(n).toLocaleString("en-PH", { maximumFractionDigits: 1 });
+        const items = (packages || [])
             .map((p) => ({ p, cost: claimCost(p, settings) }))
             .filter((o) => o.cost > 0)
-            .sort((a, b) => a.cost - b.cost)
-            .map(
-                ({ p, cost }) =>
-                    `<option value="${esc(p.id)}" ${cost > balance ? "disabled" : ""}>` +
-                    `${esc(p.name)} — ${cost} pts</option>`,
-            )
-            .join("");
+            .sort((a, b) => a.cost - b.cost);
+        const open = items.filter((o) => o.cost <= balance);
+        const locked = items.filter((o) => o.cost > balance);
+        // Native radios (visually hidden): keyboard arrows, focus and screen-reader grouping for free.
+        const card = ({ p, cost }, isLocked) => `
+                <label class="loyalty-claim-option${isLocked ? " is-locked" : ""}">
+                    <input type="radio" name="loyaltyClaimPkg" value="${esc(p.id)}" data-cost="${cost}" ${isLocked ? "disabled" : ""} />
+                    <span class="loyalty-claim-check" aria-hidden="true"></span>
+                    <span class="loyalty-claim-option-body">
+                        <span class="loyalty-claim-option-name">${esc(p.name)}</span>
+                        <span class="loyalty-claim-option-sub">${p.category ? `${esc(p.category)} · ` : ""}${
+                            isLocked ? `Needs ${fmt(cost - balance)} more pts` : `${fmt(balance - cost)} pts left after`
+                        }</span>
+                    </span>
+                    <span class="loyalty-claim-cost">${fmt(cost)} pts</span>
+                </label>`;
+        const lockedHtml = locked.length
+            ? `<details class="loyalty-claim-locked">
+                   <summary>Not enough points yet <span>${locked.length}</span></summary>
+                   ${locked.map((o) => card(o, true)).join("")}
+               </details>`
+            : "";
+        const cards = items.length
+            ? (open.length
+                  ? open.map((o) => card(o, false)).join("")
+                  : '<div class="loyalty-claim-empty">No package is affordable yet.</div>') + lockedHtml
+            : "";
 
         const host = document.createElement("div");
         host.className = "heigen-alert-host";
         host.style.display = "flex";
         host.innerHTML = `
-            <div class="heigen-alert-card heigen-confirm-card" role="dialog" aria-modal="true" aria-labelledby="loyaltyClaimTitle">
+            <div class="heigen-alert-card heigen-confirm-card loyalty-claim-card" role="dialog" aria-modal="true" aria-labelledby="loyaltyClaimTitle">
                 <div id="loyaltyClaimTitle" class="heigen-alert-title">Claim package with points</div>
-                <div class="heigen-confirm-msg">${esc(customer?.name || `Customer #${customer?.id}`)} has <strong>${balance.toFixed(1)}</strong> points.</div>
-                <label class="loyalty-claim-label" for="loyaltyClaimSelect">Package</label>
-                <select id="loyaltyClaimSelect" class="loyalty-claim-select">
-                    <option value="">Select a package…</option>${options}
-                </select>
+                <div class="loyalty-claim-balance">
+                    <span class="loyalty-claim-balance-label">${esc(customer?.name || `Customer #${customer?.id}`)}'s balance</span>
+                    <span class="loyalty-claim-balance-value">${fmt(balance)} <small>pts</small></span>
+                    <span class="loyalty-claim-balance-hint" aria-live="polite">${open.length} of ${items.length} packages available</span>
+                </div>
+                <div class="loyalty-claim-list" role="radiogroup" aria-labelledby="loyaltyClaimTitle">
+                    ${cards || '<div class="loyalty-claim-empty">No packages can be claimed with points.</div>'}
+                </div>
                 <div class="loyalty-claim-error" role="alert"></div>
                 <div class="heigen-confirm-actions">
                     <button type="button" class="heigen-confirm-btn heigen-confirm-cancel" data-act="cancel">Cancel</button>
-                    <button type="button" class="heigen-confirm-btn heigen-confirm-ok heigen-confirm-safe" data-act="ok">Claim</button>
+                    <button type="button" class="heigen-confirm-btn heigen-confirm-ok heigen-confirm-safe" data-act="ok" disabled>Select a package</button>
                 </div>
             </div>`;
         document.body.appendChild(host);
-        const select = host.querySelector("select");
+        const okBtn = host.querySelector('[data-act="ok"]');
+        const selected = () => host.querySelector('input[name="loyaltyClaimPkg"]:checked');
         global.HeigenModal?.open(host, () => close(null));
         const errorEl = host.querySelector(".loyalty-claim-error");
-        select.focus();
+        (host.querySelector('input[name="loyaltyClaimPkg"]:not(:disabled)') || okBtn).focus();
+        const hintEl = host.querySelector(".loyalty-claim-balance-hint");
+        host.addEventListener("change", () => {
+            const r = selected();
+            errorEl.textContent = "";
+            okBtn.disabled = !r;
+            okBtn.textContent = r ? `Claim for ${fmt(r.dataset.cost)} pts` : "Select a package";
+            if (r) hintEl.innerHTML = `After claim: <strong>${fmt(balance - Number(r.dataset.cost))} pts</strong>`;
+        });
 
         return new Promise((resolve) => {
             function close(value) {
@@ -82,14 +115,15 @@
             host.addEventListener("click", async (e) => {
                 if (e.target === host || e.target.dataset.act === "cancel") return close(null);
                 if (e.target.dataset.act !== "ok") return;
-                if (!select.value) {
+                const r = selected();
+                if (!r) {
                     errorEl.textContent = "Select a package to claim.";
                     return;
                 }
                 e.target.disabled = true;
                 try {
                     const updated = await global.apiClient.customers.claimPackage(customer.id, {
-                        package_id: parseInt(select.value, 10),
+                        package_id: parseInt(r.value, 10),
                     });
                     close(updated);
                     global.heigenAlert("Package claimed.");

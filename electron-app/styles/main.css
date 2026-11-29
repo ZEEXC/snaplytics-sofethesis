@@ -1807,26 +1807,219 @@ table.heigen-table button.manage-account-action-link--danger:hover {
     padding: 20px 20px 16px;
 }
 
-.loyalty-claim-label {
-    display: block;
-    margin: 12px 0 4px;
-    font: 600 0.75rem "Segoe UI", sans-serif;
-    color: var(--heigen-teal);
+.loyalty-claim-card {
+    width: min(92vw, 480px);
 }
 
-.loyalty-claim-select {
-    width: 100%;
-    padding: 8px 10px;
-    border: 1px solid rgba(22, 81, 102, 0.25);
+.loyalty-claim-balance {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 2px 12px;
+    margin: 12px 0 14px;
+    padding: 12px 14px;
     border-radius: var(--heigen-radius-sm);
+    background: linear-gradient(135deg, #4F6E79, #668A96);
+    color: #F6EFE3;
+    box-shadow: 0 6px 16px rgba(79, 110, 121, 0.25);
+    font-family: "Segoe UI", sans-serif;
+}
+
+.loyalty-claim-balance-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    opacity: 0.9;
+}
+
+.loyalty-claim-balance-value {
+    grid-row: span 2;
+    font-size: 1.625rem;
+    font-weight: 800;
+    color: #F6EFE3;
+}
+
+.loyalty-claim-balance-value small {
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.loyalty-claim-balance-hint {
+    font-size: 0.75rem;
+    opacity: 0.85;
+}
+
+.loyalty-claim-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: min(50vh, 340px);
+    overflow-y: auto;
+    padding: 2px 4px 2px 2px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(79, 110, 121, 0.45) transparent;
+}
+
+.loyalty-claim-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid rgba(79, 110, 121, 0.3);
+    border-radius: var(--heigen-radius-sm);
+    background: #FFFBF4;
+    cursor: pointer;
+    font-family: "Segoe UI", sans-serif;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.loyalty-claim-option:hover:not(.is-locked) {
+    border-color: #668A96;
+    background: rgba(102, 138, 150, 0.04);
+}
+
+.loyalty-claim-option:has(input:checked) {
+    border-color: #4F6E79;
+    background: rgba(102, 138, 150, 0.1);
+    box-shadow: inset 3px 0 0 #4F6E79;
+}
+
+.loyalty-claim-option:has(input:focus-visible) {
+    box-shadow: 0 0 0 3px rgba(102, 138, 150, 0.3);
+}
+
+.loyalty-claim-option.is-locked {
+    cursor: not-allowed;
+    opacity: 0.6;
+    background: rgba(79, 110, 121, 0.03);
+}
+
+.loyalty-claim-option input {
+    /* visually hidden; .loyalty-claim-check draws the state */
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.loyalty-claim-option {
+    position: relative;
+}
+
+.loyalty-claim-check {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(79, 110, 121, 0.55);
+    border-radius: 50%;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.loyalty-claim-option:has(input:checked) .loyalty-claim-check {
+    border-color: #4F6E79;
+    background: #4F6E79 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L19 7'/%3E%3C/svg%3E") center / 11px no-repeat;
+}
+
+.loyalty-claim-option.is-locked .loyalty-claim-option-sub {
+    color: #c4685c;
+}
+
+.loyalty-claim-option.is-locked .loyalty-claim-check {
+    border-style: dashed;
+}
+
+.loyalty-claim-locked {
+    margin-top: 6px;
+}
+
+.loyalty-claim-locked > summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 2px;
+    cursor: pointer;
+    list-style: none;
+    font: 600 0.75rem "Segoe UI", sans-serif;
+    opacity: 0.7;
+}
+
+.loyalty-claim-locked > summary::-webkit-details-marker {
+    display: none;
+}
+
+.loyalty-claim-locked > summary::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 0.15s;
+}
+
+.loyalty-claim-locked[open] > summary::before {
+    transform: rotate(45deg);
+}
+
+.loyalty-claim-locked > summary span {
+    padding: 0 7px;
+    border-radius: 999px;
+    background: rgba(79, 110, 121, 0.1);
+    font-size: 0.6875rem;
+}
+
+.loyalty-claim-locked[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.loyalty-claim-option-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.loyalty-claim-option-name {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #334B54;
+}
+
+.loyalty-claim-option-sub {
+    font-size: 0.75rem;
+    color: #4F6E79;
+}
+
+.loyalty-claim-cost {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #4F6E79;
+    color: #F6EFE3;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.loyalty-claim-empty {
+    padding: 16px;
+    text-align: center;
     font: 500 0.8125rem "Segoe UI", sans-serif;
-    background: inherit;
-    color: inherit;
+    opacity: 0.7;
+}
+
+.heigen-confirm-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.loyalty-claim-error:empty {
+    display: none;
 }
 
 .loyalty-claim-error {
-    min-height: 18px;
-    margin-top: 6px;
+    margin-top: 8px;
     font: 500 0.75rem "Segoe UI", sans-serif;
     color: #b91c1c;
 }

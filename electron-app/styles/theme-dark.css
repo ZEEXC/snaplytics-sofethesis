@@ -321,6 +321,47 @@
     color: var(--heigen-teal);
 }
 
+[data-theme="dark"] .loyalty-claim-option {
+    border-color: rgba(152, 165, 174, 0.3);
+    background: var(--heigen-surface-2);
+}
+
+[data-theme="dark"] .loyalty-claim-option:hover:not(.is-locked) {
+    border-color: #BCD5BE;
+}
+
+[data-theme="dark"] .loyalty-claim-option:has(input:checked) {
+    border-color: #BCD5BE;
+    background: rgba(188, 213, 190, 0.12);
+    box-shadow: inset 3px 0 0 #BCD5BE;
+}
+
+[data-theme="dark"] .loyalty-claim-option-name {
+    color: var(--heigen-text);
+}
+
+[data-theme="dark"] .loyalty-claim-option-sub {
+    color: var(--heigen-text-muted);
+}
+
+[data-theme="dark"] .loyalty-claim-check {
+    border-color: rgba(200, 208, 213, 0.5);
+}
+
+[data-theme="dark"] .loyalty-claim-option:has(input:checked) .loyalty-claim-check {
+    border-color: #668A96;
+    background-color: #668A96;
+}
+
+[data-theme="dark"] .loyalty-claim-locked > summary span {
+    background: rgba(152, 165, 174, 0.16);
+}
+
+[data-theme="dark"] .loyalty-claim-cost {
+    background: #668A96;
+    color: #F6EFE3;
+}
+
 [data-theme="dark"] #heigenAlertMsg,
 [data-theme="dark"] .heigen-confirm-msg {
     color: var(--heigen-text-muted);
@@ -1063,6 +1104,25 @@
 
 [data-theme="dark"] .customer-action-view:hover {
     background: rgba(113, 170, 208, 0.12);
+}
+
+[data-theme="dark"] .customer-claim-chip {
+    background: #DE7F73;
+    border-color: #DE7F73;
+    color: #FFFBF4;
+}
+
+[data-theme="dark"] .customer-points-progress {
+    background: rgba(232, 137, 125, 0.22);
+}
+
+[data-theme="dark"] .customer-points-progress > span {
+    background: #E8897D;
+}
+
+[data-theme="dark"] .customer-claim-chip:hover {
+    background: #E8897D;
+    border-color: #E8897D;
 }
 
 [data-theme="dark"] .customer-action-claim {

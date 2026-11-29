@@ -818,7 +818,7 @@ textarea.form-input {
 .customer-data-heigen-table .customer-th--renewal,
 .customer-data-heigen-table .customer-td--renewal { width: 7.25rem; }
 .customer-data-heigen-table .customer-th--points,
-.customer-data-heigen-table .customer-td--points { width: 8.5rem; }
+.customer-data-heigen-table .customer-td--points { width: 10.5rem; }
 .customer-data-heigen-table .customer-th--bookings,
 .customer-data-heigen-table .customer-td--bookings { width: 7rem; }
 
@@ -833,16 +833,54 @@ textarea.form-input {
 
 /* Points + optional Claim chip; points stay in one column line whether or not Claim shows */
 .customer-points-cell {
-    display: inline-flex;
+    display: inline-grid;
+    grid-template-columns: 4.25rem 4rem; /* [Claim/progress][number]: number's right edge lines up under the header */
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     white-space: nowrap;
 }
+.customer-points-value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.customer-points-progress {
+    justify-self: center;
+    width: 40px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(222, 127, 115, 0.2);
+    overflow: hidden;
+}
+.customer-points-progress > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #DE7F73;
+}
 .customer-claim-chip {
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
     height: 22px;
-    padding: 0 9px;
-    font-size: 0.625rem;
+    padding: 0 8px;
+    border: 1px solid #DE7F73;
+    border-radius: 999px;
+    background: #DE7F73;
+    color: #FFFBF4;
+    font: 700 0.625rem var(--font-display);
     letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+.customer-claim-chip:hover {
+    background: #d06d61;
+    border-color: #d06d61;
+}
+.customer-claim-chip:focus-visible {
+    outline: 2px solid #4F6E79;
+    outline-offset: 1px;
 }
 
 .customer-row-open {

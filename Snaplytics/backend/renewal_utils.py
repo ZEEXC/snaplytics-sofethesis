@@ -1,7 +1,5 @@
 import math
 from collections import Counter
-from datetime import timedelta
-
 from django.utils import timezone
 
 from .models import Booking, Renewal
@@ -103,11 +101,11 @@ def recompute_customer_renewal_profile(customer):
             booking_dates.append(dt.date())
 
     if booking_dates:
-        # Use trailing 365-day booking count for a stable, non-explosive yearly rate.
-        # This prevents unrealistic values like 365/year for newly created accounts.
-        one_year_ago = timezone.now().date() - timedelta(days=365)
-        trailing_365_count = sum(1 for d in booking_dates if d >= one_year_ago)
-        booking_frequency = float(trailing_365_count)
+        # Lifetime yearly rate: bookings / years since the first booking.
+        # Span floored at 1 year so new accounts don't show e.g. 365/year;
+        # lapsed customers keep a non-zero rate instead of a trailing-window 0.
+        years = max((timezone.now().date() - min(booking_dates)).days / 365.0, 1.0)
+        booking_frequency = len(booking_dates) / years
     else:
         booking_frequency = 0.0
 

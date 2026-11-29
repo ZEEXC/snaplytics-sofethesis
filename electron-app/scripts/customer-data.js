@@ -1253,6 +1253,20 @@ function formatLoyaltyPointsDisplay(c) {
     return `<span class="${v > 0 ? "" : "customer-cell-muted"}">${Number.isInteger(v) ? v.toLocaleString("en-PH") : v.toLocaleString("en-PH", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span><span class="customer-cell-unit"> pts</span>`;
 }
 
+/** Points cell's second slot: Claim chip when affordable, else progress toward the cheapest package. */
+function pointsActionHtml(c) {
+    const { canClaim, cheapestCost } = window.loyaltyClaim;
+    if (canClaim(c, pageState.packages, pageState.loyaltySettings)) {
+        return `<button type="button" class="customer-claim-chip" onclick="handleClaimFromRow(${c.id})" title="Enough points to claim a package" aria-label="Claim a package for customer ${c.id}"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><path d="M12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>Claim</button>`;
+    }
+    const min = cheapestCost(pageState.packages, pageState.loyaltySettings);
+    if (min == null) return '<span aria-hidden="true"></span>';
+    const pts = Math.max(0, Number(c.loyaltyPoints) || 0);
+    const pct = Math.min(100, (pts / min) * 100);
+    const need = (min - pts).toLocaleString("en-PH", { maximumFractionDigits: 1 });
+    return `<span class="customer-points-progress" title="${need} more pts to claim a package (${min} pts)" role="img" aria-label="${Math.round(pct)}% of the way to a claim"><span style="width:${pct}%"></span></span>`;
+}
+
 /** Up to two initials for the name avatar ("Ana Cruz" -> "AC"). */
 function customerInitials(name) {
     const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
@@ -1373,10 +1387,8 @@ function renderTable() {
           <td class="customer-td customer-td--renewal is-num px-2 py-3 align-middle">${formatRenewalRateDisplay(c)}</td>
           <td class="customer-td customer-td--points is-num px-2 py-3 align-middle">
             <span class="customer-points-cell">
-              <span>${formatLoyaltyPointsDisplay(c)}</span>
-              ${window.loyaltyClaim.canClaim(c, pageState.packages, pageState.loyaltySettings)
-                  ? `<button type="button" class="customer-action-view customer-action-claim customer-claim-chip" onclick="handleClaimFromRow(${c.id})" title="Enough points to claim a package" aria-label="Claim a package for customer ${c.id}">Claim</button>`
-                  : ""}
+              ${pointsActionHtml(c)}
+              <span class="customer-points-value">${formatLoyaltyPointsDisplay(c)}</span>
             </span>
           </td>
           <td class="customer-td customer-td--bookings is-num px-3 py-3 align-middle"><span class="${Number(c.bookings) > 0 ? "" : "customer-cell-muted"}">${Number(c.bookings) || 0}</span></td>

@@ -279,3 +279,34 @@ class HybridModelRoundTripTests(SimpleTestCase):
                 scorer, meta = renewal_model._load()
                 self.assertEqual(meta["algorithm"], "xgboost_lr")
                 np.testing.assert_allclose(scorer(x), model.predict_proba(x)[:, 1], rtol=1e-5)
+
+
+class BookingFrequencyTests(TestCase):
+    """booking_frequency is a lifetime yearly rate, not a trailing-365 count."""
+
+    def test_lapsed_customer_keeps_nonzero_rate(self):
+        from datetime import timezone as dt_tz
+        from unittest import mock
+
+        from backend.models import Booking, Customer
+        from backend.renewal_utils import recompute_customer_renewal_profile
+
+        cust = Customer.objects.create(full_name="Lapsed")
+        for d in (datetime(2024, 2, 10, tzinfo=dt_tz.utc), datetime(2024, 5, 10, tzinfo=dt_tz.utc)):
+            Booking.objects.create(customer=cust, session_date=d, total_price=1000, session_status="BOOKED")
+        with mock.patch(
+            "backend.renewal_utils.timezone.now",
+            return_value=datetime(2026, 11, 29, tzinfo=dt_tz.utc),
+        ):
+            renewal = recompute_customer_renewal_profile(cust)
+        # 2 bookings over ~2.8 years since Feb 2024.
+        self.assertAlmostEqual(renewal.booking_frequency, 2 / (1023 / 365.0), places=3)
+
+    def test_new_customer_span_floored_at_one_year(self):
+        from backend.models import Booking, Customer
+        from backend.renewal_utils import recompute_customer_renewal_profile
+        from django.utils import timezone
+
+        cust = Customer.objects.create(full_name="New")
+        Booking.objects.create(customer=cust, session_date=timezone.now(), total_price=1000, session_status="BOOKED")
+        self.assertEqual(recompute_customer_renewal_profile(cust).booking_frequency, 1.0)
