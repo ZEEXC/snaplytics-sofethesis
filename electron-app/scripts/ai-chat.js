@@ -16,6 +16,7 @@
                 "How did bookings and revenue trend this year?",
                 "Which packages sell best and worst?",
                 "What should I focus on next month?",
+                "Give me promo ideas for the coming holidays",
             ],
         },
         packages: {
@@ -139,9 +140,28 @@
       @keyframes ai-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
       @keyframes ai-dot { 0%, 60%, 100% { translate: 0 0; opacity: 0.35; } 30% { translate: 0 -5px; opacity: 1; } }
       @keyframes ai-dot-fade { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
-      .ai-draft { align-self: stretch; border: 1px dashed #244855; border-radius: 12px; padding: 12px; font-size: 13px; }
-      .ai-draft h4 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
-      .ai-draft ul { margin: 6px 0; padding-left: 18px; list-style: disc; }
+      /* Package draft card: Heigen palette (Docs/color-guide.md) */
+      .ai-draft { align-self: stretch; border: 1px dashed #4F6E79; border-radius: 12px; padding: 12px; font-size: 13px;
+        background: #FFFBF4; color: #4F6E79; }
+      .ai-draft h4 { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: #334B54; }
+      .ai-draft ul { margin: 6px 0; padding-left: 18px; list-style: disc; color: #334B54; }
+      .ai-draft li::marker { color: #DE7F73; }
+      .ai-draft-warn { color: #c4685c; }
+      .ai-draft .ai-draft-create { background: #DE7F73; color: #FFFBF4; border-color: #DE7F73; }
+      .ai-draft .ai-draft-create:hover:not(:disabled) { background: #d06d61; border-color: #d06d61; }
+      [data-theme="dark"] .ai-draft { background: #232b30; border-color: #BCD5BE; color: #a9b7bf; }
+      [data-theme="dark"] .ai-draft h4, [data-theme="dark"] .ai-draft ul { color: #F6EFE3; }
+      [data-theme="dark"] .ai-draft .ai-draft-create:hover:not(:disabled) { background: #E8897D; border-color: #E8897D; }
+      .ai-retry { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; height: 32px;
+        padding: 0 16px; border: 0; border-radius: 999px; background: #DE7F73; color: #FFFBF4;
+        font-family: var(--font-display, inherit); font-size: 12.5px; font-weight: 700; cursor: pointer;
+        box-shadow: 0 2px 8px rgba(222, 127, 115, 0.35); transition: background-color .15s, box-shadow .15s, translate .15s; }
+      .ai-retry svg { width: 15px; height: 15px; flex: none; }
+      .ai-retry:hover { background: #d06d61; box-shadow: 0 4px 12px rgba(222, 127, 115, 0.45); }
+      .ai-retry:active { translate: 0 1px; }
+      .ai-retry:focus-visible { outline: 2px solid #DE7F73; outline-offset: 2px; }
+      [data-theme="dark"] .ai-retry:hover { background: #E8897D; }
+      @media (prefers-reduced-motion: no-preference) { .ai-retry:hover svg { rotate: 180deg; transition: rotate .4s ease; } }
       .ai-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; }
       .ai-chips button { font-size: 12px; padding: 5px 10px; border-radius: 999px; }
       .ai-tabs { display: flex; gap: 4px; padding: 8px 10px; border-bottom: 1px solid var(--heigen-border-ui, #d9e2e6); }
@@ -464,13 +484,14 @@
 
         const warn = document.createElement("div");
         warn.setAttribute("role", "alert");
-        warn.style.cssText = "margin-top:8px;color:#b42318;font-size:12px;font-weight:600;";
+        warn.className = "ai-draft-warn";
+        warn.style.cssText = "margin-top:8px;font-size:12px;font-weight:600;";
         warn.textContent = draft.conflict || "";
         warn.hidden = !draft.conflict;
 
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "staff-btn-primary";
+        btn.className = "staff-btn-primary ai-draft-create";
         btn.style.cssText = "margin-top:8px;padding:8px 14px;border-radius:8px;font-size:13px;";
         btn.textContent = "Create as hidden package";
         // Editing the name/category clears the old warning; the server re-checks on create.
@@ -503,16 +524,15 @@
         log.scrollTop = log.scrollHeight;
     }
 
-    async function send(text) {
+    async function send(text, key = topic) {
         const content = String(text || "").trim();
         if (!content || sendBtn.disabled) return;
         // Capture this topic's chat: the reply lands here even if the owner switches tabs meanwhile.
-        const key = topic;
         const chat = chats[key];
         const { history, log } = chat;
         input.value = "";
         chips.hidden = true;
-        addMessage(log, "user", content);
+        const userMsg = addMessage(log, "user", content);
         history.push({ role: "user", content });
         chat.items.push({ role: "user", text: content });
         sendBtn.disabled = newChat.disabled = closeAll.disabled = true;
@@ -531,6 +551,21 @@
             history.pop(); // let the owner retry the same question
             chat.items.pop();
             thinking.textContent = window.apiClient.ai.unavailableLine();
+            // Retry swaps this error (and the question above it) for a fresh attempt.
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "ai-retry";
+            // Lucide refresh-cw icon
+            retry.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>Try again';
+            retry.addEventListener("click", () => {
+                if (sendBtn.disabled) return;
+                thinking.remove();
+                userMsg.remove();
+                send(content, key);
+            });
+            const row = document.createElement("div");
+            row.append(retry);
+            thinking.append(row);
         } finally {
             clearTimeout(thinking._slowTimer);
             thinking.classList.remove("is-thinking"); // becomes a normal reply bubble
@@ -540,4 +575,22 @@
             input.focus();
         }
     }
+
+    // Other scripts (e.g. the dashboard ideas card) open the chat on a topic and ask a question.
+    // context, if given, is shown and sent as an earlier assistant turn so the AI knows what is being replied to.
+    window.heigenAiChat = {
+        ask(text, key = topic, context = "") {
+            if (!PAGES[key]) key = topic;
+            showTopic(key);
+            if (!panel.matches(":popover-open")) panel.showPopover();
+            const chat = chats[key];
+            const ctx = String(context || "").trim().slice(0, 1500);
+            if (ctx && !chat.history.some((h) => h.content === ctx)) {
+                addMessage(chat.log, "assistant", ctx);
+                chat.history.push({ role: "assistant", content: ctx });
+                chat.items.push({ role: "assistant", text: ctx });
+            }
+            send(text, key);
+        },
+    };
 })();

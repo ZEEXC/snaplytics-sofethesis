@@ -84,6 +84,10 @@ function validatePhilippineMobile(value) {
     return "Use 09… (11 digits), 9… (10 digits), or 639… (12 digits)";
 }
 
+// Shown under the email field on both layouts.
+const EMAIL_NOTICE =
+    "We use your email to send your booking confirmation. By continuing, you are also agreeing to receive discount coupons, promos, and updates from Heigen Studio.";
+
 /** Popular domains for kiosk tap-to-complete (max `limit` suggestions). */
 const EMAIL_DOMAIN_SUGGESTIONS = ["gmail.com", "yahoo.com", "outlook.com"];
 
@@ -627,7 +631,7 @@ export default function CustomerFormModal({
                                                 isTablet
                                             />
                                             <Text style={{ fontSize: 10, color: colors.mutedForeground, marginTop: 6 }} allowFontScaling={false}>
-                                                By providing your email address, you agree to receive discount coupons, offers, and updates from Heigen Studio.
+                                                {EMAIL_NOTICE}
                                             </Text>
                                         </View>
                                         <View style={{ flexDirection: "row", gap: 10 }}>
@@ -1046,7 +1050,7 @@ export default function CustomerFormModal({
                                     isTablet={false}
                                 />
                                 <Text style={{ fontSize: fs(11), color: colors.mutedForeground, marginTop: s(spacing.sm) }} allowFontScaling={false}>
-                                    By providing your email address, you agree to receive discount coupons, offers, and updates from Heigen Studio.
+                                    {EMAIL_NOTICE}
                                 </Text>
                                 <View style={{ flexDirection: "row", gap: s(spacing.lg), marginTop: s(spacing.lg) }}>
                                     {canClose ? (

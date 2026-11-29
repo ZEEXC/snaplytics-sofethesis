@@ -5,11 +5,13 @@ emails, or phone numbers.
 """
 
 import json
+import math
 import random
 import re
 import time
 from string import Template
-from datetime import timedelta
+from datetime import date, timedelta
+from dateutil.relativedelta import relativedelta
 from functools import lru_cache
 from pathlib import Path
 
@@ -49,6 +51,91 @@ from .dashboard import dashboard_analytics
 MAX_PROMPT_CHARS = 500
 AI_UNAVAILABLE = {"detail": "AI unavailable"}
 
+# Shared by the insights card and the chat, so both read the data the same way.
+DATA_RULES = (
+    "Always say which period each number covers (e.g. 'last 12 months', 'Jan-Oct 2026'). "
+    "A month marked month-to-date is not finished: never call it a drop or slump; compare "
+    "only full months, or the same days of an earlier month. Keep discounts and minimum "
+    "spends in line with pricing (average booking value and price ranges): a minimum spend "
+    "above most bookings helps no one. repeat_customer_rate is the share of past customers "
+    "who booked again within a year, not a lead or conversion rate."
+)
+
+# Philippine photo-studio occasions by month, so ideas fit the season ahead.
+OCCASIONS = {
+    1: "New Year, Chinese New Year (Jan/Feb)",
+    2: "Valentine's Day, Chinese New Year (Jan/Feb)",
+    3: "graduation season, summer start",
+    4: "graduation season, Holy Week, summer break",
+    5: "Mother's Day (2nd Sunday), Flores de Mayo/Santacruzan, summer",
+    6: "Father's Day (3rd Sunday), back to school, wedding season",
+    7: "rainy season, back to school",
+    8: "Buwan ng Wika, rainy season",
+    9: "start of the Christmas season ('ber months)",
+    10: "Halloween, early Christmas photos, Christmas card shoots",
+    11: "All Saints' Day, Christmas card and family photo shoots",
+    12: "Christmas, company parties, family reunions, New Year's Eve",
+}
+CALENDAR_RULES = (
+    "Use calendar (today, this month, next months, their occasions) to make ideas timely: "
+    "suggest promos and packages for occasions coming up in the next 1-2 months, and say "
+    "when to launch them (promote a few weeks before the occasion). Never suggest an "
+    "occasion that has already passed this year."
+)
+
+
+def _calendar_context():
+    today = timezone.localdate()
+    months = [today + relativedelta(months=i) for i in range(3)]
+    return {
+        "today": today.isoformat(),
+        "weekday": today.strftime("%A"),
+        "this_month": today.strftime("%B %Y"),
+        "next_months": [m.strftime("%B %Y") for m in months[1:]],
+        "occasions": {m.strftime("%B"): OCCASIONS[m.month] for m in months},
+    }
+
+
+def _pricing_context():
+    """Average booking value (last 12 months) and current package/add-on price ranges."""
+    since = timezone.now() - timedelta(days=365)
+    totals = [
+        float(t)
+        for t in Booking.objects.filter(
+            session_status__in=ACCEPTED_BOOKING_STATUSES,
+            loyalty_claim=False,
+            session_date__gte=since,
+        ).values_list("total_price", flat=True)
+        if t is not None and math.isfinite(float(t)) and float(t) > 0
+    ]
+    packages = [
+        p.promo_price or p.price
+        for p in Package.objects.filter(deleted_at__isnull=True, is_archived=False)
+        if (p.promo_price or p.price)
+    ]
+    addons = [a.price for a in Addon.objects.filter(deleted_at__isnull=True) if a.price]
+    return {
+        "avg_booking_value_12m": round(sum(totals) / len(totals)) if totals else None,
+        "package_price_range": [min(packages), max(packages)] if packages else None,
+        "addon_price_range": [min(addons), max(addons)] if addons else None,
+    }
+
+
+def _mark_partial_month(stats):
+    """Label the range's last month month-to-date when the range ends before that month does."""
+    try:
+        end = date.fromisoformat(str(stats["filters"]["date_to"])[:10])
+    except (KeyError, TypeError, ValueError):
+        return
+    if (end + timedelta(days=1)).day == 1:
+        return  # range ends on a month's last day: every month is complete
+    note = f" (month-to-date, through {end.isoformat()})"
+    for block, fmt in (("booking_trends", "%b %Y"), ("package_popularity", "%b '%y")):
+        data = stats.get(block)
+        if isinstance(data, dict) and data.get("labels"):
+            key = end.strftime(fmt)
+            data["labels"] = [label + note if label == key else label for label in data["labels"]]
+
 # shortcut: regex sanitizer, upgrade to bleach if HTML is ever rendered unsandboxed.
 _SCRIPT_RE = re.compile(r"<script\b[^>]*>.*?</script\s*>", re.IGNORECASE | re.DOTALL)
 _EVENT_ATTR_RE = re.compile(r"\s+on[a-z]+\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s>]+)", re.IGNORECASE)
@@ -58,8 +145,10 @@ _JS_URL_RE = re.compile(r"javascript\s*:", re.IGNORECASE)
 # One is picked at random per draft so repeated drafts don't look the same.
 COUPON_LAYOUTS = {
     "hero-ticket": (
-        "1) HERO BAND under the header: full-width cell, solid theme bgcolor plus "
-        "background-image: linear-gradient(135deg, theme1, theme2); centered small uppercase "
+        "1) HERO BAND under the header: full-width cell, solid DARK theme bgcolor plus "
+        "background-image: linear-gradient(135deg, dark1, dark2) where both ends are dark "
+        "(e.g. #4F6E79 to #668A96, or #4F6E79 to #DE7F73; never mint, yellow, beige or pastel, "
+        "because the text on it is light); centered small uppercase "
         "letter-spaced eyebrow (e.g. 'HALLOWEEN SPECIAL'), the discount as a huge number "
         "(48-56px, weight 800, e.g. '20% OFF'), a 2-4 emoji row, and a one-line tagline in white.\n"
         "2) Body: a 22px headline and 2 short, lively sentences.\n"
@@ -92,7 +181,7 @@ COUPON_LAYOUTS = {
         "weight-900 line, then a short white tagline. Below it, a 6px full-width stripe in the "
         "accent color.\n"
         "2) Body: 22px headline and 2 punchy sentences.\n"
-        "3) RECEIPT box: light cream bgcolor (#fffaf0), border-top and border-bottom 2px dashed "
+        "3) RECEIPT box: off-white bgcolor (#FFFBF4), border-top and border-bottom 2px dashed "
         "#c9c2b4, monospace font ('Courier New', monospace), padding 20px 24px. A centered "
         "'*** HEIGEN STUDIO RECEIPT ***' line, then rows as a 2-column table with dotted "
         "bottom borders: 'ITEM' / 'Photo session', 'DISCOUNT' / the discount, 'CODE' / "
@@ -140,13 +229,13 @@ def _render_gift_card(coupon, fields):
     expiry = ""
     if coupon.expires_at:
         expiry = (
-            '<p style="margin: 0; font-size: 12px; color: #6c8a96;">Valid until '
+            '<p style="margin: 0; font-size: 12px; color: #668A96;">Valid until '
             f'{coupon.expires_at:%B} {coupon.expires_at.day}, {coupon.expires_at.year}</p>'
         )
     path = Path(__file__).resolve().parents[2] / "backend" / "email_refs" / "coupon_gift_card.html"
     return Template(path.read_text(encoding="utf-8")).safe_substitute(
-        dark=color("dark", "#0f2e3a"),
-        mid=color("mid", "#244855"),
+        dark=color("dark", "#334B54"),
+        mid=color("mid", "#4F6E79"),
         emoji=text("emoji", "🎁", 8),
         headline=text("headline", "A gift for your next session", 80),
         subline=text("subline", "A little something from all of us at Heigen Studio.", 120),
@@ -191,12 +280,17 @@ def ai_owner_insights(request):
     }
     for ds in stats.get("package_popularity", {}).get("datasets", []):
         ds.pop("backgroundColor", None)  # chart styling, not useful to the model
+    _mark_partial_month(stats)
+    stats["pricing"] = _pricing_context()
+    stats["calendar"] = _calendar_context()
 
     system = (
         "You are a business advisor for a small photo studio in the Philippines. "
         "Currency is Philippine peso (PHP). Given aggregate analytics as JSON, give the owner "
         "practical, specific ideas to grow bookings and revenue (promotions, coupons, packages, "
         "timing, retention of customers unlikely to renew). Base every point on the numbers. "
+        "filters.date_from/date_to is the period the numbers cover. " + DATA_RULES + " "
+        + CALENDAR_RULES + " At least one idea targets an upcoming occasion. "
         'Reply only with JSON: {"insights":[{"title":str,"detail":str,"action":str}]} '
         "with at most 5 items. Keep each detail under 60 words."
     )
@@ -258,16 +352,28 @@ def ai_coupon_html(request):
         "You are a senior email designer for Heigen Studio, a photo studio in the Philippines "
         "(write amounts like ₱200). Below is the studio's base coupon email (brand reference). "
         "Design a BOLDER, themed version of it; it must look clearly different from the base.\n"
-        "Keep from the base: the 'HEIGEN STUDIO' header bar (#244855), outer gray background, "
-        "560px rounded white card, font stacks, 'Hi there,' greeting, CTA link "
-        "https://www.facebook.com/heigenstudio, sign-off and footer.\n"
-        "Theme: pick a 2-3 color palette that fits the owner's request (e.g. Halloween: pumpkin "
-        "orange #ff7518, deep purple #2d1b4e; Christmas: red #c0392b, pine #1e5631, gold "
-        "#d4af37; Valentine: rose #e84a6f, blush #fde2e7; summer: coral #ff6b5b, sunny "
-        "#ffd166, sea #118ab2). With no theme, use teal #244855, sky #9bc4d1 and warm "
-        "sand #f4e3c3.\n"
+        "Keep from the base: the 'HEIGEN STUDIO' header bar (#4F6E79), outer pale beige "
+        "background (#F6EFE3), 560px rounded off-white card (#FFFBF4), font stacks, 'Hi there,' "
+        "greeting, CTA link https://www.facebook.com/heigenstudio, sign-off and footer.\n"
+        "BRAND PALETTE (Heigen): blue-grey #668A96, dark blue-grey #4F6E79, darkest blue "
+        "#334B54, coral #E8897D, deep coral #DE7F73, mint #BCD5BE, soft yellow #FFDB7F, pale "
+        "beige #F6EFE3, off-white #FFFBF4. Text rule: on blue-grey or coral backgrounds use "
+        "beige text (#F6EFE3 or #FFFBF4); on beige, mint, yellow or off-white use #334B54 for "
+        "headings and #4F6E79 for body text. Accents on dark backgrounds: #FFDB7F or #BCD5BE.\n"
+        "CONTRAST (strict): any cell or gradient with light/white text must be dark at BOTH "
+        "ends (#334B54, #4F6E79, #668A96, #DE7F73 or a deep theme color). Mint, yellow, beige "
+        "and pastel tints are only for accents, stripes, borders or light panels with #334B54 "
+        "text; never put them behind light text or use them as a gradient end there.\n"
+        "Theme: with no occasion in the request, use only the brand palette, with a deep coral "
+        "#DE7F73 CTA button. When the request names or hints at an occasion, holiday or season "
+        "(Christmas, Valentine's, Halloween, graduation, Mother's Day, rainy season, summer, "
+        "anniversary...), choose the 2-3 colors you judge fit it best (e.g. Christmas red "
+        "#c0392b, pine #1e5631, gold #d4af37; Valentine rose #e84a6f, blush #fde2e7; Halloween "
+        "pumpkin #ff7518, purple #2d1b4e; graduation navy #1f3a5f, gold #d4af37), mixed with "
+        "brand colors where they work. Keep the brand header bar and footer, and keep text "
+        "readable (light text on dark colors, dark text on light colors).\n"
         "LAYOUT (follow it closely; it decides how the email looks):\n" + layout + "\n"
-        "In every layout: the CTA is a bulletproof button (table cell with bgcolor, bold white "
+        "In every layout: the CTA is a bulletproof button (table cell with bgcolor, bold #FFFBF4 "
         "text) linking to the Facebook URL; if expires_at is set, show that date in small muted "
         "text; if null, no date or deadline anywhere; end with the sign-off and footer.\n"
         "Never invent dates, prices, or offers not in the coupon terms. "
@@ -304,9 +410,12 @@ def _ai_gift_card(coupon, terms, prompt):
     system = (
         "You write copy and pick colors for a gift-card coupon email from Heigen Studio, a "
         "photo studio in the Philippines. Fit the owner's request and theme. Colors: DARK and "
-        "MID are deep, saturated hex colors (white text must be readable on both; never pastel "
-        "or near-white), e.g. Valentine #8e1b3a/#e84a6f, Halloween #2d1b4e/#ff7518, Christmas "
-        "#1e5631/#c0392b, summer #0b6e8a/#ff6b5b, default #0f2e3a/#244855. "
+        "MID are deep hex colors (off-white text must be readable on both; never pastel or "
+        "near-white). Default to the Heigen brand: #334B54/#4F6E79 (blue-grey) or "
+        "#4F6E79/#DE7F73 (blue-grey to coral). When the request names or hints at "
+        "an occasion, holiday or season, pick the pair you judge fits it best, e.g. Valentine "
+        "#8e1b3a/#DE7F73, Halloween #2d1b4e/#ff7518, Christmas #1e5631/#c0392b, graduation "
+        "#1f3a5f/#b8860b. "
         "Never mention dates, prices, or discounts (they are added separately) and never use "
         "customer names.\n"
         'Reply only with JSON: {"subject":str (catchy, under 60 chars, one emoji allowed), '
@@ -407,6 +516,7 @@ def _catalog_context():
             }
             for a in addons
         ],
+        "pricing": _pricing_context(),
     }
 
 
@@ -468,6 +578,7 @@ def _brief_catalog(catalog):
             for p in catalog["packages"]
         ],
         "addons": [{k: a[k] for k in ("name", "price", "qty_12m")} for a in catalog["addons"]],
+        "pricing": catalog.get("pricing"),
     }
 
 
@@ -486,11 +597,14 @@ def _coupon_usage():
 
 def _dashboard_context(catalog):
     now = timezone.now()
+    # Whole months only at the start (11 full months + this one), so no partial first month.
+    start = (now - relativedelta(months=11)).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    this_month = now.strftime("%Y-%m")
     monthly = (
         Booking.objects.filter(
             session_status__in=ACCEPTED_BOOKING_STATUSES,
             loyalty_claim=False,
-            session_date__gte=now - timedelta(days=365),
+            session_date__gte=start,
         )
         .annotate(month=TruncMonth("session_date"))
         .values("month")
@@ -505,7 +619,9 @@ def _dashboard_context(catalog):
         "today": now.date().isoformat(),
         "monthly_12m": [
             {"month": r["month"].strftime("%Y-%m"), "bookings": r["bookings"],
-             "revenue": round(r["revenue"] or 0)}
+             "revenue": round(r["revenue"] or 0),
+             **({"month_to_date_through": now.date().isoformat()}
+                if r["month"].strftime("%Y-%m") == this_month else {})}
             for r in monthly if r["month"]
         ],
         "top_packages_12m": sorted(
@@ -686,7 +802,8 @@ def ai_package_chat(request):
         "(PHP; write prices like ₱1,299). " + focus + " You can also answer general questions "
         "about the studio's packages, add-ons, coupons, and bookings from the data below; if "
         "the data does not cover a question, say so instead of guessing. Base advice on the "
-        "data and cite the numbers when useful. Price new packages in line with "
+        "data and cite the numbers when useful. " + DATA_RULES + " " + CALENDAR_RULES
+        + " Price new packages in line with "
         "similar existing ones and say why. Be concise and practical: open with a one-sentence "
         "answer, then up to 5 '-' bullets (one fact or action each, with its number), then at "
         "most one short closing sentence; separate those parts with a blank line; about 120 words "
@@ -703,7 +820,7 @@ def ai_package_chat(request):
         '"freebies": [str], "notes": str, "suggested_addons": [existing add-on names]}}\n\n'
         "DATA:\n"
         + json.dumps(
-            _compact(build_context(catalog)), ensure_ascii=False, separators=(",", ":"), default=str
+            _compact({"calendar": _calendar_context(), **build_context(catalog)}), ensure_ascii=False, separators=(",", ":"), default=str
         )
     )
     try:

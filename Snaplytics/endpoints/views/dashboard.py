@@ -46,7 +46,7 @@ def dashboard_analytics(request):
       "risk_overview": {
           "likely":        int,   # customers the renewal model places in "likely"
           "unlikely":      int,   # customers the renewal model places in "unlikely"
-          "booking_rate":  float  # ratio of renewed customers / total with renewal records
+          "repeat_customer_rate": float  # share of customers with a repeat booking within 366 days
       },
       "booking_trends": {
           "labels":   ["2024-10", "2024-11", ...],  # last 12 months YYYY-MM
@@ -88,14 +88,14 @@ def dashboard_analytics(request):
     # Count customers per renewal group from the live model (same groups as
     # the customer list). Both counts stay 0 when the model is unavailable.
     renewal_qs = Renewal.objects.all()
-    risk_data = {"unlikely": 0, "likely": 0, "booking_rate": 0.0}
+    risk_data = {"unlikely": 0, "likely": 0, "repeat_customer_rate": 0.0}
     for prediction in predict_for_renewals(renewal_qs).values():
         if prediction["band"] in risk_data:
             risk_data[prediction["band"]] += 1
     total_with_records = renewal_qs.count()
     if total_with_records:
         renewed_count = renewal_qs.filter(renewed_within_366=True).count()
-        risk_data["booking_rate"] = round(renewed_count / total_with_records, 2)
+        risk_data["repeat_customer_rate"] = round(renewed_count / total_with_records, 2)
 
     # ── 2–3. BOOKING TRENDS + PACKAGE POPULARITY (optional date_from / date_to) ─
     from collections import defaultdict

@@ -306,12 +306,19 @@
                             <p class="staff-eyebrow">AI suggestions</p>
                             <h3 id="aiInsightsTitle" class="text-base font-bold text-[color:var(--heigen-table-text-strong)] leading-snug">Ideas for the owner</h3>
                             <p id="aiInsightsStatus" class="text-sm staff-muted-text" aria-live="polite">
-                                General ideas from your recent bookings. Only totals are sent to the AI, never customer details.
+                                Ideas from your recent bookings and the season ahead. Only totals are sent to the AI, never customer details.
                             </p>
                         </div>
                         <button type="button" id="aiInsightsBtn" class="staff-btn-secondary text-sm px-3 py-2 rounded-xl">Generate ideas</button>
                     </div>
                     <ol id="aiInsightsList" class="hg-ai-list"></ol>
+                    <form id="aiInsightsReply" class="flex gap-2 mt-3" hidden>
+                        <label for="aiInsightsReplyInput" class="sr-only">Reply to these ideas</label>
+                        <input id="aiInsightsReplyInput" type="text" maxlength="500" required autocomplete="off"
+                            class="staff-input heigen-field flex-1 text-sm px-3 py-2 rounded-xl"
+                            placeholder="Reply or ask for more, e.g. turn idea 1 into a coupon">
+                        <button type="submit" class="staff-btn-primary text-sm px-3 py-2 rounded-xl">Ask AI</button>
+                    </form>
                     <p class="ai-disclaimer mt-3" id="aiInsightsDisclaimer" hidden>AI-generated. It can make mistakes, so check it before you use it.</p>
                 </section>
 
@@ -802,7 +809,7 @@
 
                 const likely = Number(ro.likely || 0);
                 const unlikely = Number(ro.unlikely || 0);
-                set("kpiRenewal", ro.booking_rate != null ? (ro.booking_rate * 100).toFixed(1) + "%" : "—");
+                set("kpiRenewal", ro.repeat_customer_rate != null ? (ro.repeat_customer_rate * 100).toFixed(1) + "%" : "—");
                 set("kpiRenewalHint", "Based on booking history");
                 set("kpiLikely", likely.toLocaleString("en-PH"));
                 set("kpiLikelyHint", likely + unlikely > 0
@@ -848,8 +855,8 @@
                 const rateEl = document.getElementById("risk_rate_label");
                 if (rateEl) rateEl.textContent = "Renewal Rate";
                 const rateValEl = document.getElementById("risk_rate_value");
-                if (rateValEl) rateValEl.textContent = data.booking_rate != null
-                    ? (data.booking_rate * 100).toFixed(1) + "%" : "-";
+                if (rateValEl) rateValEl.textContent = data.repeat_customer_rate != null
+                    ? (data.repeat_customer_rate * 100).toFixed(1) + "%" : "-";
 
                 riskChart = _upsertChart(riskChart, ctx, {
                     type: "doughnut",
@@ -888,8 +895,8 @@
                             const { width, height, ctx: c } = chart;
                             c.save();
                             const cx = width / 2, cy = height / 2;
-                            const renewedPct = data.booking_rate != null
-                                ? (data.booking_rate * 100).toFixed(1) + "%"
+                            const renewedPct = data.repeat_customer_rate != null
+                                ? (data.repeat_customer_rate * 100).toFixed(1) + "%"
                                 : likelyTotal;
                             c.font = `bold ${(height / 180).toFixed(2)}em Inter, Segoe UI`;
                             c.fillStyle = _isDarkTheme() ? "#FFFFFF" : CHART_COLORS.teal;
@@ -1125,7 +1132,7 @@
                     window.__lastDashboardAnalytics = null;
                     renderKpis(null);
                     renderSalesSummary(null);
-                    renderRiskChart({ unlikely:0, likely:0, booking_rate:0 });
+                    renderRiskChart({ unlikely:0, likely:0, repeat_customer_rate:0 });
                     renderTrendsChart({ labels:["No data"], bookings:[0], revenue:[0] });
                     renderPopularityChart({ labels:["No data"], datasets:[] });
                 }
@@ -1366,12 +1373,24 @@
                 const statusEl = document.getElementById("aiInsightsStatus");
                 const list = document.getElementById("aiInsightsList");
                 const disclaimer = document.getElementById("aiInsightsDisclaimer");
+                const replyForm = document.getElementById("aiInsightsReply");
+                const replyInput = document.getElementById("aiInsightsReplyInput");
+                let ideasText = "";
+                // Replies continue in the Ask AI chat, with the ideas as the AI's earlier message.
+                replyForm.addEventListener("submit", (e) => {
+                    e.preventDefault();
+                    const text = replyInput.value.trim();
+                    if (!text || !window.heigenAiChat) return;
+                    window.heigenAiChat.ask(text, "dashboard", ideasText);
+                    replyInput.value = "";
+                });
                 btn.addEventListener("click", async () => {
                     btn.disabled = true;
                     btn.setAttribute("aria-busy", "true");
                     statusEl.textContent = "Thinking…";
                     list.replaceChildren();
                     disclaimer.hidden = true;
+                    replyForm.hidden = true;
                     try {
                         // General ideas: no date range, so the server uses its default (last 12 months)
                         const { insights = [] } = await window.apiClient.ai.insights();
@@ -1394,7 +1413,10 @@
                             }
                             list.append(li);
                         }
-                        disclaimer.hidden = !insights.length;
+                        disclaimer.hidden = replyForm.hidden = !insights.length;
+                        ideasText = "Ideas for the owner:\n" + insights
+                            .map((it, i) => `${i + 1}. ${it.title}: ${it.detail}${it.action ? " Next step: " + it.action : ""}`)
+                            .join("\n");
                         btn.textContent = insights.length ? "Regenerate" : "Generate ideas";
                     } catch (_) {
                         statusEl.textContent = window.apiClient.ai.unavailableLine();

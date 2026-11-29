@@ -738,6 +738,7 @@ class AiEndpointTests(APITestCase):
         self.assertNotIn("SAVE10", sent)  # the real code never leaves the server
 
     def test_insights_returns_list(self):
+        import json
         from unittest import mock
 
         from rest_framework.response import Response
@@ -749,10 +750,11 @@ class AiEndpointTests(APITestCase):
             "endpoints.views.ai.dashboard_analytics", return_value=fake
         ), mock.patch(
             "backend.groq_client.urllib.request.urlopen", return_value=self._groq_reply(reply)
-        ):
+        ) as urlopen:
             r = self.client.get("/api/ai/insights/")
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.json()["insights"], [{"title": "T", "detail": "D", "action": "A"}])
+        self.assertIn("next_months", json.loads(urlopen.call_args[0][0].data)["messages"][1]["content"])
 
     def test_gift_card_is_server_rendered(self):
         from unittest import mock
@@ -772,7 +774,7 @@ class AiEndpointTests(APITestCase):
         self.assertIn("{{code}}", html)
         self.assertIn("10% OFF", html)  # discount comes from the coupon, not the model
         self.assertIn("&lt;b&gt;Hi&lt;/b&gt;", html)  # AI text is escaped
-        self.assertIn("#0f2e3a", html)  # invalid color falls back to default
+        self.assertIn("#334B54", html)  # invalid color falls back to default
         self.assertNotIn("$", html.replace("₱", ""))  # every template slot filled
 
     def test_package_chat_validates_and_cleans_draft(self):
@@ -825,6 +827,7 @@ class AiEndpointTests(APITestCase):
             self.assertEqual(r.status_code, 200, page)
             system = json.loads(urlopen.call_args[0][0].data)["messages"][0]["content"]
             self.assertIn(expect, system, page)
+            self.assertIn('"occasions"', system, page)  # season ahead, for timely ideas
 
     def test_package_chat_staff_forbidden(self):
         self.client.force_authenticate(

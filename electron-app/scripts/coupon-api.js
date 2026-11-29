@@ -801,6 +801,104 @@ function closeHistoryModal() {
     setFlexModalVisible("historyModal", false);
 }
 
+// ── Starter email templates (brand palette: Docs/color-guide.md) ────────────
+// Built in, read-only. Picking one fills the composer; "Save" keeps an editable copy.
+function starterEmailHtml({ eyebrow, headline, intro, note }) {
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6EFE3;padding:24px 12px;font-family:Montserrat,'Segoe UI',Arial,sans-serif;">
+  <tr><td align="center">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#FFFBF4;border-radius:16px;overflow:hidden;">
+      <tr><td style="background:#4F6E79;padding:20px 28px;color:#F6EFE3;font-size:13px;font-weight:700;letter-spacing:2px;text-align:center;">HEIGEN STUDIO</td></tr>
+      <tr><td style="padding:28px 28px 8px;text-align:center;">
+        <div style="color:#DE7F73;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">${eyebrow}</div>
+        <h1 style="margin:8px 0 12px;color:#334B54;font-size:24px;line-height:1.3;">${headline}</h1>
+        <p style="margin:0;color:#4F6E79;font-size:15px;line-height:1.6;font-family:Inter,'Segoe UI',Arial,sans-serif;">${intro}</p>
+      </td></tr>
+      <tr><td style="padding:20px 28px;" align="center">
+        <table role="presentation" cellpadding="0" cellspacing="0" style="background:#4F6E79;border-radius:12px;border:2px dashed #FFDB7F;">
+          <tr><td style="padding:16px 28px;text-align:center;color:#F6EFE3;">
+            <div style="font-size:12px;letter-spacing:1px;">YOUR CODE</div>
+            <div style="font-size:26px;font-weight:800;letter-spacing:3px;margin:4px 0;">{{code}}</div>
+            <div style="font-size:14px;font-weight:700;color:#FFDB7F;">{{discount}}</div>
+          </td></tr>
+        </table>
+      </td></tr>
+      <tr><td style="padding:0 28px 24px;text-align:center;color:#4F6E79;font-size:13px;line-height:1.6;font-family:Inter,'Segoe UI',Arial,sans-serif;">
+        ${note}<br>Valid until: <strong style="color:#334B54;">{{expires}}</strong>
+      </td></tr>
+      <tr><td style="background:#BCD5BE;padding:14px 28px;text-align:center;color:#334B54;font-size:12px;font-family:Inter,'Segoe UI',Arial,sans-serif;">See you at the studio! &middot; Heigen Studio</td></tr>
+    </table>
+  </td></tr>
+</table>`;
+}
+
+const STARTER_EMAIL_TEMPLATES = [
+    {
+        id: "thanks",
+        name: "Thank you",
+        subject: "Thank you from Heigen Studio: {{discount}} on your next session",
+        eyebrow: "A little thank-you",
+        headline: "Thanks for shooting with us!",
+        intro: "We loved having you at the studio. Here is a treat for your next session.",
+        note: "Show this code when you book your next session.",
+    },
+    {
+        id: "birthday",
+        name: "Birthday",
+        subject: "Happy birthday! A gift from Heigen Studio",
+        eyebrow: "Happy birthday",
+        headline: "Celebrate with a photo session",
+        intro: "Make this year one to remember. Enjoy a birthday gift on any package.",
+        note: "Bring friends or family, or come on your own.",
+    },
+    {
+        id: "comeback",
+        name: "We miss you",
+        subject: "We miss you! {{discount}} to come back",
+        eyebrow: "It's been a while",
+        headline: "Ready for new photos?",
+        intro: "It has been some time since your last visit. Come back and see what's new at the studio.",
+        note: "Use this code on any package.",
+    },
+    {
+        id: "promo",
+        name: "Seasonal promo",
+        subject: "Limited-time promo at Heigen Studio",
+        eyebrow: "Limited-time promo",
+        headline: "This season's special is here",
+        intro: "Book a session this season and save on your favorite package.",
+        note: "Slots are limited, so book early.",
+    },
+    {
+        id: "loyalty",
+        name: "Loyalty reward",
+        subject: "A reward for our loyal customer",
+        eyebrow: "Loyalty reward",
+        headline: "You're one of our favorites",
+        intro: "Thank you for coming back to us again and again. This reward is just for you.",
+        note: "Use it on your next booking.",
+    },
+];
+
+function applyStarterTemplate(id) {
+    const t = STARTER_EMAIL_TEMPLATES.find((x) => x.id === id);
+    if (!t) return;
+    selectedEmailPresetId = null;
+    const set = (elId, v) => {
+        const el = document.getElementById(elId);
+        if (el) el.value = v;
+    };
+    set("emailSubject", t.subject);
+    set("emailBody", `${t.headline}\n\n${t.intro}\n\nYour code: {{code}} ({{discount}})\nValid until: {{expires}}\n\n${t.note}\n\nSee you at the studio!\nHeigen Studio`);
+    set("emailHtmlBody", starterEmailHtml(t));
+    set("presetNameInput", `${t.name} (my copy)`);
+    const htmlRadio = document.getElementById("emailModeHtml");
+    if (htmlRadio) htmlRadio.checked = true;
+    setInlineComposerByRadio();
+    refreshHtmlPreview();
+    renderPresetList();
+    showToast(`"${t.name}" loaded. Edit it, then Save to keep your own copy.`);
+}
+
 async function loadEmailPresets() {
     try {
         const list = await window.apiClient.emailTemplates.list();
@@ -816,11 +914,16 @@ async function renderPresetList() {
     const el = document.getElementById("presetList");
     if (!el) return;
     const list = await loadEmailPresets();
-    if (!list.length) {
-        el.innerHTML = `<p class="text-gray-400 text-xs px-1">No saved templates</p>`;
-        return;
-    }
-    el.innerHTML = list
+    const starters =
+        `<div class="text-[10px] font-bold uppercase tracking-wide text-[#5F6E79] px-1 pt-0.5">Starter</div>` +
+        STARTER_EMAIL_TEMPLATES.map(
+            (t) =>
+                `<button type="button" data-starter-id="${t.id}" class="starter-pick w-full text-left px-2 py-1.5 rounded text-xs font-semibold hover:bg-gray-100 text-[#424242]">${escapeHtml(t.name)}</button>`,
+        ).join("") +
+        `<div class="text-[10px] font-bold uppercase tracking-wide text-[#5F6E79] px-1 pt-2">Mine</div>`;
+    const mine = !list.length
+        ? `<p class="text-gray-400 text-xs px-1">No saved templates</p>`
+        : list
         .map((p) => {
             const active = p.id === selectedEmailPresetId;
             return `<button type="button" data-preset-id="${escapeHtml(p.id)}" class="preset-pick w-full text-left px-2 py-1.5 rounded text-xs font-semibold ${
@@ -828,6 +931,10 @@ async function renderPresetList() {
             }">${escapeHtml(p.name)}</button>`;
         })
         .join("");
+    el.innerHTML = starters + mine;
+    el.querySelectorAll(".starter-pick").forEach((btn) => {
+        btn.onclick = () => applyStarterTemplate(btn.getAttribute("data-starter-id"));
+    });
     el.querySelectorAll(".preset-pick").forEach((btn) => {
         btn.onclick = () => applyEmailPreset(btn.getAttribute("data-preset-id"));
     });
@@ -1350,7 +1457,17 @@ function stripHtmlTags(html) {
 }
 
 function applyCouponTokens(template, code) {
-    return (template || "").replace(/\{\{(code|coupon)\}\}/g, code || "");
+    const c = coupons.find((x) => x.code === code);
+    const money = (v) => `₱${Number(v).toLocaleString("en-PH")}`;
+    const discount = !c
+        ? ""
+        : (c.discount_type === "percent" ? `${c.discount_value}% off` : `${money(c.discount_value)} off`) +
+          (c.max_discount_amount != null ? ` (up to ${money(c.max_discount_amount)})` : "");
+    const expires = !c?.expires_at
+        ? "No end date"
+        : new Date(c.expires_at).toLocaleDateString("en-PH", { month: "long", day: "numeric", year: "numeric" });
+    const values = { code: code || "", coupon: code || "", discount, expires };
+    return (template || "").replace(/\{\{(code|coupon|discount|expires)\}\}/g, (_, k) => values[k]);
 }
 
 function buildGmailLikePreviewSrcdoc(rawHtml, code) {
