@@ -26,7 +26,19 @@ _DEAD_KEY_COOLDOWN = 3600  # restricted/invalid account: recheck hourly
 
 
 class GroqUnavailable(Exception):
-    """Groq is not configured or the call failed; callers fall back silently."""
+    """Groq is not configured or the call failed; callers fall back silently.
+
+    key_errors maps the last 6 characters of each key tried to its error, so staff can
+    tell which key is failing without the full key ever leaving the server.
+    """
+
+    def __init__(self, message, key_errors=None):
+        super().__init__(message)
+        self.key_errors = key_errors or {}
+
+
+def key_tail(api_key):
+    return api_key[-6:]
 
 
 def _error_code(http_error):
@@ -65,6 +77,7 @@ def chat_json(system, user, max_tokens=800, history=None):
     # Skip keys that recently failed; if all are cooling down, try them all anyway.
     order = [k for k in order if _cooldown_until.get(k, 0) <= now] or order
     last_error = None
+    key_errors = {}
     for api_key in order:
         req = urllib.request.Request(
             GROQ_URL,
@@ -80,7 +93,7 @@ def chat_json(system, user, max_tokens=800, history=None):
             with urllib.request.urlopen(req, timeout=20) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
-            last_error = exc
+            last_error = key_errors[key_tail(api_key)] = exc
             dead_key = exc.code in (401, 403) or _error_code(exc) in _KEY_ERROR_CODES
             if dead_key or exc.code in _TRY_NEXT_KEY:
                 # this key is limited or invalid; another account may still have quota
@@ -90,17 +103,21 @@ def chat_json(system, user, max_tokens=800, history=None):
                 continue
             if exc.code >= 500:
                 continue  # Groq-side hiccup: no cooldown, just try the next key
-            raise GroqUnavailable(str(exc)) from exc
+            raise GroqUnavailable(str(exc), {k: str(e) for k, e in key_errors.items()}) from exc
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
-            last_error = exc
+            last_error = key_errors[key_tail(api_key)] = exc
             continue
         try:
             result = json.loads(body["choices"][0]["message"]["content"])
         except (ValueError, KeyError, IndexError, TypeError) as exc:
-            last_error = exc
+            last_error = key_errors[key_tail(api_key)] = exc
             continue
         if not isinstance(result, dict):
-            last_error = ValueError("model did not return a JSON object")
+            last_error = key_errors[key_tail(api_key)] = ValueError("model did not return a JSON object")
             continue
+        result["_api_key"] = key_tail(api_key)  # which key answered, for the response
         return result
-    raise GroqUnavailable(f"all {len(order)} Groq key(s) failed: {last_error}")
+    raise GroqUnavailable(
+        f"all {len(order)} Groq key(s) failed: {last_error}",
+        {k: str(e) for k, e in key_errors.items()},
+    )

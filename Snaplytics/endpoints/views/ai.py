@@ -51,6 +51,14 @@ from .dashboard import dashboard_analytics
 MAX_PROMPT_CHARS = 500
 AI_UNAVAILABLE = {"detail": "AI unavailable"}
 
+
+def _ai_unavailable(key_errors):
+    """503 that names each failed Groq key by its last 6 characters."""
+    return Response(
+        {**AI_UNAVAILABLE, "api_key_errors": key_errors},
+        status=status.HTTP_503_SERVICE_UNAVAILABLE,
+    )
+
 # Shared by the insights card and the chat, so both read the data the same way.
 DATA_RULES = (
     "Always say which period each number covers (e.g. 'last 12 months', 'Jan-Oct 2026'). "
@@ -298,7 +306,7 @@ def ai_owner_insights(request):
         result = chat_json(system, json.dumps(stats, default=str))
     except GroqUnavailable as exc:
         logger.warning("AI insights unavailable: %s", exc)
-        return Response(AI_UNAVAILABLE, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return _ai_unavailable(exc.key_errors)
 
     insights = [
         {
@@ -309,7 +317,7 @@ def ai_owner_insights(request):
         for item in (result.get("insights") or [])[:5]
         if isinstance(item, dict)
     ]
-    return Response({"insights": insights}, status=status.HTTP_200_OK)
+    return Response({"insights": insights, "api_key": result.get("_api_key")}, status=status.HTTP_200_OK)
 
 
 @api_view(["POST"])
@@ -391,16 +399,17 @@ def ai_coupon_html(request):
         result = chat_json(system, user, max_tokens=4000)
     except GroqUnavailable as exc:
         logger.warning("AI coupon HTML unavailable: %s", exc)
-        return Response(AI_UNAVAILABLE, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return _ai_unavailable(exc.key_errors)
 
     html_body = _clean_html(str(result.get("html_body") or ""))
     if not html_body.strip():
-        return Response(AI_UNAVAILABLE, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return _ai_unavailable({result.get("_api_key"): "empty html_body"})
     return Response(
         {
             "subject": str(result.get("subject") or "")[:200],
             "html_body": html_body,
             "layout": layout_name,
+            "api_key": result.get("_api_key"),
         },
         status=status.HTTP_200_OK,
     )
@@ -431,12 +440,13 @@ def _ai_gift_card(coupon, terms, prompt):
         fields = chat_json(system, user, max_tokens=1500)
     except GroqUnavailable as exc:
         logger.warning("AI coupon HTML unavailable: %s", exc)
-        return Response(AI_UNAVAILABLE, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return _ai_unavailable(exc.key_errors)
     return Response(
         {
             "subject": str(fields.get("subject") or "")[:200],
             "html_body": _render_gift_card(coupon, fields),
             "layout": "gift-card",
+            "api_key": fields.get("_api_key"),
         },
         status=status.HTTP_200_OK,
     )
@@ -827,14 +837,15 @@ def ai_package_chat(request):
         result = chat_json(system, turns[-1]["content"], max_tokens=2000, history=turns[:-1])
     except GroqUnavailable as exc:
         logger.warning("AI package chat unavailable: %s", exc)
-        return Response(AI_UNAVAILABLE, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return _ai_unavailable(exc.key_errors)
 
     reply = str(result.get("reply") or "").strip()
     if not reply:
-        return Response(AI_UNAVAILABLE, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return _ai_unavailable({result.get("_api_key"): "empty reply"})
     return Response(
         {
             "reply": reply[:4000],
+            "api_key": result.get("_api_key"),
             "package_draft": _with_conflict(
                 _clean_package_draft(result.get("package_draft"), catalog["categories"])
             ),

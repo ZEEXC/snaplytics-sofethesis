@@ -63,7 +63,7 @@ class GroqKeyRotationTests(SimpleTestCase):
         with mock.patch.dict("os.environ", {"GROQ_API_KEY": "k1, k2 ,k3"}), mock.patch.object(
             groq_client.urllib.request, "urlopen", side_effect=fake_urlopen
         ):
-            self.assertEqual(groq_client.chat_json("s", "u"), {"ok": True})
+            self.assertTrue(groq_client.chat_json("s", "u")["ok"])
         self.assertEqual(len(calls), 2)
         self.assertNotEqual(calls[0], calls[1])
         self.assertTrue(all(c in ("Bearer k1", "Bearer k2", "Bearer k3") for c in calls))
@@ -91,7 +91,7 @@ class GroqKeyRotationTests(SimpleTestCase):
             "urlopen",
             side_effect=[self._http_error(500), TimeoutError("slow"), self._reply()],
         ) as urlopen:
-            self.assertEqual(groq_client.chat_json("s", "u"), {"ok": True})
+            self.assertTrue(groq_client.chat_json("s", "u")["ok"])
         self.assertEqual(urlopen.call_count, 3)
         self.assertEqual(groq_client._cooldown_until, {})
 
@@ -119,7 +119,7 @@ class GroqKeyRotationTests(SimpleTestCase):
             "urlopen",
             side_effect=[err400("organization_restricted"), self._reply()],
         ):
-            self.assertEqual(groq_client.chat_json("s", "u"), {"ok": True})
+            self.assertTrue(groq_client.chat_json("s", "u")["ok"])
 
         with mock.patch.dict("os.environ", {"GROQ_API_KEY": "k1,k2"}), mock.patch.object(
             groq_client.urllib.request, "urlopen", side_effect=err400("json_validate_failed")
@@ -127,6 +127,26 @@ class GroqKeyRotationTests(SimpleTestCase):
             with self.assertRaises(groq_client.GroqUnavailable):
                 groq_client.chat_json("s", "u")
         self.assertEqual(urlopen.call_count, 1)
+
+    def test_key_tail_reported_on_success_and_failure(self):
+        from unittest import mock
+
+        from backend import groq_client
+
+        with mock.patch.dict("os.environ", {"GROQ_API_KEY": "gsk_aaaa111111,gsk_bbbb222222"}), mock.patch.object(
+            groq_client.urllib.request, "urlopen", side_effect=[self._http_error(429), self._reply()]
+        ):
+            result = groq_client.chat_json("s", "u")
+        self.assertIn(result["_api_key"], ("111111", "222222"))
+
+        groq_client._cooldown_until.clear()
+        with mock.patch.dict("os.environ", {"GROQ_API_KEY": "gsk_aaaa111111,gsk_bbbb222222"}), mock.patch.object(
+            groq_client.urllib.request, "urlopen", side_effect=self._http_error(429)
+        ):
+            with self.assertRaises(groq_client.GroqUnavailable) as ctx:
+                groq_client.chat_json("s", "u")
+        self.assertEqual(set(ctx.exception.key_errors), {"111111", "222222"})
+        self.assertIn("429", ctx.exception.key_errors["111111"])
 
     def test_failed_key_is_skipped_on_next_question(self):
         from unittest import mock
