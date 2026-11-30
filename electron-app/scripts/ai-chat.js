@@ -84,9 +84,9 @@
     }
     const css = document.createElement("style");
     css.textContent = `
-      #aiChatFab { position: fixed; right: 20px; bottom: 20px; z-index: 50; border-radius: 999px;
+      #aiChatFab { position: fixed; right: 36px; bottom: 24px; z-index: 50; border-radius: 999px;
         padding: 12px 18px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
-      #aiChatPanel { position: fixed; inset: auto 20px 76px auto; margin: 0; width: min(460px, calc(100vw - 40px));
+      #aiChatPanel { position: fixed; inset: auto 36px 80px auto; margin: 0; width: min(460px, calc(100vw - 72px));
         height: min(600px, calc(100vh - 120px)); padding: 0; border: 1px solid #d9e2e6; border-radius: 16px;
         box-shadow: 0 16px 40px rgba(0,0,0,.2); overflow: hidden; }
       #aiChatPanel:popover-open { display: flex; flex-direction: column; }
@@ -171,17 +171,35 @@
       .ai-tabs button[aria-pressed="true"] { color: #fff; background: var(--heigen-teal, #165166); }
       [data-theme="dark"] .ai-tabs button[aria-pressed="true"] { background: #2b7a96; }
       .ai-tabs button:focus-visible, .ai-head-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
-      .ai-head-btn { color: #fff; font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 8px; }
+      .ai-head-btn { color: #fff; font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 8px;
+        display: inline-flex; align-items: center; gap: 4px; }
+      .ai-icon { width: 18px; height: 18px; flex: none; }
+      .ai-head-btn .ai-icon { width: 16px; height: 16px; }
+      #aiChatFab { display: inline-flex; align-items: center; gap: 8px; }
+      /* 36px from the edge clears the page scrollbar (.staff-main scrolls, ~15px wide on Windows) */
+      /* Extra room at the end of the page so the last rows can scroll out from under the button */
+      .staff-main { padding-bottom: 96px; }
+      /* Pages with the round notification button (bottom-right, 60px): sit to its left, centred on it */
+      body:has(.floating-notification-btn) #aiChatFab { right: 106px; bottom: 38px; }
       .ai-head-btn:hover { background: rgba(255,255,255,.14); }
       .ai-head-btn:disabled { opacity: .5; cursor: not-allowed; background: none; }
     `;
     document.head.append(css);
 
+    // Lucide-style line icons: they scale crisply and follow the button's text color (dark mode too).
+    const ICONS = {
+        chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/>',
+        plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+        minus: '<path d="M5 12h14"/>',
+        x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    };
+    const icon = (name) => `<svg class="ai-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+
     const fab = document.createElement("button");
     fab.id = "aiChatFab";
     fab.type = "button";
     fab.className = "staff-btn-primary";
-    fab.textContent = "✨ Ask AI";
+    fab.innerHTML = `${icon("chat")}<span>Ask AI</span>`;
     fab.setAttribute("popovertarget", "aiChatPanel");
 
     const panel = document.createElement("div");
@@ -193,12 +211,15 @@
 
     const head = document.createElement("div");
     head.style.cssText = "display:flex;align-items:center;gap:6px;padding:10px 10px 10px 14px;background:#244855;color:#fff;";
+    const titleIcon = document.createElement("span");
+    titleIcon.innerHTML = icon("chat");
+    titleIcon.style.cssText = "display:inline-flex;opacity:.9;";
     const title = document.createElement("strong");
     title.style.flex = "1";
     const newChat = document.createElement("button");
     newChat.type = "button";
     newChat.className = "ai-head-btn";
-    newChat.textContent = "+ New chat";
+    newChat.innerHTML = `${icon("plus")}New chat`;
     newChat.title = "Clear this conversation and start over";
     newChat.addEventListener("click", () => {
         chats[topic].log.remove();
@@ -210,20 +231,20 @@
     const minimize = document.createElement("button");
     minimize.type = "button";
     minimize.className = "ai-head-btn";
-    minimize.textContent = "–";
+    minimize.innerHTML = icon("minus");
     minimize.title = "Minimize (your chat is kept)";
     minimize.setAttribute("aria-label", "Minimize assistant");
-    minimize.style.cssText = "font-size:20px;line-height:1;padding:0 10px 4px;";
+    minimize.style.padding = "6px";
     minimize.setAttribute("popovertarget", "aiChatPanel");
     minimize.setAttribute("popovertargetaction", "hide");
     // Close = hide and clear every topic's chat (asks first when there is something to lose).
     const closeAll = document.createElement("button");
     closeAll.type = "button";
     closeAll.className = "ai-head-btn";
-    closeAll.textContent = "✕";
+    closeAll.innerHTML = icon("x");
     closeAll.title = "Close and clear all chats";
     closeAll.setAttribute("aria-label", "Close assistant and clear all chats");
-    closeAll.style.fontSize = "15px";
+    closeAll.style.padding = "6px";
     closeAll.addEventListener("click", async () => {
         const hasChats = Object.values(chats).some((c) => c.items.length);
         panel.hidePopover(); // the panel sits in the top layer and would cover the confirm dialog
@@ -246,7 +267,7 @@
         showTopic(topic);
         saveStore();
     });
-    head.append(title, newChat, minimize, closeAll);
+    head.append(titleIcon, title, newChat, minimize, closeAll);
 
     // Topic switcher: which assistant (and which studio data) the next question goes to.
     const tabs = document.createElement("div");
@@ -310,7 +331,7 @@
     // FAB says when a conversation is waiting behind it.
     function refreshFab() {
         const active = Object.values(chats).some((c) => c.items.length);
-        fab.textContent = active ? "✨ Continue chat" : "✨ Ask AI";
+        fab.lastElementChild.textContent = active ? "Continue chat" : "Ask AI";
     }
 
     // Rebuild every topic's log from sessionStorage (page load, or another page changed it).
