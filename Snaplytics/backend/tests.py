@@ -102,7 +102,7 @@ class GroqKeyRotationTests(SimpleTestCase):
                 groq_client.chat_json("s", "u")
         self.assertEqual(urlopen.call_count, 2)
 
-    def test_restricted_org_400_falls_over_but_bad_request_400_does_not(self):
+    def test_any_400_falls_over_to_next_key(self):
         import io
         import json
         import urllib.error
@@ -121,12 +121,13 @@ class GroqKeyRotationTests(SimpleTestCase):
         ):
             self.assertTrue(groq_client.chat_json("s", "u")["ok"])
 
+        groq_client._cooldown_until.clear()  # the restricted key above is cooling down
         with mock.patch.dict("os.environ", {"GROQ_API_KEY": "k1,k2"}), mock.patch.object(
             groq_client.urllib.request, "urlopen", side_effect=err400("json_validate_failed")
         ) as urlopen:
             with self.assertRaises(groq_client.GroqUnavailable):
                 groq_client.chat_json("s", "u")
-        self.assertEqual(urlopen.call_count, 1)
+        self.assertEqual(urlopen.call_count, 2)  # every key tried
 
     def test_key_tail_reported_on_success_and_failure(self):
         from unittest import mock
@@ -147,6 +148,30 @@ class GroqKeyRotationTests(SimpleTestCase):
                 groq_client.chat_json("s", "u")
         self.assertEqual(set(ctx.exception.key_errors), {"111111", "222222"})
         self.assertIn("429", ctx.exception.key_errors["111111"])
+
+    def test_each_request_starts_on_next_key(self):
+        from unittest import mock
+
+        from backend import groq_client
+
+        used = []
+
+        def fake_urlopen(req, timeout=None):
+            used.append(req.headers["Authorization"][len("Bearer "):])
+            return self._reply()
+
+        with mock.patch.dict("os.environ", {"GROQ_API_KEY": "k1,k2,k3"}), mock.patch.object(
+            groq_client.urllib.request, "urlopen", side_effect=fake_urlopen
+        ), mock.patch.object(groq_client, "_rotation", groq_client.itertools.count()):
+            for _ in range(4):
+                groq_client.chat_json("s", "u")
+            self.assertEqual(used, ["k1", "k2", "k3", "k1"])
+
+            used.clear()
+            groq_client._cooldown_until["k1"] = groq_client.time.monotonic() + 60
+            for _ in range(4):
+                groq_client.chat_json("s", "u")
+            self.assertEqual(sorted(used), ["k2", "k2", "k3", "k3"])  # even split, k1 skipped
 
     def test_failed_key_is_skipped_on_next_question(self):
         from unittest import mock

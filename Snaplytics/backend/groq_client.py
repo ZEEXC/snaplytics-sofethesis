@@ -3,8 +3,7 @@
 GROQ_API_KEY may hold several comma-separated keys (key1,key2,key3). Calls rotate the
 starting key to spread usage, and move to the next key when one is rate-limited or rejected.
 Each call is stateless (the caller sends the chat history), so any key can continue a chat.
-Any per-call failure (server error, timeout, unreadable reply) also tries the next key; only a
-malformed request (plain 400) stops early, since every key would reject it the same way.
+Any per-call failure (any HTTP error including 400, timeout, unreadable reply) tries the next key.
 """
 
 import itertools
@@ -71,11 +70,12 @@ def chat_json(system, user, max_tokens=800, history=None):
         }
     ).encode("utf-8")
 
-    start = next(_rotation) % len(keys)
-    order = keys[start:] + keys[:start]
     now = time.monotonic()
-    # Skip keys that recently failed; if all are cooling down, try them all anyway.
-    order = [k for k in order if _cooldown_until.get(k, 0) <= now] or order
+    # Skip keys that recently failed (if all are cooling down, try them all anyway), then
+    # rotate over the rest so each request starts on the next key: 1, 2, 3, 1...
+    available = [k for k in keys if _cooldown_until.get(k, 0) <= now] or keys
+    start = next(_rotation) % len(available)
+    order = available[start:] + available[:start]
     last_error = None
     key_errors = {}
     for api_key in order:
@@ -100,10 +100,7 @@ def chat_json(system, user, max_tokens=800, history=None):
                 _cooldown_until[api_key] = time.monotonic() + (
                     _DEAD_KEY_COOLDOWN if dead_key else _RATE_LIMIT_COOLDOWN
                 )
-                continue
-            if exc.code >= 500:
-                continue  # Groq-side hiccup: no cooldown, just try the next key
-            raise GroqUnavailable(str(exc), {k: str(e) for k, e in key_errors.items()}) from exc
+            continue  # 400 / 5xx get no cooldown; every error tries the next key
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             last_error = key_errors[key_tail(api_key)] = exc
             continue
