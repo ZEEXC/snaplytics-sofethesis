@@ -113,6 +113,7 @@ def chat_json(system, user, max_tokens=800, history=None):
             last_error = key_errors[key_tail(api_key)] = ValueError("model did not return a JSON object")
             continue
         result["_api_key"] = key_tail(api_key)  # which key answered, for the response
+        result["_api_key_errors"] = {k: str(e) for k, e in key_errors.items()}  # keys that failed first
         return result
     raise GroqUnavailable(
         f"all {len(order)} Groq key(s) failed: {last_error}",

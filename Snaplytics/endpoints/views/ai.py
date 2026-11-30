@@ -317,7 +317,7 @@ def ai_owner_insights(request):
         for item in (result.get("insights") or [])[:5]
         if isinstance(item, dict)
     ]
-    return Response({"insights": insights, "api_key": result.get("_api_key")}, status=status.HTTP_200_OK)
+    return Response({"insights": insights, "api_key": result.get("_api_key"), "api_key_errors": result.get("_api_key_errors", {})}, status=status.HTTP_200_OK)
 
 
 @api_view(["POST"])
@@ -403,13 +403,14 @@ def ai_coupon_html(request):
 
     html_body = _clean_html(str(result.get("html_body") or ""))
     if not html_body.strip():
-        return _ai_unavailable({result.get("_api_key"): "empty html_body"})
+        return _ai_unavailable({**result.get("_api_key_errors", {}), result.get("_api_key"): "empty html_body"})
     return Response(
         {
             "subject": str(result.get("subject") or "")[:200],
             "html_body": html_body,
             "layout": layout_name,
             "api_key": result.get("_api_key"),
+            "api_key_errors": result.get("_api_key_errors", {}),
         },
         status=status.HTTP_200_OK,
     )
@@ -447,6 +448,7 @@ def _ai_gift_card(coupon, terms, prompt):
             "html_body": _render_gift_card(coupon, fields),
             "layout": "gift-card",
             "api_key": fields.get("_api_key"),
+            "api_key_errors": fields.get("_api_key_errors", {}),
         },
         status=status.HTTP_200_OK,
     )
@@ -841,11 +843,12 @@ def ai_package_chat(request):
 
     reply = str(result.get("reply") or "").strip()
     if not reply:
-        return _ai_unavailable({result.get("_api_key"): "empty reply"})
+        return _ai_unavailable({**result.get("_api_key_errors", {}), result.get("_api_key"): "empty reply"})
     return Response(
         {
             "reply": reply[:4000],
             "api_key": result.get("_api_key"),
+            "api_key_errors": result.get("_api_key_errors", {}),
             "package_draft": _with_conflict(
                 _clean_package_draft(result.get("package_draft"), catalog["categories"])
             ),

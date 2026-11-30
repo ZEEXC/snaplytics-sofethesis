@@ -139,6 +139,8 @@ class GroqKeyRotationTests(SimpleTestCase):
         ):
             result = groq_client.chat_json("s", "u")
         self.assertIn(result["_api_key"], ("111111", "222222"))
+        failed = ({"111111", "222222"} - {result["_api_key"]}).pop()
+        self.assertIn("429", result["_api_key_errors"][failed])  # failed key listed on success too
 
         groq_client._cooldown_until.clear()
         with mock.patch.dict("os.environ", {"GROQ_API_KEY": "gsk_aaaa111111,gsk_bbbb222222"}), mock.patch.object(
