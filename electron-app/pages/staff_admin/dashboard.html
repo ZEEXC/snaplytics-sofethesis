@@ -783,23 +783,22 @@
             });
 
             function renderKpis(analytics) {
-                const bt = (analytics && analytics.booking_trends) || {};
+                const ss = analytics && analytics.sales_summary;
                 const ro = (analytics && analytics.risk_overview) || {};
-                const labels = bt.labels || [];
-                const bookings = bt.bookings || [];
-                const revenue = bt.revenue || [];
-                const last = labels.length - 1;
                 const set = _setHtml;
 
-                if (last >= 0) {
-                    const lbl = labels[last];
-                    const prevLbl = last > 0 ? labels[last - 1] : null;
+                // Totals for the whole selected range, vs the same-length period just before it.
+                if (ss) {
+                    const chip = document.querySelector('#dashRangeChips .hg-chip[aria-pressed="true"]');
+                    const lbl = (chip && chip.textContent.trim()) || window._dashRangeLabel();
+                    const count = (v) => Number(v || 0).toLocaleString("en-PH");
                     set("kpiBookingsLabel", `Confirmed bookings · ${_escHtml(lbl)}`);
                     set("kpiRevenueLabel", `Confirmed revenue · ${_escHtml(lbl)}`);
-                    set("kpiBookings", Number(bookings[last] || 0).toLocaleString("en-PH"));
-                    set("kpiRevenue", peso(revenue[last]));
-                    set("kpiBookingsTrend", prevLbl ? _trendHtml(Number(bookings[last] || 0), Number(bookings[last - 1]), prevLbl, (v) => v) : "&nbsp;");
-                    set("kpiRevenueTrend", prevLbl ? _trendHtml(Number(revenue[last] || 0), Number(revenue[last - 1]), prevLbl, peso) : "&nbsp;");
+                    set("kpiBookings", count(ss.bookings));
+                    set("kpiRevenue", peso(ss.revenue));
+                    // All time has no period before it, so no comparison.
+                    set("kpiBookingsTrend", _dashAllTime ? "&nbsp;" : _trendHtml(Number(ss.bookings || 0), Number(ss.prev_bookings || 0), "prior period", count));
+                    set("kpiRevenueTrend", _dashAllTime ? "&nbsp;" : _trendHtml(Number(ss.revenue || 0), Number(ss.prev_revenue || 0), "prior period", peso));
                 } else {
                     set("kpiBookings", "—");
                     set("kpiRevenue", "—");
