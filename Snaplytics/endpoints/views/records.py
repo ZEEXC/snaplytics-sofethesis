@@ -16,7 +16,7 @@ from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from ._common import _get_request_user, _is_admin_or_owner_user
+from ._common import _get_request_user, _is_admin_or_owner_user, _is_dev_mode_user
 from .accounts import _deleted_account_payload
 from ..serializers import (
     ActionLogSerializer,
@@ -60,6 +60,8 @@ def recycle_bin(request):
         .filter(deleted_at__isnull=False)
         .order_by("-deleted_at")
     )
+    if not _is_dev_mode_user(user):
+        deleted_staff_profiles = deleted_staff_profiles.exclude(dev_mode=True)
 
     return Response(
         {
@@ -108,6 +110,8 @@ def action_logs(request):
     date_to = (request.query_params.get("date_to") or "").strip()
 
     qs = ActionLog.objects.select_related("actor_user").all()
+    if not _is_dev_mode_user(user):
+        qs = qs.exclude(actor_user__staff_profile__dev_mode=True)  # dev activity is visible to devs only
     if q:
         qs = qs.filter(
             Q(action_text__icontains=q)

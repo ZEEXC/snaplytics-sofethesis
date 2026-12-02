@@ -23,6 +23,8 @@ from rest_framework.response import Response
 
 from ._common import (
     _customer_editable_field_changes,
+    _get_request_user,
+    _is_dev_mode_user,
     _format_customer_updated_action_text,
     _get_request_sender_label,
     _snapshot_customer_editable_fields,
@@ -445,9 +447,11 @@ class CustomerViewSet(viewsets.ModelViewSet):
                 ],
                 params=[cid, cid],
             )
-            .order_by("-created_at")[:200]
+            .order_by("-created_at")
         )
-        return Response(ActionLogSerializer(qs, many=True).data)
+        if not _is_dev_mode_user(_get_request_user(request)):
+            qs = qs.exclude(actor_user__staff_profile__dev_mode=True)  # dev activity is visible to devs only
+        return Response(ActionLogSerializer(qs[:200], many=True).data)
 
     # ── override create/update to return detail representation ────────────────
     def create(self, request, *args, **kwargs):

@@ -19,6 +19,7 @@ from ._common import (
     _get_request_sender_label,
     _get_request_user,
     _is_admin_or_owner_user,
+    _is_dev_mode_user,
     _is_owner_or_dev_user,
     _is_placeholder_username,
     _role_name_for_user,
@@ -501,6 +502,8 @@ def auth_staff_accounts(request):
         ).order_by(
             "first_name", "last_name", "username"
         )
+    if not _is_dev_mode_user(request_user):
+        qs = qs.exclude(staff_profile__dev_mode=True)  # dev accounts are visible to devs only
     accounts = [payload for payload in (_staff_account_payload(u) for u in qs) if payload]
     return Response(
         {
@@ -522,7 +525,7 @@ def auth_staff_account_detail(request, user_id):
 
     User = get_user_model()
     target = User.objects.filter(id=user_id).first()
-    if not target:
+    if not target or (_is_dev_mode_user(target) and not _is_dev_mode_user(request_user)):
         return Response(
             {"success": False, "error": "Account not found."},
             status=status.HTTP_404_NOT_FOUND,
@@ -748,7 +751,7 @@ def auth_staff_account_restore(request, user_id):
 
     User = get_user_model()
     target = User.objects.filter(id=user_id).first()
-    if not target:
+    if not target or (_is_dev_mode_user(target) and not _is_dev_mode_user(request_user)):
         return Response(
             {"success": False, "error": "Account not found."},
             status=status.HTTP_404_NOT_FOUND,
@@ -811,7 +814,7 @@ def auth_staff_account_purge(request, user_id):
         )
     User = get_user_model()
     target = User.objects.filter(id=user_id).first()
-    if not target:
+    if not target or (_is_dev_mode_user(target) and not _is_dev_mode_user(request_user)):
         return Response(
             {"success": False, "error": "Account not found."},
             status=status.HTTP_404_NOT_FOUND,
