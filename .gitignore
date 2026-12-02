@@ -74,3 +74,7 @@ Docs/STUDY_PROTOCOL_REVISED_TEXT.md
 Docs/STUDY_PROTOCOL_REVISIONS_FINDINGS.md
 heigen_consent_markdown_table.txt
 Docs/Review.txt
+
+# Superpowers specs, plans and run workspaces
+superpowers/
+.superpowers/

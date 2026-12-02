@@ -8,7 +8,85 @@ const API_BASE =
     window.HEIGEN_API_BASE || "http://127.0.0.1:8000/api";
 const CUSTOMER_LIST_TIMEOUT_MS = 120000;
 
+// Shared GET cache: all page iframes share sessionStorage, so data fetched on one
+// page is reused on the next while the server's version (bumped by every write,
+// kiosk bookings included) is unchanged. Mirrors endpoints/api_cache.py.
+const CACHE_PREFIX = "apic:";
+const CACHE_VERSION_KEY = "apic:ver";
+const VERSION_CHECK_MS = 5000;
+const CACHE_MAX_AGE_MS = 120000; // = server MAX_AGE: bounds writes Django never sees
+const CACHE_SKIP = ["/auth/", "/ai/", "/cron/", "/kiosk/", "/cache/"];
+let _versionInFlight = null;
+
+function _hash(text) {
+    let h = 0;
+    for (let i = 0; i < text.length; i += 1) h = (h * 31 + text.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+}
+
+function _readJson(key) {
+    try {
+        return JSON.parse(sessionStorage.getItem(key) || "null");
+    } catch (_) {
+        return null;
+    }
+}
+
+function _writeJson(key, value) {
+    try {
+        sessionStorage.setItem(key, JSON.stringify(value));
+    } catch (_) {} // quota full: skip storing, the request still succeeds
+}
+
+function _clearCache() {
+    for (let i = sessionStorage.length - 1; i >= 0; i -= 1) {
+        const k = sessionStorage.key(i);
+        if (k && k.startsWith(CACHE_PREFIX)) sessionStorage.removeItem(k);
+    }
+}
+
+/** Server data version, re-checked at most every 5 s; null = unknown, don't use the cache. */
+async function _currentVersion(options = {}) {
+    const known = _readJson(CACHE_VERSION_KEY);
+    if (known && Date.now() - known.at < VERSION_CHECK_MS) return known.v;
+    if (!_versionInFlight) {
+        _versionInFlight = _network("GET", "/cache/version/", null, {
+            timeoutMs: VERSION_CHECK_MS,
+            priority: options.priority,
+        })
+            .then((r) => {
+                if (known && known.v !== r.v) _clearCache(); // old copies can never match again
+                _writeJson(CACHE_VERSION_KEY, { v: r.v, at: Date.now() });
+                return r.v;
+            })
+            .catch(() => null)
+            .finally(() => {
+                _versionInFlight = null;
+            });
+    }
+    return _versionInFlight;
+}
+
 async function _request(method, path, body = null, options = {}) {
+    if (method !== "GET") {
+        const result = await _network(method, path, body, options);
+        _clearCache();
+        return result;
+    }
+    if (CACHE_SKIP.some((p) => path.startsWith(p))) {
+        return _network(method, path, body, options);
+    }
+    const v = await _currentVersion(options);
+    if (v === null) return _network(method, path, body, options);
+    const key = CACHE_PREFIX + _hash(sessionStorage.getItem("authToken") || "") + ":" + path;
+    const hit = _readJson(key);
+    if (hit && hit.v === v && Date.now() - hit.at < CACHE_MAX_AGE_MS) return hit.data;
+    const data = await _network(method, path, body, options);
+    _writeJson(key, { v, at: Date.now(), data });
+    return data;
+}
+
+async function _network(method, path, body = null, options = {}) {
     const token = sessionStorage.getItem("authToken");
     const headers = { "Content-Type": "application/json" };
     if (token) headers.Authorization = `Bearer ${token}`;
@@ -266,6 +344,8 @@ window.apiClient = {
     cache: {
         /** POST /api/cache/bust/ → 204 */
         bust: () => _request("POST", "/cache/bust/", {}),
+        /** Drop this window's shared GET copies (for writes that bypass _request). */
+        clear: () => _clearCache(),
     },
 
     // ── Recommendations ───────────────────────────────────────────────────────

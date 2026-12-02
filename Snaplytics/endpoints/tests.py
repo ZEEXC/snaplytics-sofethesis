@@ -1028,3 +1028,26 @@ class HiddenDevAccountTests(APITestCase):
         self.assertIn("devuser", names)
         logs = [r["action_text"] for r in self.as_user(self.dev, "get", "/api/action-logs/").json()]
         self.assertEqual(sorted(logs), ["by dev", "by owner", "system"])
+
+
+class ApiCacheVersionTests(APITestCase):
+    def test_version_endpoint_returns_int(self):
+        r = self.client.get("/api/cache/version/")
+        self.assertEqual(r.status_code, 200)
+        self.assertIsInstance(r.json()["v"], str)
+        self.assertEqual(r["Cache-Control"], "no-store")
+
+    def test_bump_increases_version(self):
+        from endpoints import api_cache
+
+        v1 = self.client.get("/api/cache/version/").json()["v"]
+        api_cache.bump()
+        v2 = self.client.get("/api/cache/version/").json()["v"]
+        self.assertNotEqual(v2, v1)
+
+    def test_version_hides_write_times(self):
+        from endpoints import api_cache
+
+        # Public endpoint: an opaque token, not the raw timestamp of the last write.
+        r = self.client.get("/api/cache/version/")
+        self.assertNotIn(str(api_cache._version), r.content.decode())

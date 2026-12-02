@@ -78,6 +78,8 @@ async function apiRequest(path, options = {}) {
         } catch (_) {}
         throw new Error(detail);
     }
+    // Writes here bypass api-client.js: drop the shared GET copies so other pages refetch.
+    if ((options.method || "GET") !== "GET") window.apiClient?.cache?.clear();
     if (res.status === 204) return null;
     return res.json();
 }
