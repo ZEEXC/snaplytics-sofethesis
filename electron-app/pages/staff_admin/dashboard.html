@@ -398,6 +398,7 @@
                             <p class="text-base font-bold text-[color:var(--heigen-table-text-strong)] leading-snug">
                                 Risk overview
                             </p>
+                            <p id="risk_scope" class="staff-muted-text text-xs leading-snug"></p>
                         </header>
                         <div class="hg-risk-body">
                             <div class="chart-container hg-risk-chart">
@@ -815,7 +816,7 @@
                 set("kpiRenewalHint", "Based on booking history");
                 set("kpiLikely", likely.toLocaleString("en-PH"));
                 set("kpiLikelyHint", likely + unlikely > 0
-                    ? `of ${(likely + unlikely).toLocaleString("en-PH")} customers`
+                    ? `of ${(likely + unlikely).toLocaleString("en-PH")} customers who booked in this range`
                     : "No predictions yet");
             }
 
@@ -854,6 +855,15 @@
                 if (elUnlikely) elUnlikely.textContent = unlikelyTotal;
                 const elLikely = document.getElementById("risk_likely");
                 if (elLikely) elLikely.textContent = likelyTotal;
+                // Follows the date filter: customers who booked in the range, judged as of its end
+                const scopeEl = document.getElementById("risk_scope");
+                if (scopeEl) {
+                    const n = data.customers;
+                    scopeEl.textContent = n == null
+                        ? ""
+                        : `${n.toLocaleString()} customer${n === 1 ? "" : "s"} who booked in this range` +
+                          (data.as_of ? ` · as of ${_fmtRangeDate(data.as_of)}` : "");
+                }
                 const rateEl = document.getElementById("risk_rate_label");
                 if (rateEl) rateEl.textContent = "Renewal Rate";
                 const rateValEl = document.getElementById("risk_rate_value");

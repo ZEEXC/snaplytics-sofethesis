@@ -1,10 +1,10 @@
 const { app, BrowserWindow, ipcMain } = require("electron");
 const fs = require("fs");
 const path = require("path");
-const { spawn } = require("child_process");
+const { spawn, spawnSync } = require("child_process");
 const http = require("http");
 
-/** Window / packaged-app branding (same asset as splash + electron-builder icon). */
+/** Window / packaged-app branding (same asset as electron-builder icon). */
 const APP_ICON_PATH = path.join(__dirname, "assets", "logo-c.png");
 function windowIconOptions() {
     return fs.existsSync(APP_ICON_PATH) ? { icon: APP_ICON_PATH } : {};
@@ -30,9 +30,10 @@ let kioskServer;
 let mainWindow;
 let splashWindow;
 let djangoReady = false;
-const DJANGO_READY_TIMEOUT_MS = 2000;
-/** Keep splash visible at least this long so the intro animation reads. */
-const SPLASH_MIN_VISIBLE_MS = 900;
+/** Matches the launch intro's backdrop (scripts/launch-intro.js) so the window never flashes white. */
+const LAUNCH_BACKGROUND = "#07141b";
+/** How long the splash card takes to grow into the app window (CSS animation inside the splash). */
+const SPLASH_GROW_MS = 750;
 const DJANGO_READY_MARKERS = [
     "Starting development server",
     "Watching for file changes",
@@ -68,8 +69,6 @@ function getBackendCommand() {
         args: [path.join(getMonorepoRoot(), "Snaplytics", "manage.py"), "runserver"],
     };
 }
-
-let splashShownAt = 0;
 
 // Used to avoid an arbitrary startup delay; resolved once Django reports it's ready.
 let resolveDjangoReady;
@@ -210,100 +209,160 @@ function startBundledKiosk() {
     kioskServer.listen(8090, "127.0.0.1");
 }
 
+let djangoStopped = false;
+
+/**
+ * Stop the backend and everything it started. On Windows, a venv's python.exe is only a launcher that
+ * starts the real interpreter as a child (and runserver's autoreloader adds another), so killing the
+ * launcher alone leaves Django running and keeps the `npm start` console open. Kill the whole tree.
+ */
 function stopDjango() {
-    if (djangoProcess && !djangoProcess.killed) {
+    if (!djangoProcess || djangoStopped || djangoProcess.exitCode !== null) return;
+    djangoStopped = true;
+    const pid = djangoProcess.pid;
+    if (process.platform === "win32" && pid) {
         try {
-            djangoProcess.kill();
+            spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"], { windowsHide: true, stdio: "ignore" });
+            return;
         } catch {
-            // Swallow errors if the process already exited.
+            // fall through to a plain kill
         }
+    }
+    try {
+        djangoProcess.kill();
+    } catch {
+        // Already exited.
     }
 }
 
-function createSplashWindow() {
-    splashShownAt = Date.now();
+/**
+ * The splash window is transparent and already the size of the app window's content area;
+ * the intro draws a 640x400 card in its middle and later grows that card with a CSS animation.
+ * (Resizing a real window frame by frame stutters on Windows.)
+ */
+function createSplashWindow(bounds) {
     splashWindow = new BrowserWindow({
         ...windowIconOptions(),
-        width: 580,
-        height: 380,
+        ...bounds,
         frame: false,
         resizable: false,
         movable: false,
         minimizable: false,
         maximizable: false,
         fullscreenable: false,
-        backgroundColor: "#608291",
+        // Transparent so the splash card's rounded corners show cleanly.
+        transparent: true,
+        backgroundColor: "#00000000",
+        hasShadow: false,
         alwaysOnTop: true,
+        focusable: false,
         show: true,
-        center: true,
         webPreferences: {
             nodeIntegration: false,
             contextIsolation: true,
         },
     });
-    splashWindow.loadFile(path.join(__dirname, "splash.html"));
+    // Clicks pass through the transparent area around the card.
+    splashWindow.setIgnoreMouseEvents(true);
+    // ?launch=splash plays the intro (scripts/launch-intro.js) and holds on the logo.
+    splashWindow.loadFile(path.join(__dirname, "splash.html"), { query: { launch: "splash" } });
     splashWindow.on("closed", () => {
         splashWindow = null;
     });
 }
 
-let splashRevealScheduled = false;
-
-function closeSplashAndShowMain() {
-    if (splashRevealScheduled) return;
-    splashRevealScheduled = true;
-    const elapsed = Date.now() - splashShownAt;
-    const pad = Math.max(0, SPLASH_MIN_VISIBLE_MS - elapsed);
-    setTimeout(() => {
-        if (splashWindow && !splashWindow.isDestroyed()) {
-            splashWindow.close();
-        }
-        if (mainWindow && !mainWindow.isDestroyed()) {
-            mainWindow.show();
-            mainWindow.focus();
-        }
-    }, pad);
-}
-
 function createWindow() {
-    splashRevealScheduled = false;
     mainWindow = new BrowserWindow({
         ...windowIconOptions(),
         ...MAIN_WINDOW_BOUNDS,
         show: false,
+        center: true,
+        backgroundColor: LAUNCH_BACKGROUND,
         webPreferences: MAIN_WINDOW_WEB_PREFERENCES,
     });
+    // ?launch=handoff shows the intro's last frame, then flies the logo into the login card.
+    mainWindow.loadFile(path.join(__dirname, "index.html"), { query: { launch: "handoff" } });
+}
 
-    mainWindow.loadFile(path.join(__dirname, "index.html"));
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-    const finishSplash = () => closeSplashAndShowMain();
-    mainWindow.webContents.once("did-finish-load", finishSplash);
-    mainWindow.webContents.once("did-fail-load", finishSplash);
+function whenSplashIntroDone() {
+    return new Promise((resolve) => {
+        if (!splashWindow || splashWindow.isDestroyed()) return resolve();
+        const wc = splashWindow.webContents;
+        const ask = () =>
+            wc.executeJavaScript("window.hgIntroDone || null").then(resolve, resolve);
+        if (wc.isLoading()) wc.once("did-finish-load", ask);
+        else ask();
+        wc.once("did-fail-load", resolve);
+    });
+}
 
-    // If anything goes wrong, never trap the user on splash forever.
-    setTimeout(() => {
+function whenMainReady() {
+    return new Promise((resolve) => {
+        mainWindow.once("ready-to-show", resolve);
+        mainWindow.webContents.once("did-fail-load", resolve);
+    });
+}
+
+/** Fade the (already shown) app window from transparent to opaque. */
+async function fadeInMainWindow(ms) {
+    const startedAt = Date.now();
+    for (;;) {
+        if (!mainWindow || mainWindow.isDestroyed()) return;
+        const t = Math.min(1, (Date.now() - startedAt) / ms);
+        mainWindow.setOpacity(t);
+        if (t >= 1) return;
+        await wait(16);
+    }
+}
+
+async function runLaunchSequence() {
+    createWindow();
+    createSplashWindow(mainWindow.getContentBounds());
+    // Never strand the user: show the app window regardless after this long.
+    const fallback = setTimeout(() => {
         if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.isVisible()) {
-            finishSplash();
+            mainWindow.setOpacity(1);
+            mainWindow.show();
+            if (splashWindow && !splashWindow.isDestroyed()) splashWindow.close();
         }
-    }, 25000);
+    }, 15000);
+
+    await Promise.all([whenSplashIntroDone(), whenMainReady()]);
+
+    // Grow the card to fill the window while the app window (title bar and all) fades in behind it.
+    mainWindow.setOpacity(0);
+    mainWindow.show();
+    const grow =
+        splashWindow && !splashWindow.isDestroyed()
+            ? splashWindow.webContents
+                  .executeJavaScript(`window.hgGrow ? window.hgGrow(${SPLASH_GROW_MS}) : null`)
+                  .catch(() => {})
+            : Promise.resolve();
+    // Start the window fade a little after the card starts growing, so the frame appears as the card reaches it.
+    const fade = wait(SPLASH_GROW_MS * 0.35).then(() => fadeInMainWindow(SPLASH_GROW_MS * 0.65));
+    await Promise.all([grow, fade]);
+    await wait(60);
+
+    // The app window now shows the same frame underneath; drop the splash and hand off to login.
+    if (splashWindow && !splashWindow.isDestroyed()) splashWindow.close();
+    mainWindow.setOpacity(1);
+    mainWindow.focus();
+    clearTimeout(fallback);
+    mainWindow.webContents
+        .executeJavaScript("window.hgLaunchHandoff && window.hgLaunchHandoff()")
+        .catch(() => {});
 }
 
 app.whenReady().then(() => {
     ipcMain.handle("heigen:get-ngrok-url", getNgrokPublicUrl);
-    createSplashWindow();
     startBundledKiosk();
     if (process.env.HEIGEN_SKIP_DJANGO !== "1") {
         startDjango();
     }
-
-    // Wait for Django to be ready, but keep the existing max startup time behavior.
-    // This avoids creating the window too early and removes unnecessary delay when Django starts faster.
-    Promise.race([
-        djangoReadyPromise,
-        new Promise((resolve) => setTimeout(resolve, DJANGO_READY_TIMEOUT_MS)),
-    ]).then(() => {
-        createWindow();
-    });
+    // Django boots while the launch intro plays.
+    runLaunchSequence();
 });
 
 app.on("window-all-closed", () => {

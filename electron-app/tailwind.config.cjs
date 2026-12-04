@@ -2,7 +2,6 @@
 module.exports = {
     content: [
         "./index.html",
-        "./splash.html",
         "./auth/**/*.html",
         "./pages/**/*.html",
         "./scripts/**/*.js",

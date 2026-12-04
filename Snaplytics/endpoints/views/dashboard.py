@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from backend.models import Booking, BookingAddon, Customer
-from backend.renewal_model import predict_for_renewals
+from backend.renewal_model import booking_history, features_at, predict_from_features
 from django.conf import settings
 from django.db.models import Count, Q, Sum
 from django.db.models.functions import Coalesce, TruncMonth
@@ -43,10 +43,12 @@ def dashboard_analytics(request):
     Returns all chart data for the dashboard in one round-trip:
 
     {
-      "risk_overview": {
-          "likely":        int,   # customers the renewal model places in "likely"
-          "unlikely":      int,   # customers the renewal model places in "unlikely"
-          "repeat_customer_rate": float  # share of customers with a repeat booking within 366 days
+      "risk_overview": {                # customers with a confirmed booking in the range,
+          "likely":        int,   # judged as of the range's end (or today, if sooner):
+          "unlikely":      int,   #   renewal-model group from their bookings up to then
+          "customers":     int,   # how many customers were judged
+          "as_of":         "YYYY-MM-DD",
+          "repeat_customer_rate": float  # share of them with a repeat booking within 366 days
       },
       "booking_trends": {
           "labels":   ["2024-10", "2024-11", ...],  # last 12 months YYYY-MM
@@ -78,26 +80,12 @@ def dashboard_analytics(request):
             {"detail": "Only STAFF, ADMIN, or OWNER can access dashboard analytics."},
             status=status.HTTP_403_FORBIDDEN,
         )
-    from backend.models import Renewal
     from django.utils import timezone
     from datetime import timedelta
     from dateutil.relativedelta import relativedelta
     import calendar
 
-    # ── 1. RISK OVERVIEW ─────────────────────────────────────────────────────
-    # Count customers per renewal group from the live model (same groups as
-    # the customer list). Both counts stay 0 when the model is unavailable.
-    renewal_qs = Renewal.objects.all()
-    risk_data = {"unlikely": 0, "likely": 0, "repeat_customer_rate": 0.0}
-    for prediction in predict_for_renewals(renewal_qs).values():
-        if prediction["band"] in risk_data:
-            risk_data[prediction["band"]] += 1
-    total_with_records = renewal_qs.count()
-    if total_with_records:
-        renewed_count = renewal_qs.filter(renewed_within_366=True).count()
-        risk_data["repeat_customer_rate"] = round(renewed_count / total_with_records, 2)
-
-    # ── 2–3. BOOKING TRENDS + PACKAGE POPULARITY (optional date_from / date_to) ─
+    # ── 1–3. BOOKING TRENDS + PACKAGE POPULARITY (optional date_from / date_to) ─
     from collections import defaultdict
     from django.utils.dateparse import parse_date
 
@@ -153,6 +141,15 @@ def dashboard_analytics(request):
         event_date__lte=trend_end,
         session_status__in=ACCEPTED_BOOKING_STATUSES,
     )
+
+    # ── RISK OVERVIEW (follows the same range) ──────────────────────────────
+    # Customers with a confirmed booking in the range, judged as of the range's end
+    # (today at the latest) from their bookings up to then, so a past range shows
+    # the outlook at that time. Same model and groups as the customer list; both
+    # counts stay 0 when the model is unavailable.
+    risk_cutoff = min(timezone.localtime(trend_end).date(), timezone.localdate())
+    risk_customer_ids = list(booking_base.values_list("customer_id", flat=True).distinct())
+    risk_data = _risk_overview(risk_customer_ids, risk_cutoff)
 
     monthly_bookings = (
         booking_base.annotate(month=TruncMonth("event_date"))
@@ -301,6 +298,28 @@ def dashboard_analytics(request):
             "custom":    use_custom_range,
         },
     }, status=status.HTTP_200_OK)
+
+
+def _risk_overview(customer_ids, cutoff):
+    """Renewal-group counts and repeat rate for these customers, as of cutoff."""
+    risk = {
+        "unlikely": 0,
+        "likely": 0,
+        "customers": len(customer_ids),
+        "as_of": cutoff.isoformat(),
+        "repeat_customer_rate": 0.0,
+    }
+    if not customer_ids:
+        return risk
+    hist = booking_history(customer_ids)
+    rows = [features_at(hist.get(cid, []), cutoff) for cid in customer_ids]
+    for prediction in predict_from_features(rows):
+        if prediction["band"] in risk:
+            risk[prediction["band"]] += 1
+    # FEATURES[3] is "renewed_within_366" (a repeat booking within 366 days, up to cutoff)
+    renewed = sum(1 for row in rows if row is not None and row[3] >= 1)
+    risk["repeat_customer_rate"] = round(renewed / len(customer_ids), 2)
+    return risk
 
 
 def _money(value):

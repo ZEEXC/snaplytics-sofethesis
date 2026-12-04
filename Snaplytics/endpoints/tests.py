@@ -995,3 +995,67 @@ class SalesSummaryTests(APITestCase):
                 {"name": "Solo", "category": "Portraits", "bookings": 2, "revenue": 1300},
             ],
         )
+
+
+class RiskOverviewRangeTests(APITestCase):
+    """Dashboard risk overview follows the selected date range."""
+
+    def setUp(self):
+        from unittest import mock
+
+        # The test DB rolls back between tests but Django's cache does not.
+        cache.clear()
+        self.addCleanup(cache.clear)
+        self.client.force_authenticate(
+            get_user_model().objects.create_user(username="risk-admin", password="pw", is_staff=True)
+        )
+        Category.objects.create(name="Portraits")
+        solo = Package.objects.create(category="Portraits", name="Solo", price=1000)
+        now = timezone.now()
+        self.now = now
+        # Ana: two bookings 200 and 30 days ago (a repeat within 366 days)
+        ana = Customer.objects.create(full_name="Ana", email="risk-a@x.com")
+        for days in (200, 30):
+            Booking.objects.create(customer=ana, package=solo, session_date=now - timedelta(days=days),
+                                   session_status="BOOKED", total_price=1000)
+        # Ben: one booking 30 days ago
+        ben = Customer.objects.create(full_name="Ben", email="risk-b@x.com")
+        Booking.objects.create(customer=ben, package=solo, session_date=now - timedelta(days=30),
+                               session_status="BOOKED", total_price=1000)
+        # Cy: only an old booking, outside the default last-12-months window
+        cy = Customer.objects.create(full_name="Cy", email="risk-c@x.com")
+        Booking.objects.create(customer=cy, package=solo, session_date=now - timedelta(days=500),
+                               session_status="BOOKED", total_price=1000)
+        # Stand-in model: 2+ bookings up to the cutoff -> likely, otherwise unlikely
+        fake = lambda rows: [
+            {"band": None if r is None else ("likely" if r[1] >= 2 else "unlikely")} for r in rows
+        ]
+        patcher = mock.patch("endpoints.views.dashboard.predict_from_features", side_effect=fake)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def risk(self, **params):
+        r = self.client.get("/api/analytics/dashboard/", params)
+        self.assertEqual(r.status_code, 200)
+        return r.json()["risk_overview"]
+
+    def test_default_range_counts_recent_customers_only(self):
+        risk = self.risk()
+        self.assertEqual(risk["customers"], 2)  # Ana + Ben, not Cy
+        self.assertEqual((risk["likely"], risk["unlikely"]), (1, 1))
+        self.assertEqual(risk["repeat_customer_rate"], 0.5)
+
+    def test_custom_range_changes_who_is_counted(self):
+        d = (self.now - timedelta(days=500)).date()
+        risk = self.risk(date_from=(d - timedelta(days=3)).isoformat(), date_to=(d + timedelta(days=3)).isoformat())
+        self.assertEqual(risk["customers"], 1)  # only Cy
+        self.assertEqual((risk["likely"], risk["unlikely"]), (0, 1))
+
+    def test_past_range_is_judged_as_of_its_end(self):
+        # Around Ana's first booking: her later booking must not count yet
+        d = (self.now - timedelta(days=200)).date()
+        risk = self.risk(date_from=(d - timedelta(days=3)).isoformat(), date_to=(d + timedelta(days=3)).isoformat())
+        self.assertEqual(risk["customers"], 1)
+        self.assertEqual((risk["likely"], risk["unlikely"]), (0, 1))
+        self.assertEqual(risk["repeat_customer_rate"], 0.0)
+        self.assertEqual(risk["as_of"], (d + timedelta(days=3)).isoformat())
