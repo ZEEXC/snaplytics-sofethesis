@@ -29,6 +29,18 @@
     if (mode === "handoff") root.classList.add("hg-launching");
 
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /** Same rule as theme.js: a saved "light"/"dark" choice, otherwise the system setting.
+     *  The intro takes the colours of the login card it hands off to (no toggle here). */
+    function themeMode() {
+        var stored = null;
+        try { stored = localStorage.getItem("heigen-theme"); } catch (e) {}
+        if (stored === "dark" || stored === "light") return stored;
+        try { return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } catch (e) { return "light"; }
+    }
+    var LIGHT = themeMode() === "light";
+    // Lens blade shading per theme: [highlight, mid, shadow]
+    var BLADE = LIGHT ? ["#6f93a0", "#4a6a75", "#34505a"] : ["#2a3d46", "#14242c", "#0a161c"];
     var E_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
     var E_IO = "cubic-bezier(0.65, 0, 0.35, 1)";
     var NS = "http://www.w3.org/2000/svg";
@@ -68,6 +80,11 @@
         ".hgl-aurora { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(80px); opacity: .55; }",
         ".hgl-aurora.a1 { left: -15vmax; top: -25vmax; background: radial-gradient(circle, rgba(96,130,145,.75), transparent 65%); }",
         ".hgl-aurora.a2 { right: -18vmax; bottom: -30vmax; background: radial-gradient(circle, rgba(79,110,121,.8), transparent 65%); }",
+        // Light mode: the light login card's teal (#4F6E79) instead of the dark card's navy
+        ".hgl--light .hgl-bg { background: radial-gradient(120% 90% at 50% 50%, #6a8e9b 0%, #4F6E79 48%, #3b5761 100%); }",
+        ".hgl--light .hgl-aurora.a1 { background: radial-gradient(circle, rgba(170,205,214,.7), transparent 65%); }",
+        ".hgl--light .hgl-aurora.a2 { background: radial-gradient(circle, rgba(40,72,84,.55), transparent 65%); }",
+        ".hgl--light .hgl-bokeh { background: radial-gradient(circle, rgba(255,251,242,.7), rgba(255,251,242,0) 70%); }",
         ".hgl-bokeh { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(242,239,230,.55), rgba(242,239,230,0) 70%); pointer-events: none; }",
         // Centre stage: designed at 640x400, scaled with the window
         ".hgl-stage { position: absolute; left: 50%; top: 50%; width: 640px; height: 400px; margin: -200px 0 0 -320px; }",
@@ -84,8 +101,17 @@
         "  -webkit-mask: url(" + LOGO.src + ") no-repeat; -webkit-mask-size: " + BG_SIZE + "; -webkit-mask-position: " + BG_POS + "; }",
         ".hgl-gloss i { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; transform: translateX(-110%);",
         "  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.95) 50%, transparent 65%); }",
-        ".hgl-tag { position: absolute; left: 0; right: 0; top: calc(50% + 70px); text-align: center; opacity: 0;",
+        ".hgl-tag { position: absolute; left: 0; right: 0; top: calc(50% + 66px); display: flex; align-items: center; justify-content: center; gap: 10px; opacity: 0;",
         "  font: 600 10.5px/1 'Segoe UI', ui-sans-serif, system-ui, sans-serif; letter-spacing: .42em; text-transform: uppercase; color: rgba(242,239,230,.6); }",
+        // Little camera that "takes the picture": its flash bulb pops with a starburst
+        ".hgl-cam { position: relative; flex: none; width: 20px; height: 15px; color: rgba(242,239,230,.88); }",
+        ".hgl-cam svg { display: block; width: 100%; height: 100%; overflow: visible; }",
+        ".hgl-cam-burst { position: absolute; left: 4.2px; top: 5.6px; width: 0; height: 0; pointer-events: none; }",
+        ".hgl-cam-burst i { position: absolute; left: 0; top: 0; opacity: 0; border-radius: 50%; transform: translate(-50%, -50%) scale(.2); }",
+        ".hgl-cam-burst .core { width: 14px; height: 14px; background: radial-gradient(circle, #fff 0%, rgba(255,248,230,.95) 35%, rgba(255,248,230,0) 72%); }",
+        ".hgl-cam-burst .glow { width: 220px; height: 220px; background: radial-gradient(circle, rgba(255,250,238,.55) 0%, rgba(255,250,238,.18) 30%, rgba(255,250,238,0) 65%); }",
+        ".hgl-cam-burst .ray { border-radius: 2px; background: linear-gradient(90deg, rgba(255,255,255,0), #fff 50%, rgba(255,255,255,0)); width: 46px; height: 1.6px; }",
+        ".hgl-cam-burst .ray.v { width: 1.6px; height: 46px; background: linear-gradient(180deg, rgba(255,255,255,0), #fff 50%, rgba(255,255,255,0)); }",
         ".hgl-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none;",
         "  background: radial-gradient(32% 42% at 50% 50%, #fff 0%, rgba(242,239,230,.8) 30%, rgba(242,239,230,0) 75%); }",
     ].join("\n");
@@ -96,7 +122,7 @@
         document.head.appendChild(style);
 
         var o = document.createElement("div");
-        o.className = "hgl";
+        o.className = LIGHT ? "hgl hgl--light" : "hgl";
         o.setAttribute("aria-hidden", "true");
         o.innerHTML =
             '<div class="hgl-bg"><div class="hgl-aurora a1"></div><div class="hgl-aurora a2"></div></div>' +
@@ -104,7 +130,7 @@
             '  <div class="hgl-core"></div>' +
             '  <div class="hgl-lens"><svg viewBox="-115 -115 230 230">' +
             '    <defs><clipPath id="hglClip"><circle r="100"/></clipPath>' +
-            '      <linearGradient id="hglBlade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3d46"/><stop offset=".55" stop-color="#14242c"/><stop offset="1" stop-color="#0a161c"/></linearGradient></defs>' +
+            '      <linearGradient id="hglBlade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + BLADE[0] + '"/><stop offset=".55" stop-color="' + BLADE[1] + '"/><stop offset="1" stop-color="' + BLADE[2] + '"/></linearGradient></defs>' +
             '    <g clip-path="url(#hglClip)" class="hgl-blades"></g>' +
             '    <circle r="101" fill="none" stroke="rgba(242,239,230,0.28)" stroke-width="1.2"/><g class="hgl-ticks"></g>' +
             "  </svg></div>" +
@@ -113,7 +139,8 @@
             '    <div class="hgl-layer hgl-word"></div>' +
             '    <div class="hgl-gloss"><i></i></div>' +
             "  </div></div>" +
-            '  <p class="hgl-tag">Welcome to Héigen Studio</p>' +
+            '  <p class="hgl-tag"><span class="hgl-cam"><svg viewBox="0 0 24 18" fill="none" aria-hidden="true"><path d="M8.2 3.6 9.6 1.2h4.8l1.4 2.4" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><rect x="1" y="3.6" width="22" height="13.4" rx="2.6" stroke="currentColor" stroke-width="1.6"/><circle cx="12.6" cy="10.3" r="3.9" stroke="currentColor" stroke-width="1.6"/><circle cx="12.6" cy="10.3" r="1.5" fill="currentColor"/><rect x="3.4" y="5.9" width="3" height="1.8" rx=".5" fill="currentColor"/></svg><span class="hgl-cam-burst"><i class="glow"></i><i class="ray"></i><i class="ray v"></i><i class="core"></i></span></span>' +
+            '    <span class="hgl-tag-text">Let\'s capture the moments</span></p>' +
             "</div>" +
             '<div class="hgl-flash"></div>';
         document.body.appendChild(o);
@@ -270,6 +297,25 @@
                 { clipPath: "inset(0 0% 0 " + wl + ")", transform: "translateX(0)", filter: "blur(0px)" },
             ], { duration: 650, delay: 1350, easing: E_OUT });
             A(tag, [{ opacity: 0, letterSpacing: "0.8em", transform: "translateY(6px)" }, { opacity: 1, letterSpacing: "0.42em", transform: "translateY(0)" }], { duration: 700, delay: 1700, easing: E_OUT });
+            // The little camera takes the picture: a press, then its flash pops
+            var SNAP = 2150;
+            A(q(".hgl-cam"), [
+                { transform: "scale(1)" },
+                { transform: "scale(.86)", offset: 0.35 },
+                { transform: "scale(1.08)", offset: 0.6 },
+                { transform: "scale(1)" },
+            ], { duration: 420, delay: SNAP - 120, easing: E_OUT });
+            var burst = function (sel, peak, scaleTo, dur, rot) {
+                A(q(".hgl-cam-burst " + sel), [
+                    { opacity: 0, transform: "translate(-50%,-50%) scale(.2) rotate(0deg)" },
+                    { opacity: peak, transform: "translate(-50%,-50%) scale(" + scaleTo * 0.7 + ") rotate(" + rot / 2 + "deg)", offset: 0.18 },
+                    { opacity: 0, transform: "translate(-50%,-50%) scale(" + scaleTo + ") rotate(" + rot + "deg)" },
+                ], { duration: dur, delay: SNAP, easing: "cubic-bezier(.2,.7,.3,1)" });
+            };
+            burst(".core", 1, 2.2, 520, 0);
+            burst(".glow", 1, 1.25, 620, 0);
+            burst(".ray", 0.95, 1.5, 480, 45);
+            burst(".ray.v", 0.95, 1.5, 480, 45);
             A(q(".hgl-gloss i"), [{ transform: "translateX(-110%)" }, { transform: "translateX(110%)" }], { duration: 900, delay: 1900, easing: "ease-in-out" });
         }
 

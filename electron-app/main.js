@@ -281,7 +281,9 @@ function createWindow() {
         webPreferences: MAIN_WINDOW_WEB_PREFERENCES,
     });
     // ?launch=handoff shows the intro's last frame, then flies the logo into the login card.
-    mainWindow.loadFile(path.join(__dirname, "index.html"), { query: { launch: "handoff" } });
+    // The intro rewrites the URL (drops ?launch) while loading, which Electron reports as an aborted
+    // load; the page itself is fine, so ignore that rejection.
+    mainWindow.loadFile(path.join(__dirname, "index.html"), { query: { launch: "handoff" } }).catch(() => {});
 }
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
