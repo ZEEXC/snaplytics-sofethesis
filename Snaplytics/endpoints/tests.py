@@ -1127,3 +1127,59 @@ class RiskOverviewRangeTests(APITestCase):
         self.assertEqual((risk["likely"], risk["unlikely"]), (0, 1))
         self.assertEqual(risk["repeat_customer_rate"], 0.0)
         self.assertEqual(risk["as_of"], (d + timedelta(days=3)).isoformat())
+
+
+class HiddenDevAccountTests(APITestCase):
+    """Dev-mode accounts and their activity are invisible to everyone except other devs."""
+
+    def setUp(self):
+        from backend.models import StaffProfile
+
+        user_model = get_user_model()
+        self.owner = user_model.objects.create_user(username="owner", password="pw", is_superuser=True, is_staff=True)
+        self.dev = user_model.objects.create_user(username="devuser", password="pw", is_staff=True)
+        StaffProfile.objects.update_or_create(user=self.dev, defaults={"dev_mode": True})
+        ActionLog.objects.create(action_type="customer_created", action_text="by dev", actor_user=self.dev)
+        ActionLog.objects.create(action_type="customer_created", action_text="by owner", actor_user=self.owner)
+        ActionLog.objects.create(action_type="customer_created", action_text="system")
+
+    def as_user(self, user, method, url):
+        self.client.force_authenticate(user)
+        cache.clear()  # cached GETs are keyed by the auth header, which force_authenticate does not send
+        return getattr(self.client, method)(url)
+
+    def test_owner_cannot_see_or_touch_dev_account(self):
+        names = [a["username"] for a in self.as_user(self.owner, "get", "/api/auth/staff-accounts/").json()["accounts"]]
+        self.assertNotIn("devuser", names)
+        self.assertEqual(self.as_user(self.owner, "delete", f"/api/auth/staff-accounts/{self.dev.id}/").status_code, 404)
+        logs = [r["action_text"] for r in self.as_user(self.owner, "get", "/api/action-logs/").json()]
+        self.assertEqual(sorted(logs), ["by owner", "system"])
+
+    def test_dev_sees_everything(self):
+        names = [a["username"] for a in self.as_user(self.dev, "get", "/api/auth/staff-accounts/").json()["accounts"]]
+        self.assertIn("devuser", names)
+        logs = [r["action_text"] for r in self.as_user(self.dev, "get", "/api/action-logs/").json()]
+        self.assertEqual(sorted(logs), ["by dev", "by owner", "system"])
+
+
+class ApiCacheVersionTests(APITestCase):
+    def test_version_endpoint_returns_int(self):
+        r = self.client.get("/api/cache/version/")
+        self.assertEqual(r.status_code, 200)
+        self.assertIsInstance(r.json()["v"], str)
+        self.assertEqual(r["Cache-Control"], "no-store")
+
+    def test_bump_increases_version(self):
+        from endpoints import api_cache
+
+        v1 = self.client.get("/api/cache/version/").json()["v"]
+        api_cache.bump()
+        v2 = self.client.get("/api/cache/version/").json()["v"]
+        self.assertNotEqual(v2, v1)
+
+    def test_version_hides_write_times(self):
+        from endpoints import api_cache
+
+        # Public endpoint: an opaque token, not the raw timestamp of the last write.
+        r = self.client.get("/api/cache/version/")
+        self.assertNotIn(str(api_cache._version), r.content.decode())

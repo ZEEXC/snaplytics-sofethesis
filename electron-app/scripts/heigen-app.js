@@ -460,6 +460,7 @@ function performLogout() {
     AppState.packages = [];
     AppState.addons = [];
     sessionStorage.removeItem("authToken");
+    window.apiClient?.cache?.clear(); // logout: drop shared GET copies of the old session
     sessionStorage.removeItem("user");
     setOnboardingFlag(false);
 

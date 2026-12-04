@@ -536,6 +536,7 @@ function confirmShellLogout() {
         API.logout().catch(function () {});
     }
     sessionStorage.removeItem("authToken");
+    window.apiClient?.cache?.clear(); // logout: drop shared GET copies of the old session
     sessionStorage.removeItem("user");
     sessionStorage.removeItem("needsProfileSetup");
     sessionStorage.removeItem("profilePhotoUrl");

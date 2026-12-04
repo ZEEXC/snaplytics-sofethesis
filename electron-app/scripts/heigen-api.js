@@ -365,6 +365,7 @@ function clearAuthSession() {
     safeStorageRemove("authToken");
     safeStorageRemove("user");
     safeStorageRemove(PROFILE_CACHE_KEY);
+    window.apiClient?.cache?.clear(); // logout: drop shared GET copies of the old session
 }
 
 function getAuthToken() {
@@ -621,6 +622,7 @@ const api = {
         if (MOCK_MODE) {
             await mockDelay(300);
             sessionStorage.removeItem("authToken");
+            window.apiClient?.cache?.clear(); // logout: drop shared GET copies of the old session
             sessionStorage.removeItem("user");
             return { success: true };
         }
@@ -817,6 +819,7 @@ const api = {
                     },
                 },
             );
+            window.apiClient?.cache?.clear(); // bypasses api-client.js: drop shared GET copies
             return await response.json();
         } catch (error) {
             console.error("Delete customer error:", error);

@@ -6,14 +6,14 @@ same login gets the stored response without touching the database. Writes made
 outside Django (scripts, direct DB edits) are picked up after MAX_AGE seconds.
 
 POST /api/cache/bust/ bumps the version on demand (the shell's Refresh button).
+GET /api/cache/version/ returns the current version so clients can reuse their own copies.
 """
 
 import hashlib
-import itertools
 import time
 
 from django.core.cache import cache
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.utils.cache import patch_vary_headers
 
 # Bounds staleness for writes Django never sees.
@@ -21,16 +21,17 @@ MAX_AGE = 120
 # Not cached: login state, AI answers the user asks to regenerate, cron jobs with side effects.
 SKIP_PREFIXES = ("/api/auth/", "/api/ai/", "/api/cron/", "/api/kiosk/")
 BUST_PATH = "/api/cache/bust/"
+VERSION_PATH = "/api/cache/version/"
 
 # shortcut: version lives in this process (runserver is one process); with several
 # workers, move it to a shared cache (e.g. Redis) so all workers see each bump.
-_counter = itertools.count(1)
-_version = next(_counter)
+# Time-based so a restarted server never hands out a version clients already hold.
+_version = time.time_ns()
 
 
 def bump():
     global _version
-    _version = next(_counter)
+    _version = max(time.time_ns(), _version + 1)
 
 
 def _key(request):
@@ -48,6 +49,11 @@ class ApiResponseCacheMiddleware:
         path = request.path
         if not path.startswith("/api/"):
             return self.get_response(request)
+
+        if request.method == "GET" and path == VERSION_PATH:
+            # Opaque string: hides write times on the public tunnel, and JS can't round it.
+            token = hashlib.sha256(str(_version).encode()).hexdigest()[:16]
+            return JsonResponse({"v": token}, headers={"Cache-Control": "no-store"})
 
         if request.method == "POST" and path == BUST_PATH:
             bump()
