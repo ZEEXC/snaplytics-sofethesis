@@ -1209,11 +1209,12 @@ class DemoModeTests(APITestCase):
     def switch(self, on):
         return self.client.post("/api/demo-mode/", {"on": on}, format="json")
 
-    def test_only_dev_can_switch(self):
+    def test_any_staff_can_switch_but_not_the_anonymous_kiosk(self):
+        self.assertIn(self.switch(True).status_code, (401, 403))
         staff = get_user_model().objects.create_user(username="staff", password="pw")
         self.client.force_authenticate(staff)
-        self.assertEqual(self.switch(True).status_code, 403)
-        self.assertFalse(self.client.get("/api/demo-mode/").json()["on"])
+        self.assertTrue(self.switch(True).json()["on"])
+        self.assertFalse(self.switch(False).json()["on"])
 
     def test_off_restores_data_from_when_it_was_turned_on(self):
         from django.core.mail import EmailMessage

@@ -3,7 +3,7 @@
 Turning it on saves a copy of the studio tables (customers, bookings, coupons, points,
 logs...). Turning it off puts that copy back, so everything saved during the demo
 (kiosk bookings, new customers, coupon uses, edits) is gone. Emails are not sent while
-it is on. Staff accounts (auth users, StaffProfile, password resets) are not touched.
+it is on. Any signed-in staff account can switch it. Staff accounts (auth users, StaffProfile, password resets) are not touched.
 
 The snapshot file is also the on/off flag, so every Django process sees the same state
 and a server restart keeps demo mode on until someone turns it off.

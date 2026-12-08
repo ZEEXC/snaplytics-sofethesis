@@ -431,7 +431,7 @@ window.apiClient = {
         /** POST /api/ai/package-create/ { draft } → 201 { package_id, category, category_created }; 409 on name/category conflict */
         packageCreate: (draft) => http.post("/ai/package-create/", { draft }),
     },
-    /** GET/POST /api/demo-mode/ → {on}. Switching is dev-only; off restores the data saved at on (can take a while). */
+    /** GET/POST /api/demo-mode/ → {on}. Any signed-in staff can switch; off restores the data saved at on (can take a while). */
     demo: {
         status: () => _request("GET", "/demo-mode/"),
         set: (on) => _request("POST", "/demo-mode/", { on: !!on }, { timeoutMs: 180000 }),

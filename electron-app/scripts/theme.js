@@ -231,7 +231,7 @@
 
     /* Demo mode: blurs customer details (CSS in ui.css). The server saves a copy of the data
      * when it turns on and puts it back when it turns off, so demo bookings/edits are undone
-     * and no emails are sent meanwhile (backend/demo_mode.py). Dev accounts only.
+     * and no emails are sent meanwhile (backend/demo_mode.py). Any signed-in staff account.
      * Toggle with Ctrl+Alt+Shift+D or heigenToggleDemo() in the console. */
     var DEMO_KEY = "heigen-demo";
     function demoOn() {

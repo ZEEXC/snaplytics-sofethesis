@@ -4,19 +4,18 @@ from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from ._common import _get_request_user, _is_dev_mode_user, logger
+from ._common import logger
 
 
 @api_view(["GET", "POST"])
 def demo_mode_view(request):
     """
     GET  /api/demo-mode/            -> {"on": bool}
-    POST /api/demo-mode/ {"on": b}  -> {"on": bool}; dev accounts only.
+    POST /api/demo-mode/ {"on": b}  -> {"on": bool}; any signed-in staff account (the API default
+    IsAuthenticated keeps the anonymous kiosk out).
     Off restores the data saved when it was turned on (see backend/demo_mode.py).
     """
     if request.method == "POST":
-        if not _is_dev_mode_user(_get_request_user(request)):
-            return Response({"detail": "Only a dev account can switch demo mode."}, status=status.HTTP_403_FORBIDDEN)
         try:
             if request.data.get("on"):
                 demo_mode.start()
