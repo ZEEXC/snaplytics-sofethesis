@@ -1239,6 +1239,7 @@ class DemoModeTests(APITestCase):
             self.assertEqual(len(mail.outbox), 1)  # off again: mail is sent
 
         self.assertEqual(list(Customer.objects.values_list("full_name", flat=True)), ["Ana"])
+        self.assertEqual(Customer.objects.get().pk, self.ana.pk)
         self.assertEqual(Customer.objects.get().loyalty_points, 5)
         self.assertEqual(list(Booking.objects.values_list("customer__full_name", "session_status")), [("Ana", "BOOKED")])
         # New rows after the restore get fresh ids, not ones clashing with restored rows.

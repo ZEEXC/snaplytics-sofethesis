@@ -14,6 +14,7 @@ from pathlib import Path
 
 from django.apps import apps
 from django.conf import settings
+from django.core import serializers
 from django.core.mail import get_connection
 from django.core.mail.backends.base import BaseEmailBackend
 from django.core.management import call_command
@@ -57,7 +58,15 @@ def stop():
                 # set still pointing at a deleted row makes the whole restore roll back.
                 for m in models:
                     cur.execute(f"DELETE FROM {connection.ops.quote_name(m._meta.db_table)}")
-            call_command("loaddata", str(SNAPSHOT), verbosity=0)
+            # Batched inserts, not loaddata's one INSERT per row: ~12k rows to a remote
+            # database took minutes and timed out the request. No model has auto_now, so
+            # bulk_create keeps every saved value as is.
+            rows = {}
+            with open(SNAPSHOT, encoding="utf-8") as f:
+                for item in serializers.deserialize("json", f):
+                    rows.setdefault(type(item.object), []).append(item.object)
+            for model, objs in rows.items():
+                model._base_manager.bulk_create(objs, batch_size=500)
             with connection.cursor() as cur:
                 for sql in connection.ops.sequence_reset_sql(no_style(), models):
                     cur.execute(sql)
