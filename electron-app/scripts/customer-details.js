@@ -302,6 +302,7 @@ function renderBookingHistory() {
                 <div class="cdx-booking-main">
                   <div class="cdx-booking-pkg" title="${escapeHtml(b.packageName ?? "")}">${escapeHtml(b.packageName || "Package")}</div>
                   <div class="cdx-booking-sub">
+                    <span class="cdx-chip cdx-chip--sm" title="Booking reference">#${Number(b.id)}</span>
                     <span class="cdx-chip cdx-chip--sm">${escapeHtml(type)}</span>
                     ${b.loyaltyClaim ? '<span class="hg-badge hg-badge--info">Claimed with points</span>' : ""}
                   </div>
@@ -2073,6 +2074,12 @@ function renderInvoiceModal() {
                    style="width:180px;height:auto;object-fit:contain;filter:${INVOICE_LOGO_FILTER};">
             </div>
             <div class="invoice-items">
+              <div class="invoice-item">
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <span style="color:#ABB7C2;font-size:0.75rem;">Booking reference</span>
+                  <span style="color:#909090;font-size:0.875rem;font-weight:600;">#${Number(b.id)}</span>
+                </div>
+              </div>
               <div class="invoice-item">
                 <div style="display:flex;flex-direction:column;gap:8px;">
                   <span style="color:#ABB7C2;font-size:0.75rem;">Full Name</span>

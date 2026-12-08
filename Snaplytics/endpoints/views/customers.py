@@ -28,7 +28,9 @@ from ._common import (
     _format_customer_updated_action_text,
     _get_request_sender_label,
     _snapshot_customer_editable_fields,
+    _with_names,
     _write_action_log,
+    parse_booking_ref,
     VISIBLE_CUSTOMER_BOOKING_FILTER,
 )
 from .recycle import (
@@ -94,14 +96,21 @@ class CustomerViewSet(viewsets.ModelViewSet):
         qs = qs.filter(deleted_at__isnull=True)
         if action == "list":
             search = (self.request.query_params.get("search") or "").strip()
-            if search:
+            # Subquery, not a bookings__ join: a join would inflate booking_count.
+            def owner_of_booking(pk):
+                return Q(customer_id__in=Booking.objects.filter(pk=pk).values("customer_id"))
+
+            booking_ref = parse_booking_ref(search)
+            if booking_ref is not None:
+                qs = qs.filter(owner_of_booking(booking_ref))
+            elif search:
                 search_filter = (
                     Q(full_name__icontains=search)
                     | Q(email__icontains=search)
                     | Q(contact_number__icontains=search)
                 )
                 if search.isdigit():
-                    search_filter |= Q(customer_id=int(search))
+                    search_filter |= Q(customer_id=int(search)) | owner_of_booking(int(search))
                 qs = qs.filter(search_filter)
 
             booking_filter = self.request.query_params.get("booking")
@@ -288,7 +297,10 @@ class CustomerViewSet(viewsets.ModelViewSet):
         _write_action_log(
             request,
             "customers_bulk_recycled",
-            f"{actor_name} moved {n} customer record(s) to Internal Records",
+            _with_names(
+                f"{actor_name} moved {n} customer record(s) to Internal Records",
+                [c["full_name"] or f"#{c['customer_id']}" for c in customers_preview],
+            ),
             metadata={
                 "recycled_count": n,
                 "requested_ids": ids,
@@ -403,8 +415,9 @@ class CustomerViewSet(viewsets.ModelViewSet):
         _write_action_log(
             request,
             "customer_loyalty_claim",
-            f"{actor_name} claimed package {pkg.name!r} for customer "
-            f"#{cust.customer_id} ({float(cost):g} points)",
+            f"{actor_name} claimed package {pkg.name!r} for "
+            f"{cust.full_name or 'customer'} (customer #{cust.customer_id}), "
+            f"booking #{claim_booking.pk} ({float(cost):g} points)",
             metadata={
                 "customer_id": cust.customer_id,
                 "previous_package_id": prev_pkg_id,

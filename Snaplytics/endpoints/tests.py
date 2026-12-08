@@ -95,6 +95,36 @@ class CustomerListTests(APITestCase):
         ).json()
         self.assertEqual([c["email"] for c in body["results"]], ["c3@example.com"])
 
+    def _book(self, email):
+        customer = Customer.objects.get(email=email)
+        return Booking.objects.create(customer=customer, session_status="BOOKED")
+
+    def _emails(self, search):
+        body = self.client.get("/api/customers/", {"search": search}).json()
+        return sorted(c["email"] for c in body["results"])
+
+    def test_search_by_hash_booking_reference(self):
+        booking = self._book("c3@example.com")
+        self.assertEqual(self._emails(f"#{booking.pk}"), ["c3@example.com"])
+        self.assertEqual(self._emails(f"  # {booking.pk} "), ["c3@example.com"])
+
+    def test_plain_digits_match_customer_id_or_booking_reference(self):
+        booking = self._book("c3@example.com")
+        self.assertIn("c3@example.com", self._emails(str(booking.pk)))
+
+    def test_unknown_reference_returns_nothing(self):
+        self.assertEqual(self._emails("#999999"), [])
+
+    def test_hash_with_text_does_not_error(self):
+        response = self.client.get("/api/customers/", {"search": "#abc"})
+        self.assertEqual(response.status_code, 200)
+
+    def test_reference_search_does_not_inflate_booking_count(self):
+        booking = self._book("c3@example.com")
+        self._book("c3@example.com")
+        body = self.client.get("/api/customers/", {"search": f"#{booking.pk}"}).json()
+        self.assertEqual([c["bookings"] for c in body["results"]], [2])
+
     def test_list_all_returns_every_customer(self):
         response = self.client.get("/api/customers/all/")
         self.assertEqual(response.status_code, 200)
@@ -153,6 +183,9 @@ class LoyaltyPointsTests(APITestCase):
         self.assertEqual(self.rich.package_id, self.cheap.pk)
         claim = Booking.objects.get(customer=self.rich)
         self.assertTrue(claim.loyalty_claim)
+        log_text = ActionLog.objects.get(action_type="customer_loyalty_claim").action_text
+        self.assertIn(f"for {self.rich.full_name} (customer #{self.rich.pk})", log_text)
+        self.assertIn(f"booking #{claim.pk}", log_text)
         coupon = Coupon.objects.create(code="SAVE10", discount_type="fixed", discount_value=10)
         rejected = self.client.patch(
             f"/api/bookings/{claim.pk}/", {"coupon_id": coupon.pk}, format="json"
@@ -617,6 +650,98 @@ class BookingTotalTests(APITestCase):
             customer=self.customer, package=self.package, total_price=224.1, discounts="-10%"
         )
         self.assertAlmostEqual(BookingSerializer(booking).data["discount"], 24.9)
+
+
+class ActionLogBookingRefTests(APITestCase):
+    def setUp(self):
+        cache.clear()  # same ?q= URL across tests would hit the response cache
+        self.admin = get_user_model().objects.create_user(
+            username="admin", password="pw", is_staff=True
+        )
+        ActionLog.objects.create(action_type="booking_created", action_text="Ana created booking #12 for Ana")
+        ActionLog.objects.create(action_type="booking_created", action_text="Ana created booking #120 for Bo")
+        ActionLog.objects.create(
+            action_type="coupon_applied", action_text="Coupon applied",
+            metadata={"booking_id": 12},
+        )
+
+    def search(self, q):
+        self.client.force_authenticate(self.admin)
+        response = self.client.get("/api/action-logs/", {"q": q})
+        self.assertEqual(response.status_code, 200)
+        return sorted(r["action_text"] for r in response.json())
+
+    def test_hash_reference_is_exact_and_uses_metadata(self):
+        self.assertEqual(
+            self.search("#12"),
+            ["Ana created booking #12 for Ana", "Coupon applied"],
+        )
+
+    def test_hash_reference_ignores_other_record_numbers(self):
+        ActionLog.objects.create(
+            action_type="customer_loyalty_claim",
+            action_text="Ana claimed package 'Mini' for Bo (customer #12), booking #9 (6 points)",
+            metadata={"booking_id": 9},
+        )
+        ActionLog.objects.create(
+            action_type="bookings_import_batch", action_text="Ana imported 2 booking(s): #12, #13",
+            metadata={"created_ids": [12, 13]},
+        )
+        self.assertEqual(
+            self.search("#12"),
+            ["Ana created booking #12 for Ana", "Ana imported 2 booking(s): #12, #13", "Coupon applied"],
+        )
+
+    def test_plain_text_search_unchanged(self):
+        self.assertEqual(len(self.search("created booking")), 2)
+
+    def test_hash_with_text_does_not_error(self):
+        self.search("#abc")
+
+
+class ActionLogLabelTests(APITestCase):
+    """Bulk actions name who they touched, not just how many."""
+
+    def setUp(self):
+        self.admin = get_user_model().objects.create_user(
+            username="admin", password="pw", is_staff=True
+        )
+        self.client.force_authenticate(self.admin)
+        self.ana = Customer.objects.create(full_name="Ana", email="ana@example.com")
+        self.bo = Customer.objects.create(full_name="Bo", email="bo@example.com")
+
+    def last_log(self, action_type):
+        return ActionLog.objects.filter(action_type=action_type).latest("id").action_text
+
+    def test_names_summary_dedupes_and_caps(self):
+        from endpoints.views._common import _names_summary
+
+        self.assertEqual(_names_summary(["Ana", "Bo", "", None, "Ana", "Cy", "Di"]), "Ana, Bo, Cy +1 more")
+        self.assertEqual(_names_summary([]), "")
+
+    def test_bulk_recycle_names_customers(self):
+        self.client.post(
+            "/api/customers/bulk-delete/", {"ids": [self.ana.pk, self.bo.pk]}, format="json"
+        )
+        self.assertTrue(
+            self.last_log("customers_bulk_recycled").endswith("to Internal Records: Ana, Bo")
+        )
+
+    def test_coupon_register_names_customers(self):
+        coupon = Coupon.objects.create(code="SAVE10", discount_type="fixed", discount_value=10)
+        self.client.post(
+            f"/api/coupons/{coupon.pk}/send/", {"customer_ids": [self.ana.pk]}, format="json"
+        )
+        self.assertTrue(self.last_log("coupon_registered").endswith("1 customer(s): Ana"))
+
+    def test_import_lists_booking_references(self):
+        self.client.post(
+            "/api/bookings/import-batch/",
+            {"rows": [{"customer_id": self.ana.pk, "total_price": 100}]},
+            format="json",
+        )
+        booking = Booking.objects.get(customer=self.ana)
+        self.assertIn(f": #{booking.pk}", self.last_log("bookings_import_batch"))
 
 
 class KioskConfirmationEmailTests(APITestCase):

@@ -315,6 +315,9 @@ function _dedupeBookingsById(list) {
 function _filterBookingsForPanel(list, q) {
     const needle = String(q || "").trim().toLowerCase();
     if (!needle) return list.slice();
+    // "#12" is a booking reference: exact match, so it never shows #120.
+    const ref = /^#\s*(\d+)$/.exec(needle);
+    if (ref) return list.filter((b) => String(b.id ?? "") === String(Number(ref[1])));
     return list.filter((b) => {
         const name = String(b.customer_name ?? "").toLowerCase();
         const email = String(b.customer_email ?? "").toLowerCase();
@@ -377,7 +380,7 @@ const BOOKING_STATUS_TOOLBAR_HTML = `
         <div class="booking-status-toolbar">
         <label class="booking-toolbar-field booking-toolbar-field--search">
           <span class="booking-toolbar-label">Search</span>
-          <input type="search" id="bookingStatusSearchInput" class="booking-status-search" placeholder="Name, email, phone or ID" autocomplete="off" enterkeyhint="search">
+          <input type="search" id="bookingStatusSearchInput" class="booking-status-search" placeholder="Name, email, phone or #ref" autocomplete="off" enterkeyhint="search">
         </label>
         <label class="booking-toolbar-field booking-toolbar-field--sort">
           <span class="booking-toolbar-label">Sort by</span>

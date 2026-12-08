@@ -11,6 +11,7 @@ from ._common import (
     _get_request_sender_label,
     _get_request_user,
     _is_admin_or_owner_user,
+    _with_names,
     _write_action_log,
 )
 
@@ -113,15 +114,17 @@ def _co_restore_packages_for_category(request, category):
     ids = list(qs.values_list("id", flat=True))
     if not ids:
         return 0
+    names = list(qs.values_list("name", flat=True))
     now = timezone.now()
     Package.objects.filter(pk__in=ids).update(deleted_at=None, last_updated=now)
     actor_name = _get_request_sender_label(request)
     _write_action_log(
         request,
         "package_restored",
-        (
+        _with_names(
             f"{actor_name} restored {len(ids)} package(s) from Internal Records "
-            f"(with category {category.name})"
+            f"(with category {category.name})",
+            names,
         ),
         metadata={
             "category_id": category.pk,

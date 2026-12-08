@@ -39,6 +39,7 @@ from ._common import (
     _get_request_sender_label,
     _get_request_user,
     _is_admin_or_owner_user,
+    _with_names,
     _write_action_log,
     logger,
 )
@@ -243,7 +244,10 @@ class CouponViewSet(RecycleBinActionsMixin, viewsets.ModelViewSet):
         _write_action_log(
             request,
             "coupon_registered",
-            f"{actor_name} registered coupon {coupon.code} to {len(customer_ids)} customer(s)",
+            _with_names(
+                f"{actor_name} registered coupon {coupon.code} to {len(customer_ids)} customer(s)",
+                Customer.objects.filter(customer_id__in=customer_ids).values_list("full_name", flat=True),
+            ),
             metadata={
                 "coupon_id": coupon.id,
                 "coupon_code": coupon.code,
@@ -307,6 +311,7 @@ class CouponViewSet(RecycleBinActionsMixin, viewsets.ModelViewSet):
         sent = 0
         errors = []
         customer_map = Customer.objects.in_bulk(customer_ids)
+        sent_names = []
         for cid in customer_ids:
             customer = customer_map.get(cid)
             if customer is None:
@@ -336,6 +341,7 @@ class CouponViewSet(RecycleBinActionsMixin, viewsets.ModelViewSet):
                 msg.encoding = "utf-8"
                 msg.send(fail_silently=False)
                 sent += 1
+                sent_names.append(customer.full_name or customer.email)
                 # Keep History in sync: email-only flow previously skipped CouponSent.
                 cs, _ = CouponSent.objects.get_or_create(
                     coupon=coupon,
@@ -356,7 +362,7 @@ class CouponViewSet(RecycleBinActionsMixin, viewsets.ModelViewSet):
         _write_action_log(
             request,
             "coupon_email_sent",
-            f"{actor_name} sent coupon {coupon.code} email to {sent} customer(s)",
+            _with_names(f"{actor_name} sent coupon {coupon.code} email to {sent} customer(s)", sent_names),
             metadata={
                 "coupon_id": coupon.id,
                 "coupon_code": coupon.code,
@@ -683,7 +689,7 @@ def loyalty_eligible_email(request):
     from_header = formataddr((getattr(settings, "EMAIL_SENDER_NAME", ""), from_addr))
 
     rows = {r["customer"].customer_id: r for r in eligible_customers(customer_ids)}
-    sent_ids, skipped, errors = [], [], []
+    sent_ids, sent_names, skipped, errors = [], [], [], []
     for cid in customer_ids:
         row = rows.get(cid)
         if row is None:
@@ -707,6 +713,7 @@ def loyalty_eligible_email(request):
             msg.encoding = "utf-8"
             msg.send(fail_silently=False)
             sent_ids.append(cid)
+            sent_names.append(c.full_name or email_addr)
         except Exception as e:
             logger.exception("loyalty email to %s", email_addr)
             errors.append(f"{email_addr}: {e}")
@@ -714,7 +721,10 @@ def loyalty_eligible_email(request):
     _write_action_log(
         request,
         "loyalty_email_sent",
-        f"{_get_request_sender_label(request)} emailed {len(sent_ids)} customer(s) about claiming packages with loyalty points",
+        _with_names(
+            f"{_get_request_sender_label(request)} emailed {len(sent_ids)} customer(s) about claiming packages with loyalty points",
+            sent_names,
+        ),
         metadata={
             "customer_ids": sent_ids,
             "sent_count": len(sent_ids),

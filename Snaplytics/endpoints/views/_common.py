@@ -20,6 +20,26 @@ VISIBLE_CUSTOMER_BOOKING_FILTER = (
     | Q(bookings__session_status__isnull=True)
     | Q(bookings__session_status="")
 )
+_BOOKING_REF_RE = re.compile(r"^#\s*(\d+)$")
+
+
+def _names_summary(names, limit=3):
+    """"Ana, Bo, Cy +2 more" for log text; blanks and repeats dropped."""
+    unique = list(dict.fromkeys(n.strip() for n in names if n and n.strip()))
+    shown = ", ".join(unique[:limit])
+    return shown + (f" +{len(unique) - limit} more" if len(unique) > limit else "")
+
+
+def _with_names(text, names):
+    """Append ": <names>" to a count-only log message when there are any names."""
+    summary = _names_summary(names)
+    return f"{text}: {summary}" if summary else text
+
+
+def parse_booking_ref(text):
+    """Booking pk from a reference like "#123" (the number emails show), else None."""
+    match = _BOOKING_REF_RE.match((text or "").strip())
+    return int(match.group(1)) if match else None
 
 
 def _snapshot_customer_editable_fields(customer):

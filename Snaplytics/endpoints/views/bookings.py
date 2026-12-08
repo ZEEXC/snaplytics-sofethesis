@@ -23,6 +23,7 @@ from ._common import (
     _get_request_user,
     _is_admin_or_owner_user,
     _snapshot_booking_for_action_log,
+    _with_names,
     _write_action_log,
     _write_booking_updated_action_log,
 )
@@ -528,8 +529,11 @@ def bookings_import_batch(request):
     _write_action_log(
         request,
         "bookings_import_batch",
-        f"{actor_name} imported {len(created_ids)} booking(s)"
-        + (f" with {len(errors)} row error(s)" if errors else ""),
+        _with_names(
+            f"{actor_name} imported {len(created_ids)} booking(s)"
+            + (f" with {len(errors)} row error(s)" if errors else ""),
+            [f"#{pk}" for pk in created_ids],
+        ),
         metadata={
             "created_count": len(created_ids),
             "created_ids": created_ids[:100],

@@ -16,7 +16,7 @@ from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from ._common import _get_request_user, _is_admin_or_owner_user, _is_dev_mode_user
+from ._common import _get_request_user, _is_admin_or_owner_user, _is_dev_mode_user, parse_booking_ref
 from .accounts import _deleted_account_payload
 from ..serializers import (
     ActionLogSerializer,
@@ -112,7 +112,15 @@ def action_logs(request):
     qs = ActionLog.objects.select_related("actor_user").all()
     if not _is_dev_mode_user(user):
         qs = qs.exclude(actor_user__staff_profile__dev_mode=True)  # dev activity is visible to devs only
-    if q:
+    booking_ref = parse_booking_ref(q)
+    if booking_ref is not None:
+        # Exact booking match only: "#12" must not hit "#120" or "customer #12".
+        qs = qs.filter(
+            Q(metadata__booking_id=booking_ref)
+            | Q(metadata__created_ids__contains=[booking_ref])
+            | Q(action_text__iregex=rf"booking #{booking_ref}(\D|$)")
+        )
+    elif q:
         qs = qs.filter(
             Q(action_text__icontains=q)
             | Q(actor_label__icontains=q)
