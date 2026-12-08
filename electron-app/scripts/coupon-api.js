@@ -768,8 +768,8 @@ function renderHistoryRecipients(page = 1) {
                     ? "Redeem only"
                     : escapeHtml(r.sender_label || "Staff send / register");
             return `<tr class="border-b border-[color:var(--heigen-border-ui)]">
-                <td class="px-3 py-2"><a href="customer-details.html?id=${cid}" class="staff-nested-table-link">${name || "—"}</a></td>
-                <td class="px-3 py-2">${email || "—"}</td>
+                <td class="px-3 py-2"><a href="customer-details.html?id=${cid}" class="staff-nested-table-link hg-pii">${name || "—"}</a></td>
+                <td class="px-3 py-2 hg-pii">${email || "—"}</td>
                 <td class="px-3 py-2 whitespace-nowrap">${formatCouponDateTime(r.sent_at)}</td>
                 <td class="px-3 py-2 whitespace-nowrap">${formatCouponDateTime(r.email_sent_at)}</td>
                 <td class="px-3 py-2">${src}</td>
@@ -797,8 +797,8 @@ function renderHistoryRedemptions(page = 1) {
                     : ""
             }`;
             return `<tr class="border-b border-[color:var(--heigen-border-ui)]">
-                <td class="px-3 py-2"><a href="customer-details.html?id=${cid}" class="staff-nested-table-link">${name || "—"}</a></td>
-                <td class="px-3 py-2">${email || "—"}</td>
+                <td class="px-3 py-2"><a href="customer-details.html?id=${cid}" class="staff-nested-table-link hg-pii">${name || "—"}</a></td>
+                <td class="px-3 py-2 hg-pii">${email || "—"}</td>
                 <td class="px-3 py-2 whitespace-nowrap">${formatCouponDateTime(r.used_at)}</td>
                 <td class="px-3 py-2 text-right tabular-nums">₱${Number(r.discount_amount).toLocaleString()}</td>
                 <td class="px-3 py-2 whitespace-nowrap">${sessionCell}</td>
@@ -2015,6 +2015,8 @@ function previewRecipient() {
         fetchPreviewCustomerName(id);
         return { name: SEND_SAMPLE_CUSTOMER_NAME, sample: true, loading: true };
     }
+    // Demo mode: preview shows the sample name, never the real one
+    if (document.documentElement.hasAttribute("data-demo")) return { name: SEND_SAMPLE_CUSTOMER_NAME, sample: true };
     return { name: sendCustomerNames.get(id), sample: false };
 }
 
@@ -2028,7 +2030,7 @@ function previewAsLabelHtml(r) {
     if (!String(r.name || "").trim()) {
         return `Previewing as the first selected customer <em>(no name on file — they'll see "there")</em>`;
     }
-    return `Previewing as <strong>${escapeTemplateValue(r.name)}</strong> <span>(first selected customer)</span>`;
+    return `Previewing as <strong class="hg-pii">${escapeTemplateValue(r.name)}</strong> <span>(first selected customer)</span>`;
 }
 
 const EMPTY_PREVIEW_HTML =

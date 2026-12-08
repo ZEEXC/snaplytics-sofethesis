@@ -116,7 +116,7 @@
               '" class="recycle-purge-dev-btn heigen-table-action heigen-table-action--danger" title="Dev account only — cannot be undone">Purge (Dev)</button>'
             : "";
         return (
-            "<tr>" +
+            '<tr class="' + (kind === "customers" ? "hg-pii-row" : "") + '">' +
             '<td class="px-4 py-3 heigen-td-strong">' +
             escapeHtml(primary) +
             "</td>" +

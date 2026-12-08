@@ -228,10 +228,10 @@ function renderCustomerDetails() {
         <dt>${label}</dt>
         <dd>${value}</dd>
       </div>`;
-    const email = c.email ? `<span class="cdx-detail-select">${escapeHtml(c.email)}</span>` : '<span class="cdx-muted">Not provided</span>';
-    const phone = c.contactNo ? escapeHtml(c.contactNo) : '<span class="cdx-muted">Not provided</span>';
+    const email = c.email ? `<span class="cdx-detail-select hg-pii">${escapeHtml(c.email)}</span>` : '<span class="cdx-muted">Not provided</span>';
+    const phone = c.contactNo ? `<span class="hg-pii">${escapeHtml(c.contactNo)}</span>` : '<span class="cdx-muted">Not provided</span>';
     document.getElementById("accountInfo").innerHTML =
-        row("Full name", escapeHtml(c.name || "—")) +
+        row("Full name", `<span class="hg-pii">${escapeHtml(c.name || "—")}</span>`) +
         row("Email", email) +
         row("Contact no.", phone) +
         row("Consent", escapeHtml(normalizeConsent(c.consent ?? "") || "Not set")) +
@@ -2076,7 +2076,7 @@ function renderInvoiceModal() {
               <div class="invoice-item">
                 <div style="display:flex;flex-direction:column;gap:8px;">
                   <span style="color:#ABB7C2;font-size:0.75rem;">Full Name</span>
-                  <span style="color:#909090;font-size:0.875rem;">
+                  <span class="hg-pii" style="color:#909090;font-size:0.875rem;">
                     ${escapeHtml(b.customer_name ?? c.name ?? "N/A")}
                   </span>
                 </div>
@@ -2084,7 +2084,7 @@ function renderInvoiceModal() {
               <div class="invoice-item">
                 <div style="display:flex;flex-direction:column;gap:8px;">
                   <span style="color:#ABB7C2;font-size:0.75rem;">Email</span>
-                  <span style="color:#909090;font-size:0.875rem;">
+                  <span class="hg-pii" style="color:#909090;font-size:0.875rem;">
                     ${escapeHtml(c.email ?? "N/A")}
                   </span>
                 </div>

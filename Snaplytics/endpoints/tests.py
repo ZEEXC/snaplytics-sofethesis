@@ -1183,3 +1183,62 @@ class ApiCacheVersionTests(APITestCase):
         # Public endpoint: an opaque token, not the raw timestamp of the last write.
         r = self.client.get("/api/cache/version/")
         self.assertNotIn(str(api_cache._version), r.content.decode())
+
+
+class DemoModeTests(APITestCase):
+    """Demo mode: data saved while it is on is gone after turning it off; no mail goes out."""
+
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from backend import demo_mode
+        from backend.models import StaffProfile
+
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        patcher = mock.patch.object(demo_mode, "SNAPSHOT", Path(tmp.name) / "demo.json")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.package = Package.objects.create(category="Portraits", name="Solo", price=1000)
+        self.ana = Customer.objects.create(full_name="Ana", email="ana@example.com", loyalty_points=5)
+        Booking.objects.create(customer=self.ana, package=self.package, session_status="BOOKED")
+        self.dev = get_user_model().objects.create_user(username="dev", password="pw")
+        StaffProfile.objects.update_or_create(user=self.dev, defaults={"dev_mode": True})
+
+    def switch(self, on):
+        return self.client.post("/api/demo-mode/", {"on": on}, format="json")
+
+    def test_only_dev_can_switch(self):
+        staff = get_user_model().objects.create_user(username="staff", password="pw")
+        self.client.force_authenticate(staff)
+        self.assertEqual(self.switch(True).status_code, 403)
+        self.assertFalse(self.client.get("/api/demo-mode/").json()["on"])
+
+    def test_off_restores_data_from_when_it_was_turned_on(self):
+        from django.core.mail import EmailMessage
+        from django.test import override_settings
+
+        self.client.force_authenticate(self.dev)
+        self.assertTrue(self.switch(True).json()["on"])
+        # The demo: a kiosk booking for a new customer, Ana spends points, Ana's booking is deleted.
+        ben = Customer.objects.create(full_name="Ben", email="ben@example.com")
+        Booking.objects.create(customer=ben, package=self.package, session_status="Pending")
+        Customer.objects.filter(pk=self.ana.pk).update(loyalty_points=0)
+        Booking.objects.filter(customer=self.ana).delete()
+        with override_settings(
+            EMAIL_BACKEND="backend.demo_mode.DemoSafeEmailBackend",
+            DEMO_REAL_EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        ):
+            self.assertEqual(EmailMessage("Hi", "x", to=["ben@example.com"]).send(), 1)
+            self.assertEqual(len(mail.outbox), 0)
+
+            self.assertFalse(self.switch(False).json()["on"])
+            EmailMessage("Hi", "x", to=["ana@example.com"]).send()
+            self.assertEqual(len(mail.outbox), 1)  # off again: mail is sent
+
+        self.assertEqual(list(Customer.objects.values_list("full_name", flat=True)), ["Ana"])
+        self.assertEqual(Customer.objects.get().loyalty_points, 5)
+        self.assertEqual(list(Booking.objects.values_list("customer__full_name", "session_status")), [("Ana", "BOOKED")])
+        # New rows after the restore get fresh ids, not ones clashing with restored rows.
+        self.assertGreater(Customer.objects.create(full_name="Cy").pk, self.ana.pk)

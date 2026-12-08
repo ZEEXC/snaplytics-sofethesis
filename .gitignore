@@ -70,6 +70,7 @@ electron-app/scripts/supabase-client.js
 Snaplytics/backups/
 HEIGEN BOOKINGS.xlsx
 db_backups/postgres_20261115_192351.sql
+db_backups/demo_snapshot.*
 Docs/STUDY PROTOCOL  REVISIONS DOCS.docx
 Docs/STUDY_PROTOCOL_REVISED_TEXT.md
 Docs/STUDY_PROTOCOL_REVISIONS_FINDINGS.md

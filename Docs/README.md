@@ -2,6 +2,7 @@
 
 This folder holds thesis material and system explainers:
 
+- [ai-script.md](ai-script.md): presentation script and feature guide for Snaplytics AI, including renewal prediction, recommendations, chat, coupon drafts, package drafts, and occasion tagging.
 - [how-renewal-and-recommendations-work.md](how-renewal-and-recommendations-work.md): thesis-ready, non-technical explanation of how return visits are predicted and packages are recommended, with test results.
 - [renewal-model.md](renewal-model.md): plain-language guide to renewal predictions, training, test results, and metrics.
 - [REVIEW_OF_RELATED_LITERATURE.md](REVIEW_OF_RELATED_LITERATURE.md) and [REVIEW_OF_RELATED_STUDIES.md](REVIEW_OF_RELATED_STUDIES.md): thesis literature chapters.

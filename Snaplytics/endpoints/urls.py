@@ -3,6 +3,7 @@ from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 
 from .views import (
+    demo_mode_view,
     CustomerViewSet,
     CategoryViewSet,
     PackageViewSet,
@@ -87,6 +88,7 @@ urlpatterns = [
         kiosk_send_booking_confirmation,
         name="kiosk-send-booking-confirmation",
     ),
+    path("demo-mode/", demo_mode_view, name="demo-mode"),
     path("", include(router.urls)),
     # ── auth ───────────────────────────────────────────────────────────────
     path("auth/login/", auth_login, name="auth-login"),

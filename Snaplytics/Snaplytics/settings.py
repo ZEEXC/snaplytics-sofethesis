@@ -178,6 +178,9 @@ EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "").strip().replace(" ", 
 if not EMAIL_HOST_USER:
     # No SMTP account configured: print emails to the console instead of failing.
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+# Demo mode drops mail while it is on (backend/demo_mode.py); otherwise the backend above sends it.
+DEMO_REAL_EMAIL_BACKEND = EMAIL_BACKEND
+EMAIL_BACKEND = "backend.demo_mode.DemoSafeEmailBackend"
 # Bare sender address, plus the display name every outgoing email uses.
 EMAIL_FROM_ADDRESS = os.getenv("DEFAULT_FROM_EMAIL", "").strip() or EMAIL_HOST_USER
 EMAIL_SENDER_NAME = os.getenv("EMAIL_SENDER_NAME", "").strip() or "Heigen Studio"

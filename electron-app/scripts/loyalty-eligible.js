@@ -304,7 +304,8 @@
     // Same substitution as the server (_render_loyalty_template)
     function renderFor(template, row, asHtml) {
         if (!template) return "";
-        var name = (row.name || "").trim() || "there";
+        // Demo mode: preview a placeholder name instead of the real one
+        var name = document.documentElement.hasAttribute("data-demo") ? "Customer" : (row.name || "").trim() || "there";
         var pts = fmtPts(row.points);
         var pkgs;
         if (asHtml) {

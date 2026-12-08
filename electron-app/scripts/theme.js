@@ -229,9 +229,73 @@
         }
     });
 
+    /* Demo mode: blurs customer details (CSS in ui.css). The server saves a copy of the data
+     * when it turns on and puts it back when it turns off, so demo bookings/edits are undone
+     * and no emails are sent meanwhile (backend/demo_mode.py). Dev accounts only.
+     * Toggle with Ctrl+Alt+Shift+D or heigenToggleDemo() in the console. */
+    var DEMO_KEY = "heigen-demo";
+    function demoOn() {
+        try { return localStorage.getItem(DEMO_KEY) === "1"; } catch (e) { return false; }
+    }
+    function applyDemo() {
+        var html = document.documentElement;
+        if (demoOn()) html.setAttribute("data-demo", global.self === global.top ? "top" : "1");
+        else html.removeAttribute("data-demo");
+    }
+    function setDemoLocal(on) {
+        try {
+            if (on) localStorage.setItem(DEMO_KEY, "1");
+            else localStorage.removeItem(DEMO_KEY);
+        } catch (e) {}
+        applyDemo(); // iframes and other tabs follow via the storage event below
+    }
+    var demoBusy = false;
+    async function toggleDemo() {
+        var api = global.apiClient && global.apiClient.demo;
+        if (demoBusy || !api) return demoOn();
+        var want = !demoOn();
+        if (!want && global.heigenConfirm) {
+            var ok = await global.heigenConfirm(
+                "Turn off demo mode? Everything saved during the demo (kiosk bookings, new customers, coupon uses, points, edits) will be deleted and the data goes back to how it was when demo mode started.",
+                { title: "End demo" },
+            );
+            if (!ok) return demoOn();
+        }
+        demoBusy = true;
+        document.documentElement.style.cursor = "progress";
+        try {
+            setDemoLocal((await api.set(want)).on);
+        } catch (e) {
+            (global.heigenAlert || global.alert)((e && e.message) || "Could not switch demo mode.");
+        } finally {
+            demoBusy = false;
+            document.documentElement.style.cursor = "";
+        }
+        return demoOn();
+    }
+    // The server holds the real state: match it once per window (e.g. after a restart or on another PC).
+    if (global.self === global.top) {
+        global.addEventListener("load", function () {
+            var api = global.apiClient && global.apiClient.demo;
+            if (!api || !sessionStorage.getItem("authToken")) return;
+            api.status().then(function (r) { if (!!r.on !== demoOn()) setDemoLocal(!!r.on); }, function () {});
+        });
+    }
+    global.heigenToggleDemo = toggleDemo;
+    global.addEventListener("storage", function (e) {
+        if (e.key === DEMO_KEY || e.key === null) applyDemo();
+    });
+    global.addEventListener("keydown", function (e) {
+        if (e.ctrlKey && e.altKey && e.shiftKey && (e.key === "d" || e.key === "D")) {
+            e.preventDefault();
+            toggleDemo();
+        }
+    });
+
     /* Apply persisted theme before first paint when script runs from <head>. */
     try {
         apply(resolvedMode());
+        applyDemo();
     } catch (e2) {}
 
     if (typeof document !== "undefined") {

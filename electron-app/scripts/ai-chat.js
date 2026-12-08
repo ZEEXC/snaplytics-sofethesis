@@ -401,6 +401,22 @@
         input.placeholder = `Ask the ${page.title.toLowerCase()}…`;
     }
 
+    // Customer ids, emails and phones get their own span so demo mode (ui.css) can blur just them.
+    // Inside the function: fillReply runs during setup, before a const declared here would exist.
+    function setText(el, text) {
+        const sensitive = /(?:customer|id)\s*#?\s*\d+|#\d+|[\w.+-]+@[\w-]+\.[\w.]+|(?:\+?63|0)9\d{2}[\s-]?\d{3}[\s-]?\d{4}/gi;
+        let last = 0;
+        for (const m of text.matchAll(sensitive)) {
+            el.append(text.slice(last, m.index));
+            const span = document.createElement("span");
+            span.className = "ai-sensitive";
+            span.textContent = m[0];
+            el.append(span);
+            last = m.index + m[0].length;
+        }
+        el.append(text.slice(last));
+    }
+
     // Blank lines become paragraphs and "- " lines become a list. Built with textContent only,
     // so model output can never inject markup.
     function fillReply(div, text) {
@@ -415,12 +431,12 @@
                 if (bullet) {
                     if (!list) { list = document.createElement("ul"); div.append(list); }
                     const li = document.createElement("li");
-                    li.textContent = bullet[1];
+                    setText(li, bullet[1]);
                     list.append(li);
                 } else {
                     list = null;
                     const p = document.createElement("p");
-                    p.textContent = line;
+                    setText(p, line);
                     div.append(p);
                 }
             }

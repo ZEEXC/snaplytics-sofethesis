@@ -2203,3 +2203,33 @@ div:has(> img[alt="Background"] + .login-bg-dim)::after {
     img[alt="Background"]:has(+ .login-bg-dim),
     div:has(> img[alt="Background"] + .login-bg-dim)::after { animation: none; }
 }
+
+/* Demo mode (theme.js, Ctrl+Alt+Shift+D): blur customer details only (names, emails,
+ * phones, initials). Everything else stays readable; a focused field unblurs while typing. */
+html[data-demo] :is(
+    .hg-pii, .hg-pii-row > td:nth-child(-n+2), .ai-sensitive,
+    .customer-name-text, .customer-avatar, .customer-td--email, .customer-td--contact,
+    #customerHeader, #cdxAvatar,
+    #customerName, #customerEmail, #customerContactNo,
+    #customerEditName, #customerEditEmail, #customerEditContactNo,
+    .send-customer-name, .send-customer-email,
+    .lp-name, .lp-email, .lp-avatar, #lpComposerRecipients, #lpPreviewAs,
+    .bk-name, .bk-avatar, .nsx-title, .nsx-avatar, .nsx-contact,
+    .booking-import-review-input:is([name="customer_email"], [name="full_name"], [name="contact_number"])
+):not(:focus) {
+    filter: blur(6px);
+    user-select: none;
+}
+html[data-demo="top"] body::after {
+    content: "Demo mode";
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    z-index: 2147483647;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #dc2626;
+    color: #fff;
+    font: 600 12px/1.4 system-ui, sans-serif;
+    pointer-events: none;
+}
