@@ -179,8 +179,9 @@
       /* 36px from the edge clears the page scrollbar (.staff-main scrolls, ~15px wide on Windows) */
       /* Extra room at the end of the page so the last rows can scroll out from under the button */
       .staff-main { padding-bottom: 96px; }
-      /* Pages with the round notification button (bottom-right, 60px): sit to its left, centred on it */
-      body:has(.floating-notification-btn) #aiChatFab { right: 106px; bottom: 38px; }
+      /* Pages with the round notification button (bottom-right, 60px): sit to its left, centred on it.
+         Not inside the app shell: there the button is hidden (main.css, html.staff-embed). */
+      html:not(.staff-embed) body:has(.floating-notification-btn) #aiChatFab { right: 106px; bottom: 38px; }
       .ai-head-btn:hover { background: rgba(255,255,255,.14); }
       .ai-head-btn:disabled { opacity: .5; cursor: not-allowed; background: none; }
     `;

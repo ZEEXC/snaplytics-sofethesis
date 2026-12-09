@@ -67,6 +67,20 @@ DATABASES = {
     }
 }
 
+# Dummy demo database: runs everything on a local SQLite file with fake customers (filled by
+# `manage.py seed_demo_db`). On with HEIGEN_DEMO_DB=1 in .env, or with the flag file that a Dev
+# account's Profile toggle writes (endpoints/views/demo.py; runserver reloads to apply it).
+# The other database is always reachable: "real" from demo, "demo" from real.
+DEMO_DB_FILE = ROOT_DIR / "db_backups" / "demo.sqlite3"
+DEMO_DB_FLAG = ROOT_DIR / "db_backups" / "demo_db.on"
+DEMO_DB_ENV = os.getenv("HEIGEN_DEMO_DB", "").strip().lower() in ("1", "true", "yes")
+DEMO_DB = DEMO_DB_ENV or DEMO_DB_FLAG.exists()
+_demo_sqlite = {"ENGINE": "django.db.backends.sqlite3", "NAME": DEMO_DB_FILE, "OPTIONS": {"timeout": 20}}
+if DEMO_DB:
+    DATABASES = {"default": _demo_sqlite, "real": DATABASES["default"]}
+else:
+    DATABASES["demo"] = _demo_sqlite
+
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -178,6 +192,10 @@ EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "").strip().replace(" ", 
 if not EMAIL_HOST_USER:
     # No SMTP account configured: print emails to the console instead of failing.
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+if DEMO_DB:
+    # Dummy customers have fake addresses: save each email as a file to open instead of sending.
+    EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
+    EMAIL_FILE_PATH = ROOT_DIR / "db_backups" / "demo_emails"
 # Demo mode drops mail while it is on (backend/demo_mode.py); otherwise the backend above sends it.
 DEMO_REAL_EMAIL_BACKEND = EMAIL_BACKEND
 EMAIL_BACKEND = "backend.demo_mode.DemoSafeEmailBackend"

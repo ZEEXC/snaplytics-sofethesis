@@ -15,7 +15,7 @@ const CACHE_PREFIX = "apic:";
 const CACHE_VERSION_KEY = "apic:ver";
 const VERSION_CHECK_MS = 5000;
 const CACHE_MAX_AGE_MS = 120000; // = server MAX_AGE: bounds writes Django never sees
-const CACHE_SKIP = ["/auth/", "/ai/", "/cron/", "/kiosk/", "/cache/", "/demo-mode/"];
+const CACHE_SKIP = ["/auth/", "/ai/", "/cron/", "/kiosk/", "/cache/", "/demo-mode/", "/demo-db/"];
 let _versionInFlight = null;
 
 function _hash(text) {
@@ -435,6 +435,11 @@ window.apiClient = {
     demo: {
         status: () => _request("GET", "/demo-mode/"),
         set: (on) => _request("POST", "/demo-mode/", { on: !!on }, { timeoutMs: 180000 }),
+    },
+    /** GET/POST /api/demo-db/ → {on, allowed}. Dev accounts switch the server to the dummy demo database (it restarts). */
+    demoDb: {
+        status: () => _request("GET", "/demo-db/"),
+        set: (on) => _request("POST", "/demo-db/", { on: !!on }, { timeoutMs: 300000 }),
     },
     emailTemplates: {
         list: () => http.get("/email-templates/"),

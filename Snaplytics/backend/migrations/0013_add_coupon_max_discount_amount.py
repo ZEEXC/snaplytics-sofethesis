@@ -16,6 +16,8 @@ COUPON_COLUMNS = [
 def add_missing_coupon_columns(apps, schema_editor):
     """Add any missing columns to backend_coupon (handles schema drift). Skip if table doesn't exist."""
     from django.db import connection
+    if connection.vendor != "postgresql":
+        return  # Drift only happened on the Postgres DB; a fresh SQLite demo DB is built complete by 0012
     with connection.cursor() as cursor:
         cursor.execute("""
             SELECT 1 FROM information_schema.tables

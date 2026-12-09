@@ -8,8 +8,6 @@ User = get_user_model()
 
 
 @receiver(post_save, sender=User)
-def ensure_staff_profile(sender, instance, created, **kwargs):
-    if created:
-        StaffProfile.objects.get_or_create(user=instance)
-        return
-    StaffProfile.objects.get_or_create(user=instance)
+def ensure_staff_profile(sender, instance, created, using=None, **kwargs):
+    # Same database as the user: the Dev demo switch saves users into the demo database.
+    StaffProfile.objects.using(using).get_or_create(user=instance)

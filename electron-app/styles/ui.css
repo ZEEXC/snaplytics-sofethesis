@@ -1301,6 +1301,15 @@ html.hg-theme-switching *::after {
 }
 .pf-divider::before, .pf-divider::after { content: ""; flex: 1; height: 1px; background: var(--heigen-border-ui, #e3eaed); }
 .pf-photo-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.75rem; }
+/* On/off switch (profile Demo database card). */
+.pf-switch { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.pf-switch input { appearance: none; margin: 0; flex-shrink: 0; position: relative; width: 40px; height: 22px; border-radius: 999px; background: #b8c4ca; cursor: pointer; transition: background 0.2s; }
+.pf-switch input::before { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+.pf-switch input:checked { background: var(--heigen-brand, #165166); }
+.pf-switch input:checked::before { transform: translateX(18px); }
+.pf-switch input:focus-visible { outline: 2px solid var(--heigen-brand, #165166); outline-offset: 2px; }
+.pf-switch input:disabled { opacity: 0.6; cursor: progress; }
+@media (prefers-reduced-motion: reduce) { .pf-switch input, .pf-switch input::before { transition: none; } }
 .pf-status { font-size: 0.75rem; font-weight: 600; color: var(--heigen-table-text-muted, #445b66); min-width: 0; }
 
 .pf-access-note {

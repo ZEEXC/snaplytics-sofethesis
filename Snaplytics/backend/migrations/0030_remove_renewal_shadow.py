@@ -9,11 +9,9 @@ class Migration(migrations.Migration):
         ('backend', '0029_renewalshadowrun'),
     ]
 
+    # No RemoveField('renewalshadowprediction', 'customer') first: DeleteModel below drops it
+    # anyway, and on SQLite (demo DB) the table rebuild failed on its unique constraint.
     operations = [
-        migrations.RemoveField(
-            model_name='renewalshadowprediction',
-            name='customer',
-        ),
         migrations.DeleteModel(
             name='RenewalShadowRun',
         ),

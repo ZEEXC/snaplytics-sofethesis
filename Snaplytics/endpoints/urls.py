@@ -4,6 +4,7 @@ from rest_framework.routers import DefaultRouter
 
 from .views import (
     demo_mode_view,
+    demo_db_view,
     CustomerViewSet,
     CategoryViewSet,
     PackageViewSet,
@@ -89,6 +90,7 @@ urlpatterns = [
         name="kiosk-send-booking-confirmation",
     ),
     path("demo-mode/", demo_mode_view, name="demo-mode"),
+    path("demo-db/", demo_db_view, name="demo-db"),
     path("", include(router.urls)),
     # ── auth ───────────────────────────────────────────────────────────────
     path("auth/login/", auth_login, name="auth-login"),

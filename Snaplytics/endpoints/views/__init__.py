@@ -46,10 +46,11 @@ from .accounts import (
 )
 from .records import action_logs, recycle_bin
 from .ai import ai_coupon_html, ai_owner_insights, ai_package_chat, ai_package_create
-from .demo import demo_mode_view
+from .demo import demo_db_view, demo_mode_view
 
 __all__ = [
     "demo_mode_view",
+    "demo_db_view",
     "CustomerViewSet",
     "BookingViewSet",
     "CustomerBookingsViewSet",

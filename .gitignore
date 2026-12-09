@@ -71,6 +71,9 @@ Snaplytics/backups/
 HEIGEN BOOKINGS.xlsx
 db_backups/postgres_20261115_192351.sql
 db_backups/demo_snapshot.*
+db_backups/demo.sqlite3*
+db_backups/demo_emails/
+db_backups/demo_db.on
 Docs/STUDY PROTOCOL  REVISIONS DOCS.docx
 Docs/STUDY_PROTOCOL_REVISED_TEXT.md
 Docs/STUDY_PROTOCOL_REVISIONS_FINDINGS.md
