@@ -1,7 +1,7 @@
 """Fill the dummy demo database (HEIGEN_DEMO_DB=1) with fake customers and a demo login.
 
 Copies the real catalog (categories, packages, add-ons, coupons, loyalty settings) read-only
-from the real database, then makes 100 fake customers with 500 bookings. Points are credited
+from the real database, then makes 100 fake customers with 1-5 bookings each (about 2 on average). Points are credited
 through the same code the app uses, so balances, claims and coupons behave like normal.
 """
 
@@ -16,6 +16,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from backend.loyalty_utils import effective_package_price, maybe_credit_booking
+from backend.renewal_utils import recompute_customer_renewal_profile
 from backend.models import (
     ActionLog,
     Addon,
@@ -41,6 +42,8 @@ LAST = [
     "Villanueva", "Aquino", "Castillo", "Navarro", "Domingo", "Salazar", "Lim", "Tan", "Dela Cruz",
 ]
 SOURCES = ["Walk-in", "Facebook", "Instagram", "TikTok", "Referral"]
+BOOKINGS_PER_CUSTOMER = [1, 2, 3, 4, 5]
+BOOKING_WEIGHTS = [45, 27, 15, 8, 5]  # mean about 2.0
 CATALOG = [Category, Package, Addon, Coupon, LoyaltySettings]
 FAKE = [ActionLog, CouponUsage, CouponSent, BookingAddon, Booking, Renewal, Customer]
 
@@ -50,7 +53,6 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--customers", type=int, default=100)
-        parser.add_argument("--bookings", type=int, default=500)
         parser.add_argument("--username", default="demo")
         parser.add_argument("--password", default="demo1234")
         parser.add_argument("--reset", action="store_true", help="Delete the current dummy data first.")
@@ -59,8 +61,6 @@ class Command(BaseCommand):
         # Never write fake rows into the real database.
         if not getattr(settings, "DEMO_DB", False) or "sqlite" not in settings.DATABASES["default"]["ENGINE"]:
             raise CommandError("Set HEIGEN_DEMO_DB=1 in .env first: this only runs on the dummy demo database.")
-        if o["bookings"] < o["customers"]:
-            raise CommandError("--bookings must be at least --customers (every customer books once).")
         settings.DATABASES["default"]["NAME"].parent.mkdir(parents=True, exist_ok=True)
         call_command("migrate", verbosity=0)
 
@@ -74,9 +74,11 @@ class Command(BaseCommand):
         with transaction.atomic():
             self._coupons()
             customers = self._customers(rng, o["customers"])
-            bookings = self._bookings(rng, customers, o["bookings"])
+            bookings = self._bookings(rng, customers)
         for b in bookings:
             maybe_credit_booking(b.pk)  # same crediting as a real booking
+        for c in customers:
+            recompute_customer_renewal_profile(c)  # renewal stats, as saving a booking does
         self._account(o["username"], o["password"])
         self.stdout.write(self.style.SUCCESS(
             f"Demo database ready: {len(customers)} customers, {len(bookings)} bookings, "
@@ -127,15 +129,13 @@ class Command(BaseCommand):
             ))
         return Customer.objects.bulk_create(out)
 
-    def _bookings(self, rng, customers, total):
+    def _bookings(self, rng, customers):
         now = timezone.now()
         packages = list(Package.objects.filter(is_archived=False)) or list(Package.objects.all())
         addons = list(Addon.objects.all())
         coupons = list(Coupon.objects.all())
-        # Everyone books once; the rest go mostly to a loyal few, like a real studio.
-        owners = list(customers) + rng.choices(
-            customers, weights=[1 / (k + 1) for k in range(len(customers))], k=total - len(customers)
-        )
+        # 1-5 bookings each, mostly one or two (about 2 on average), like a real studio.
+        owners = [c for c in customers for _ in range(rng.choices(BOOKINGS_PER_CUSTOMER, weights=BOOKING_WEIGHTS)[0])]
         made = []
         for c in owners:
             start = max(c.registration_date, now - timedelta(days=540))
