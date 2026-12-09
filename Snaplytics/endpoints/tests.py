@@ -1485,3 +1485,16 @@ class AiCalendarTests(APITestCase):
             result = _chat_json_no_past_dates("sys", "ideas?", check=lambda r: r["reply"])
         self.assertEqual(result, new)
         self.assertIn("Dec 1", chat.call_args_list[1].args[1])
+
+
+class CouponValidateNewCustomerTests(APITestCase):
+    """The kiosk can check a code before a new customer's record exists."""
+
+    def test_code_checks_without_customer(self):
+        Coupon.objects.create(code="NEW50", discount_type="fixed", discount_value=50)
+        response = self.client.post("/api/coupons/validate/", {"code": "new50", "subtotal": 899}, format="json")
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()["valid"], True)
+        self.assertEqual(response.json()["discount_amount"], 50)
+        bad = self.client.post("/api/coupons/validate/", {"code": "NOPE", "subtotal": 899}, format="json")
+        self.assertEqual(bad.json()["valid"], False)

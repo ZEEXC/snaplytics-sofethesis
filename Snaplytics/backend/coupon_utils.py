@@ -23,7 +23,9 @@ def compute_coupon_discount(coupon, subtotal):
 
 def validate_coupon_for_customer(code, customer_id, subtotal):
     """
-    Validate a coupon for a customer and subtotal.
+    Validate a coupon for a customer and subtotal. customer_id None means a new customer
+    (kiosk, before the record exists): no past uses, so only the coupon itself is checked.
+    The booking create checks again with the real customer.
     Returns (valid: bool, discount_amount: float, coupon: Coupon|None, error: str)
     """
     coupon = Coupon.objects.filter(
@@ -35,14 +37,16 @@ def validate_coupon_for_customer(code, customer_id, subtotal):
     if coupon.expires_at and coupon.expires_at < timezone.now():
         return False, 0.0, coupon, "Coupon has expired"
 
-    try:
-        customer = Customer.objects.get(pk=customer_id)
-    except Customer.DoesNotExist:
-        return False, 0.0, coupon, "Customer not found"
+    customer_used = 0
+    if customer_id is not None:
+        try:
+            customer = Customer.objects.get(pk=customer_id)
+        except Customer.DoesNotExist:
+            return False, 0.0, coupon, "Customer not found"
+        customer_used = CouponUsage.objects.filter(coupon=coupon, customer=customer).count()
 
     # Per-user limit (by email): use_limit is the max times each customer can use this coupon
     limit_per_user = coupon.use_limit if coupon.use_limit is not None else coupon.per_customer_limit
-    customer_used = CouponUsage.objects.filter(coupon=coupon, customer=customer).count()
     if customer_used >= limit_per_user:
         return False, 0.0, coupon, "You have reached the limit for this coupon"
 

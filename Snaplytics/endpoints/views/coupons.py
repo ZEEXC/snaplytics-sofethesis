@@ -859,14 +859,9 @@ def coupon_validate(request):
             {"valid": False, "error": "Coupon code is required"},
             status=status.HTTP_400_BAD_REQUEST,
         )
-    if not customer_id:
-        return Response(
-            {"valid": False, "error": "Customer ID is required"},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
-
+    # No customer_id: a new kiosk customer, checked again when the booking is created.
     valid, discount_amount, coupon, error = validate_coupon_for_customer(
-        code, customer_id, subtotal
+        code, customer_id or None, subtotal
     )
     if not valid:
         return Response(

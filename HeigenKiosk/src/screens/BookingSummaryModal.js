@@ -51,10 +51,6 @@ function CouponSection({
             setCouponError("Enter a coupon code");
             return;
         }
-        if (!customerId) {
-            setCouponError("Customer must be identified to use a coupon");
-            return;
-        }
         setCouponError("");
         setValidating(true);
         try {
@@ -102,8 +98,6 @@ function CouponSection({
             </Text>
         </TouchableOpacity>
     );
-
-    if (customerId == null) return null;
 
     return (
         <>
