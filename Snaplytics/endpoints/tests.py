@@ -1426,23 +1426,21 @@ class DemoModeTests(APITestCase):
         self.assertGreater(Customer.objects.create(full_name="Cy").pk, self.ana.pk)
 
 
-class DemoDbReloaderTests(APITestCase):
-    """The demo database switch restarts runserver or gunicorn, and refuses anything else."""
 
-    def test_picks_runserver_then_gunicorn_else_none(self):
-        import os
-        import sys
-        from unittest import mock
+class DemoDbSwitchTests(APITestCase):
+    """POST /api/demo-db/ hands back a token for the database now in use."""
 
-        from endpoints.views.demo import _server_reloader
+    def setUp(self):
+        from backend.models import StaffProfile
 
-        with mock.patch.dict(os.environ, {"RUN_MAIN": "true"}), mock.patch("os.utime") as utime:
-            _server_reloader()()
-            utime.assert_called_once()
-        with mock.patch.dict(os.environ, {"RUN_MAIN": ""}):
-            with mock.patch.dict(sys.modules, {"gunicorn": mock.Mock()}), \
-                    mock.patch("endpoints.views.demo.signal") as sig, mock.patch("os.kill") as kill:
-                _server_reloader()()
-                kill.assert_called_once_with(os.getppid(), sig.SIGHUP)
-            sys.modules.pop("gunicorn", None)
-            self.assertIsNone(_server_reloader())
+        self.dev = get_user_model().objects.create_user(username="dev", password="pw")
+        StaffProfile.objects.update_or_create(user=self.dev, defaults={"dev_mode": True})
+
+    def test_non_dev_is_refused(self):
+        self.client.force_authenticate(get_user_model().objects.create_user(username="staff", password="pw"))
+        self.assertEqual(self.client.post("/api/demo-db/", {"on": True}, format="json").status_code, 403)
+
+    def test_same_state_is_a_no_op(self):
+        self.client.force_authenticate(self.dev)
+        response = self.client.post("/api/demo-db/", {"on": False}, format="json")
+        self.assertEqual(response.json(), {"on": False, "restarting": False})

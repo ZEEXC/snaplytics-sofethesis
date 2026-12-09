@@ -33,6 +33,10 @@ class _DisableMigrations(dict):
 
 MIGRATION_MODULES = _DisableMigrations()
 
+# Never follow the developer's demo switch: tests stay on the in-memory database.
+DEMO_DB = DEMO_DB_ENV = False
+DEMO_DB_FLAG = BASE_DIR / "test-demo-flag-never-created"
+
 EMAIL_BACKEND ="django.core.mail.backends.locmem.EmailBackend"
 
 # Fast hashing: tests create users but never need strong password hashes.

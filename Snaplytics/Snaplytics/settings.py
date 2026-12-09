@@ -83,6 +83,8 @@ else:
 
 
 MIDDLEWARE = [
+    # First: moves this process onto the real or demo database the flag asks for (endpoints/demo_db.py)
+    "endpoints.demo_db.DemoDbSwitchMiddleware",
     "django.middleware.security.SecurityMiddleware",
     # ETag + 304 for unchanged responses: less data over the public tunnel
     "django.middleware.http.ConditionalGetMiddleware",

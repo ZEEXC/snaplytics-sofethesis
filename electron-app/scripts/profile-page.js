@@ -469,21 +469,18 @@
             const want = demoSwitch.checked;
             const ok = typeof window.heigenConfirm !== "function" || await window.heigenConfirm(
                 want
-                    ? "Switch the whole studio to demo data? Staff app and kiosk will show fake customers and bookings until you switch back. The server restarts (first time: about 10 seconds)."
+                    ? "Switch the whole studio to demo data? Staff app and kiosk will show fake customers and bookings until you switch back. The first switch may take a minute while the demo data is built."
                     : "Switch back to real data? Anything done in demo stays in the demo database.",
                 { title: want ? "Use demo data" : "Back to real data" },
             );
             if (!ok) { demoSwitch.checked = !want; return; }
             demoSwitch.disabled = true;
-            demoStatus.textContent = "Switching… the server is restarting.";
+            demoStatus.textContent = "Switching…";
             try {
-                await api.set(want);
-                // Wait for the restarted server to report the new database.
-                for (let i = 0; i < 60; i += 1) {
-                    await new Promise((r) => setTimeout(r, 1000));
-                    try { if ((await api.status()).on === want) break; } catch (_) {}
-                    if (i === 59) throw new Error("The server did not come back. Restart Django (Starter, or Manual Deploy on Render).");
-                }
+                const result = await api.set(want);
+                if (!result || result.on !== want) throw new Error("The server did not switch. Try again.");
+                // A login valid on the database now in use, so this tab stays signed in.
+                if (result.token) sessionStorage.setItem("authToken", result.token);
                 window.apiClient?.cache?.clear();
                 window.top.location.reload();
             } catch (e) {

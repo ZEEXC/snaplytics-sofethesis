@@ -1,5 +1,4 @@
 import os
-import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -11,6 +10,7 @@ from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
+from .. import demo_db
 from ._common import _is_dev_mode_user, logger
 
 
@@ -42,10 +42,10 @@ def demo_mode_view(request):
 def demo_db_view(request):
     """
     GET  /api/demo-db/            -> {"on", "allowed"}: is the server on the dummy demo database?
-    POST /api/demo-db/ {"on": b}  -> Dev accounts only. Writes or removes the flag file, then
-    restarts the server onto the other database (a few seconds; see _server_reloader). Turning it
-    on seeds the demo database the first time and copies the caller's login into it, so the same
-    session can switch back.
+    POST /api/demo-db/ {"on": b}  -> Dev accounts only. Writes or removes the flag file and moves
+    the server onto the other database at once (endpoints/demo_db.py; no restart). Turning it on
+    seeds the demo database the first time and copies the caller's login into it. Returns
+    "token": a login valid on the database now in use, so the browser stays signed in.
     """
     allowed = _is_dev_mode_user(request.user)
     if request.method == "GET":
@@ -60,40 +60,32 @@ def demo_db_view(request):
             {"detail": "HEIGEN_DEMO_DB=1 is set in .env: remove it and restart Django to leave the demo database."},
             status=status.HTTP_409_CONFLICT,
         )
-    reload_server = _server_reloader()
-    if reload_server is None:
-        return Response(
-            {"detail": "This server can't restart itself (it isn't runserver with auto-reload or gunicorn). "
-                       "Set HEIGEN_DEMO_DB=1 and restart it to use the demo database."},
-            status=status.HTTP_409_CONFLICT,
-        )
     try:
         if want:
             if not settings.DEMO_DB_FILE.exists():
                 _seed_demo_db()
-            _copy_login_to_demo(request)
+            token = _copy_login_to_demo(request)
             settings.DEMO_DB_FLAG.write_text("1", encoding="utf-8")
         else:
+            token = _real_token(request)
             settings.DEMO_DB_FLAG.unlink(missing_ok=True)
     except Exception as e:
         logger.exception("demo database switch failed")
         return Response({"detail": f"Could not switch the demo database: {e}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-    # settings.py reads the flag when the server process starts.
-    reload_server()
-    return Response({"on": want, "restarting": True})
+    demo_db.sync()
+    return Response({"on": settings.DEMO_DB, "restarting": False, "token": token})
 
 
-def _server_reloader():
-    """A function that restarts this server onto the other database, or None if it can't."""
-    # runserver's auto-reloader runs the app in a child with RUN_MAIN=true and
-    # restarts it when a watched file changes.
-    if os.environ.get("RUN_MAIN") == "true":
-        return lambda: os.utime(sys.modules[os.environ["DJANGO_SETTINGS_MODULE"]].__file__)
-    # gunicorn (Render): HUP makes the master start fresh workers, which import settings again.
-    # shortcut: does nothing with --preload (settings load once in the master); drop --preload then.
-    if "gunicorn" in sys.modules and hasattr(signal, "SIGHUP"):
-        return lambda: os.kill(os.getppid(), signal.SIGHUP)
-    return None
+def _real_token(request):
+    """The caller's token on the real database (the demo login may exist only in demo)."""
+    from django.contrib.auth import get_user_model
+    from rest_framework.authtoken.models import Token
+
+    user = get_user_model().objects.using("real").filter(username=request.user.username, is_active=True).first()
+    if user is None:
+        raise RuntimeError(f"No active account named {request.user.username} in the real database.")
+    existing = Token.objects.using("real").filter(user=user).first()
+    return existing.key if existing else Token.objects.using("real").create(user=user).key
 
 
 def _seed_demo_db():
@@ -131,3 +123,5 @@ def _copy_login_to_demo(request):
     if isinstance(request.auth, Token):
         Token.objects.using("demo").filter(user=user).exclude(key=request.auth.key).delete()
         Token.objects.using("demo").update_or_create(key=request.auth.key, defaults={"user": user})
+        return request.auth.key
+    return None
