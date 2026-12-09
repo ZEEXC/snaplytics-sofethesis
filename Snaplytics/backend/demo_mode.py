@@ -42,7 +42,9 @@ def start():
         SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
         tmp = SNAPSHOT.with_suffix(".tmp")
         labels = [m._meta.label for m in _models()]
-        call_command("dumpdata", *labels, output=str(tmp), verbosity=0)
+        # Own UTF-8 file: dumpdata's output= uses the Windows locale codec (cp1252) and fails on e.g. "‑".
+        with open(tmp, "w", encoding="utf-8") as f:
+            call_command("dumpdata", *labels, stdout=f, verbosity=0)
         tmp.replace(SNAPSHOT)  # appears only once complete, so a half-written copy never counts as on
 
 
