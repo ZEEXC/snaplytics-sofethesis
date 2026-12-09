@@ -14,6 +14,7 @@ from datetime import date, timedelta
 from dateutil.relativedelta import relativedelta
 from functools import lru_cache
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from backend.groq_client import GroqUnavailable, chat_json
 from backend.models import (
@@ -88,16 +89,79 @@ CALENDAR_RULES = (
     "Use calendar (today, this month, next months, their occasions) to make ideas timely: "
     "suggest promos and packages for occasions coming up in the next 1-2 months, and say "
     "when to launch them (promote a few weeks before the occasion). Never suggest an "
-    "occasion that has already passed this year."
+    "occasion that has already passed this year. Every date or date range you suggest must "
+    "start on or after calendar.today: never schedule anything for days already past "
+    "(this month only calendar.days_left_this_month days remain). The data period "
+    "(filters.date_from/date_to) is history, never a window for a promo."
 )
+# The studio's own calendar day; settings.TIME_ZONE is UTC, 8 hours behind Manila.
+STUDIO_TZ = ZoneInfo("Asia/Manila")
+
+
+_MONTH_RE = (
+    r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?"
+    r"|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?"
+)
+# "Dec 1", "December 1st, 2026", "Dec 1-10" (the start counts), or ISO "2026-12-01".
+_DATE_RE = re.compile(
+    rf"\b{_MONTH_RE}\s+(\d{{1,2}})(?:st|nd|rd|th)?\b(?:,?\s+(\d{{4}}))?|\b(\d{{4}})-(\d{{2}})-(\d{{2}})\b",
+    re.IGNORECASE,
+)
+_MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+
+
+def _past_dates(text, today):
+    """Dates in text that fall before today. A month/day without a year is this year, except
+    an earlier month, which means next year ("Jan 5" in December)."""
+    found = []
+    for m in _DATE_RE.finditer(text or ""):
+        try:
+            if m.group(1):
+                month, day = _MONTHS.index(m.group(1)[:3].lower()) + 1, int(m.group(2))
+                if m.group(3):
+                    when = date(int(m.group(3)), month, day)
+                elif month == today.month:
+                    when = date(today.year, month, day)
+                else:
+                    continue
+            else:
+                when = date(int(m.group(4)), int(m.group(5)), int(m.group(6)))
+        except ValueError:
+            continue  # "Feb 30" and the like: not a real date
+        if when < today:
+            found.append(m.group(0))
+    return found
+
+
+def _chat_json_no_past_dates(system, user, check, **kwargs):
+    """chat_json, asked once more when check(result) still schedules something before today."""
+    result = chat_json(system, user, **kwargs)
+    today = timezone.localdate(timezone=STUDIO_TZ)
+    past = _past_dates(check(result), today)
+    if not past:
+        return result
+    retry = (
+        f"{user}\n\n(Your last answer scheduled things on dates already past: {', '.join(past)}. "
+        f"Today is {today:%B} {today.day}, {today.year}. Answer again: every date for something "
+        "to do must be today or later; dates that only describe data already recorded may stay.)"
+    )
+    return chat_json(system, retry, **kwargs)
+
+
+def _today_line():
+    """Plain sentence for the system prompt; models heed it more than a field in the data."""
+    today = timezone.localdate(timezone=STUDIO_TZ)
+    return f" Today is {today:%A}, {today:%B} {today.day}, {today.year} (Philippines). "
 
 
 def _calendar_context():
-    today = timezone.localdate()
+    today = timezone.localdate(timezone=STUDIO_TZ)
     months = [today + relativedelta(months=i) for i in range(3)]
+    month_end = today + relativedelta(day=31)
     return {
         "today": today.isoformat(),
         "weekday": today.strftime("%A"),
+        "days_left_this_month": (month_end - today).days + 1,
         "this_month": today.strftime("%B %Y"),
         "next_months": [m.strftime("%B %Y") for m in months[1:]],
         "occasions": {m.strftime("%B"): OCCASIONS[m.month] for m in months},
@@ -298,12 +362,19 @@ def ai_owner_insights(request):
         "practical, specific ideas to grow bookings and revenue (promotions, coupons, packages, "
         "timing, retention of customers unlikely to renew). Base every point on the numbers. "
         "filters.date_from/date_to is the period the numbers cover. " + DATA_RULES + " "
-        + CALENDAR_RULES + " At least one idea targets an upcoming occasion. "
+        + _today_line() + CALENDAR_RULES + " At least one idea targets an upcoming occasion. "
         'Reply only with JSON: {"insights":[{"title":str,"detail":str,"action":str}]} '
         "with at most 5 items. Keep each detail under 60 words."
     )
     try:
-        result = chat_json(system, json.dumps(stats, default=str))
+        # Only titles and next steps: details may cite past periods of data.
+        result = _chat_json_no_past_dates(
+            system, json.dumps(stats, default=str),
+            check=lambda r: " ".join(
+                f"{i.get('title', '')} {i.get('action', '')}"
+                for i in (r.get("insights") or []) if isinstance(i, dict)
+            ),
+        )
     except GroqUnavailable as exc:
         logger.warning("AI insights unavailable: %s", exc)
         return _ai_unavailable(exc.key_errors)
@@ -814,7 +885,7 @@ def ai_package_chat(request):
         "(PHP; write prices like ₱1,299). " + focus + " You can also answer general questions "
         "about the studio's packages, add-ons, coupons, and bookings from the data below; if "
         "the data does not cover a question, say so instead of guessing. Base advice on the "
-        "data and cite the numbers when useful. " + DATA_RULES + " " + CALENDAR_RULES
+        "data and cite the numbers when useful. " + DATA_RULES + _today_line() + CALENDAR_RULES
         + " Price new packages in line with "
         "similar existing ones and say why. Be concise and practical: open with a one-sentence "
         "answer, then up to 5 '-' bullets (one fact or action each, with its number), then at "
@@ -836,7 +907,10 @@ def ai_package_chat(request):
         )
     )
     try:
-        result = chat_json(system, turns[-1]["content"], max_tokens=2000, history=turns[:-1])
+        result = _chat_json_no_past_dates(
+            system, turns[-1]["content"], check=lambda r: str(r.get("reply") or ""),
+            max_tokens=2000, history=turns[:-1],
+        )
     except GroqUnavailable as exc:
         logger.warning("AI package chat unavailable: %s", exc)
         return _ai_unavailable(exc.key_errors)

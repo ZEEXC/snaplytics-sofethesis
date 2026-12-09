@@ -1444,3 +1444,44 @@ class DemoDbSwitchTests(APITestCase):
         self.client.force_authenticate(self.dev)
         response = self.client.post("/api/demo-db/", {"on": False}, format="json")
         self.assertEqual(response.json(), {"on": False, "restarting": False})
+
+
+class AiCalendarTests(APITestCase):
+    """AI ideas get the studio's own day (Manila), not the server's UTC day."""
+
+    def test_manila_day_and_days_left(self):
+        from unittest import mock
+
+        from endpoints.views.ai import _calendar_context
+
+        # 2026-12-09 20:00 UTC is already Dec 10 in Manila.
+        with mock.patch("django.utils.timezone.now", return_value=datetime(2026, 12, 9, 20, tzinfo=dt_timezone.utc)):
+            cal = _calendar_context()
+        self.assertEqual(cal["today"], "2026-12-10")
+        self.assertEqual(cal["days_left_this_month"], 22)
+        self.assertEqual(cal["next_months"], ["January 2027", "February 2027"])
+
+    def test_past_dates_are_found(self):
+        from datetime import date
+
+        from endpoints.views.ai import _past_dates
+
+        today = date(2026, 12, 10)
+        self.assertEqual(
+            _past_dates("Push ads Dec 1‑10, then December 3rd; 2026-12-05 and Nov 20, 2026.", today),
+            ["Dec 1", "December 3rd", "2026-12-05", "Nov 20, 2026"],
+        )
+        self.assertEqual(_past_dates("Launch Dec 10-20, Dec 15, Jan 5, Feb 30, 2027-01-02.", today), [])
+
+    def test_past_dated_answer_is_asked_again(self):
+        from unittest import mock
+
+        from endpoints.views.ai import _chat_json_no_past_dates
+
+        old = {"reply": "Run ads Dec 1-10."}
+        new = {"reply": "Run ads Dec 12-20."}
+        with mock.patch("endpoints.views.ai.chat_json", side_effect=[old, new]) as chat, \
+                mock.patch("django.utils.timezone.now", return_value=datetime(2026, 12, 10, 2, tzinfo=dt_timezone.utc)):
+            result = _chat_json_no_past_dates("sys", "ideas?", check=lambda r: r["reply"])
+        self.assertEqual(result, new)
+        self.assertIn("Dec 1", chat.call_args_list[1].args[1])
