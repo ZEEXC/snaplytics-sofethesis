@@ -139,12 +139,11 @@ class Command(BaseCommand):
         made = []
         for c in owners:
             start = max(c.registration_date, now - timedelta(days=540))
-            # ~3% upcoming sessions so the calendar and queue have something ahead.
-            if rng.random() < 0.03:
-                when = now + timedelta(days=rng.randint(1, 30))
-            else:
-                when = start + (now - start) * rng.random()
+            # Every session is on or before today: the demo holds no bookings after the seed date.
+            when = start + (now - start) * rng.random()
             when = timezone.localtime(when).replace(hour=rng.randint(9, 19), minute=rng.choice([0, 30]), second=0, microsecond=0)
+            if when > now:  # today's random hour may still be ahead
+                when -= timedelta(days=1)
             pkg = rng.choice(packages)
             price = float(effective_package_price(pkg))
             extra = rng.sample(addons, k=rng.choice([0, 0, 1, 2])) if addons else []
