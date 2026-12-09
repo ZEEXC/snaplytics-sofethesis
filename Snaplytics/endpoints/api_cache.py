@@ -18,8 +18,9 @@ from django.utils.cache import patch_vary_headers
 
 # Bounds staleness for writes Django never sees.
 MAX_AGE = 120
-# Not cached: login state, AI answers the user asks to regenerate, cron jobs with side effects.
-SKIP_PREFIXES = ("/api/auth/", "/api/ai/", "/api/cron/", "/api/kiosk/")
+# Not cached: login state, AI answers the user asks to regenerate, cron jobs with side effects,
+# demo on/off (every window polls it; must never be stale).
+SKIP_PREFIXES = ("/api/auth/", "/api/ai/", "/api/cron/", "/api/kiosk/", "/api/demo-mode/")
 BUST_PATH = "/api/cache/bust/"
 VERSION_PATH = "/api/cache/version/"
 

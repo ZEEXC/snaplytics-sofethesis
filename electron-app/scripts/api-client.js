@@ -15,7 +15,7 @@ const CACHE_PREFIX = "apic:";
 const CACHE_VERSION_KEY = "apic:ver";
 const VERSION_CHECK_MS = 5000;
 const CACHE_MAX_AGE_MS = 120000; // = server MAX_AGE: bounds writes Django never sees
-const CACHE_SKIP = ["/auth/", "/ai/", "/cron/", "/kiosk/", "/cache/"];
+const CACHE_SKIP = ["/auth/", "/ai/", "/cron/", "/kiosk/", "/cache/", "/demo-mode/"];
 let _versionInFlight = null;
 
 function _hash(text) {

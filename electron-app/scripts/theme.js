@@ -273,13 +273,17 @@
         }
         return demoOn();
     }
-    // The server holds the real state: match it once per window (e.g. after a restart or on another PC).
+    // The server holds the real state, shared by every account, PC, app window and browser:
+    // follow it on load, on focus and every 15s. Iframes follow the top window via storage.
+    function syncDemo() {
+        var api = global.apiClient && global.apiClient.demo;
+        if (demoBusy || !api || !sessionStorage.getItem("authToken")) return;
+        api.status().then(function (r) { if (!demoBusy && !!r.on !== demoOn()) setDemoLocal(!!r.on); }, function () {});
+    }
     if (global.self === global.top) {
-        global.addEventListener("load", function () {
-            var api = global.apiClient && global.apiClient.demo;
-            if (!api || !sessionStorage.getItem("authToken")) return;
-            api.status().then(function (r) { if (!!r.on !== demoOn()) setDemoLocal(!!r.on); }, function () {});
-        });
+        global.addEventListener("load", syncDemo);
+        global.addEventListener("focus", syncDemo);
+        setInterval(function () { if (!document.hidden) syncDemo(); }, 15000);
     }
     global.heigenToggleDemo = toggleDemo;
     global.addEventListener("storage", function (e) {
