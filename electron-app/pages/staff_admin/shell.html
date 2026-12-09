@@ -107,14 +107,14 @@
                     <span id="shellKioskStatusText">Checking kiosk server...</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="openKioskInBrowserFromShell()" class="px-3 h-8 rounded-full border border-[#165166] text-[#165166] text-xs font-bold hover:bg-gray-50">Open in Browser</button>
-                    <button type="button" onclick="reloadShellKiosk()" class="px-3 h-8 rounded-full bg-[#165166] text-white text-xs font-bold hover:bg-[#0d3d4d]">Retry / Reload</button>
+                    <button type="button" onclick="openKioskInBrowserFromShell()" class="px-3 h-8 rounded-full border border-[#4f6e79] text-[#4f6e79] text-xs font-bold hover:bg-gray-50">Open in Browser</button>
+                    <button type="button" onclick="reloadShellKiosk()" class="px-3 h-8 rounded-full bg-[#4f6e79] text-white text-xs font-bold hover:bg-[#334b54]">Retry / Reload</button>
                     <button type="button" onclick="closeShellKioskModal()" aria-label="Close kiosk" class="w-8 h-8 rounded-full border border-gray-300 text-gray-600 text-lg leading-none hover:bg-gray-50">×</button>
                 </div>
             </div>
             <iframe id="shellKioskFrame" class="w-full flex-1 min-h-0 rounded-xl border border-gray-200 bg-[#f8fafc]" style="display:none;" title="Kiosk Web App"></iframe>
             <div id="shellKioskFallback" class="hidden rounded-xl border border-dashed border-gray-300 bg-[#f8fafc] p-5 text-[#5F6E79]">
-                <h3 class="text-lg font-bold text-[#165166] mb-2">The kiosk isn't open right now</h3>
+                <h3 class="text-lg font-bold text-[#4f6e79] mb-2">The kiosk isn't open right now</h3>
                 <p class="mb-1">The customer kiosk screen needs to be started on this computer first.</p>
                 <p class="mb-3">Ask your admin to start it. When it's running, click <strong>Retry / Reload</strong> above.</p>
                 <details class="text-xs">

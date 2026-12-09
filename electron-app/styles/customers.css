@@ -332,7 +332,7 @@
   box-sizing: border-box;
   height: 36px;
   border-radius: 10px;
-  border: 1px solid var(--heigen-field-border, rgba(22, 81, 102, 0.2));
+  border: 1px solid var(--heigen-field-border, rgba(79, 110, 121, 0.2));
   background-color: var(--heigen-field-bg, #fff);
   font-family: var(--font-body);
   line-height: 1;
@@ -385,7 +385,7 @@
     margin-block: 4px;
     padding: 4px;
     overflow-y: auto;
-    border: 1px solid var(--heigen-field-border, rgba(22, 81, 102, 0.2));
+    border: 1px solid var(--heigen-field-border, rgba(79, 110, 121, 0.2));
     border-radius: 10px;
     background: var(--heigen-field-bg, #fff);
     box-shadow: 0 10px 28px rgba(13, 40, 50, 0.18);
@@ -411,11 +411,11 @@
   .pagination-select option:hover,
   .pagination-select option:focus-visible {
     outline: none;
-    background: color-mix(in srgb, var(--heigen-teal, #165166) 10%, transparent);
+    background: color-mix(in srgb, var(--heigen-teal, #4f6e79) 10%, transparent);
   }
 
   .pagination-select option:checked {
-    background: var(--heigen-teal, #165166);
+    background: var(--heigen-teal, #4f6e79);
     color: var(--heigen-field-bg, #fff);
     font-weight: 700;
   }
@@ -428,7 +428,7 @@
   gap: 6px;
   min-width: 84px;
   padding: 0 14px 0 10px;
-  color: var(--heigen-teal, #165166);
+  color: var(--heigen-teal, #4f6e79);
   font-size: 0.8125rem;
   font-weight: 600;
   flex-shrink: 0;
@@ -447,13 +447,13 @@
 
 .pagination-select:hover,
 .pagination-nav-btn:hover:not(:disabled) {
-  border-color: var(--heigen-teal, #165166);
-  background-color: color-mix(in srgb, var(--heigen-teal, #165166) 7%, var(--heigen-field-bg, #fff));
+  border-color: var(--heigen-teal, #4f6e79);
+  background-color: color-mix(in srgb, var(--heigen-teal, #4f6e79) 7%, var(--heigen-field-bg, #fff));
 }
 
 .pagination-nav-btn:active:not(:disabled) {
   transform: scale(0.97);
-  background-color: color-mix(in srgb, var(--heigen-teal, #165166) 14%, var(--heigen-field-bg, #fff));
+  background-color: color-mix(in srgb, var(--heigen-teal, #4f6e79) 14%, var(--heigen-field-bg, #fff));
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -464,8 +464,8 @@
 .pagination-select:focus-visible,
 .pagination-nav-btn:focus-visible {
   outline: none;
-  border-color: var(--heigen-field-border-focus, rgba(22, 81, 102, 0.45));
-  box-shadow: var(--heigen-field-ring, 0 0 0 3px rgba(22, 81, 102, 0.12));
+  border-color: var(--heigen-field-border-focus, rgba(79, 110, 121, 0.45));
+  box-shadow: var(--heigen-field-ring, 0 0 0 3px rgba(79, 110, 121, 0.12));
 }
 
 .pagination-nav-btn:disabled {
@@ -693,7 +693,7 @@ textarea.form-input {
     font-weight: 600;
     font-size: 0.75rem;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: color var(--heigen-transition), background-color var(--heigen-transition), border-color var(--heigen-transition), box-shadow var(--heigen-transition), opacity var(--heigen-transition), transform var(--heigen-transition);
 }
 
 .btn-modal-back {
@@ -747,7 +747,7 @@ textarea.form-input {
     font-weight: 600;
     font-size: 0.875rem;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: color var(--heigen-transition), background-color var(--heigen-transition), border-color var(--heigen-transition), box-shadow var(--heigen-transition), opacity var(--heigen-transition), transform var(--heigen-transition);
 }
 
 .btn-confirm-cancel {
@@ -773,7 +773,7 @@ textarea.form-input {
 /* Loading Spinner */
 .loading-spinner {
     display: inline-block;
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
     font-weight: 500;
 }
 
@@ -867,16 +867,16 @@ textarea.form-input {
     padding: 0 8px;
     border: 1px solid #DE7F73;
     border-radius: 999px;
-    background: #DE7F73;
-    color: #FFFBF4;
+    background: transparent;
+    color: #334B54;
     font: 700 0.625rem var(--font-display);
     letter-spacing: 0.02em;
     cursor: pointer;
-    transition: background-color 0.15s, border-color 0.15s;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 .customer-claim-chip:hover {
-    background: #d06d61;
-    border-color: #d06d61;
+    background: #DE7F73;
+    color: #FFFBF4;
 }
 .customer-claim-chip:focus-visible {
     outline: 2px solid #4F6E79;
@@ -894,14 +894,14 @@ textarea.form-input {
 }
 .customer-row-open:hover,
 .customer-table-row--link:hover .customer-row-open {
-    color: var(--heigen-teal, #165166);
-    background: color-mix(in srgb, var(--heigen-teal, #165166) 12%, transparent);
+    color: var(--heigen-teal, #4f6e79);
+    background: color-mix(in srgb, var(--heigen-teal, #4f6e79) 12%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
     .customer-table-row--link:hover .customer-row-open { transform: translateX(2px); }
 }
 .customer-row-open:focus-visible {
-    outline: 2px solid var(--heigen-teal, #165166);
+    outline: 2px solid var(--heigen-teal, #4f6e79);
     outline-offset: 1px;
 }
 
@@ -969,7 +969,7 @@ textarea.form-input {
     border-radius: var(--heigen-radius-xs);
     border: 2px solid #37352f;
     cursor: pointer;
-    accent-color: var(--heigen-brand, #165166);
+    accent-color: var(--heigen-brand, #4f6e79);
     vertical-align: middle;
 }
 
@@ -1029,8 +1029,8 @@ textarea.form-input {
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--heigen-teal, #165166) 14%, transparent);
-    color: var(--heigen-teal, #165166);
+    background: color-mix(in srgb, var(--heigen-teal, #4f6e79) 14%, transparent);
+    color: var(--heigen-teal, #4f6e79);
     font-size: 0.6875rem;
     font-weight: 800;
     letter-spacing: 0.02em;
@@ -1068,7 +1068,7 @@ textarea.form-input {
 
 .customer-table-row--link { cursor: pointer; }
 .customer-table-row--link:hover .customer-name-text {
-    color: var(--heigen-teal, #165166);
+    color: var(--heigen-teal, #4f6e79);
     text-decoration: underline;
     text-underline-offset: 2px;
 }
@@ -1265,7 +1265,7 @@ textarea.form-input {
 }
 
 .customer-sort-btn:focus-visible {
-    outline: 2px solid rgba(22, 81, 102, 0.45);
+    outline: 2px solid rgba(79, 110, 121, 0.45);
     outline-offset: 1px;
 }
 
@@ -1440,7 +1440,7 @@ textarea.form-input {
     width: 15px;
     height: 15px;
     margin: 0;
-    accent-color: var(--heigen-brand, #165166);
+    accent-color: var(--heigen-brand, #4f6e79);
 }
 
 .customer-toolbar-label {
@@ -1717,7 +1717,7 @@ textarea.form-input {
     background: #f6fafb;
     border-radius: var(--heigen-radius);
     border: 1px solid #cfe0e5;
-    box-shadow: 0 2px 8px rgba(22, 81, 102, 0.08);
+    box-shadow: 0 2px 8px rgba(79, 110, 121, 0.08);
     box-sizing: border-box;
 }
 
@@ -1730,7 +1730,7 @@ textarea.form-input {
 .customer-import-title {
     font-size: 0.875rem;
     font-weight: 700;
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
     letter-spacing: 0.01em;
 }
 
@@ -1775,7 +1775,7 @@ textarea.form-input {
     border-radius: var(--heigen-radius-sm);
     background: #fff;
     overflow: hidden;
-    box-shadow: 0 3px 12px rgba(22, 81, 102, 0.06);
+    box-shadow: 0 3px 12px rgba(79, 110, 121, 0.06);
 }
 
 .customer-import-preview.hidden {
@@ -1795,7 +1795,7 @@ textarea.form-input {
 .customer-import-preview-title {
     font-size: 0.75rem;
     font-weight: 700;
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
 }
 
 .customer-import-clear-btn {
@@ -1805,7 +1805,7 @@ textarea.form-input {
     padding: 5px 10px;
     font-size: 0.6875rem;
     font-weight: 600;
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
     cursor: pointer;
 }
 
@@ -1876,19 +1876,19 @@ textarea.form-input {
 }
 
 .customer-import-btn--primary {
-    border-color: var(--heigen-brand, #165166);
-    background: var(--heigen-brand, #165166);
+    border-color: var(--heigen-brand, #4f6e79);
+    background: var(--heigen-brand, #4f6e79);
     color: #fff;
 }
 
 .customer-import-btn--primary:hover {
-    background: #134152;
+    background: #334b54;
 }
 
 .customer-import-btn--outline {
-    border-color: var(--heigen-brand, #165166);
+    border-color: var(--heigen-brand, #4f6e79);
     background: #fff;
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
 }
 
 .customer-import-btn--outline:hover {
@@ -1909,7 +1909,7 @@ textarea.form-input {
 }
 
 .customer-import-status.is-loading {
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
     border-color: #b7d1da;
     background: #edf7fa;
 }
@@ -1969,7 +1969,7 @@ textarea.form-input {
 .booking-import-review-title {
     font-size: 1.125rem;
     font-weight: 800;
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
 }
 
 .booking-import-review-subtitle {
@@ -1981,7 +1981,7 @@ textarea.form-input {
 .booking-import-review-close {
     border: 1px solid #bfd7df;
     background: #fff;
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
     border-radius: var(--heigen-radius-sm);
     padding: 8px 12px;
     cursor: pointer;
@@ -2104,8 +2104,8 @@ textarea.form-input {
 .booking-import-review-input:focus,
 .booking-import-review-select:focus {
     outline: none;
-    border-color: var(--heigen-brand, #165166);
-    box-shadow: 0 0 0 3px rgba(22, 81, 102, 0.12);
+    border-color: var(--heigen-brand, #4f6e79);
+    box-shadow: 0 0 0 3px rgba(79, 110, 121, 0.12);
 }
 
 .booking-import-review-addon-button {
@@ -2116,7 +2116,7 @@ textarea.form-input {
     border: 1px solid #bfd7df;
     border-radius: var(--heigen-radius-sm);
     background: #eef8fb;
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
@@ -2148,7 +2148,7 @@ textarea.form-input {
 }
 
 .booking-import-review-toolbar-label {
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
     font-weight: 700;
     font-size: 0.75rem;
 }
@@ -2156,7 +2156,7 @@ textarea.form-input {
 .booking-import-review-row-selector {
     width: 14px;
     height: 14px;
-    accent-color: var(--heigen-brand, #165166);
+    accent-color: var(--heigen-brand, #4f6e79);
     margin: 0 auto;
     display: block;
 }
@@ -2225,7 +2225,7 @@ textarea.form-input {
 .booking-import-review-addon-option input {
     width: 16px;
     height: 16px;
-    accent-color: var(--heigen-brand, #165166);
+    accent-color: var(--heigen-brand, #4f6e79);
 }
 
 .booking-import-review-addon-label {
@@ -2288,7 +2288,7 @@ textarea.form-input {
 
 .customer-import-format-title {
     margin: 0;
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
     font-size: 1.25rem;
     font-weight: 700;
     font-family: var(--font-display);
@@ -2354,7 +2354,7 @@ textarea.form-input {
 
 .customer-import-format-heading {
     margin: 0 0 8px;
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
     font-size: 0.875rem;
     font-weight: 700;
 }

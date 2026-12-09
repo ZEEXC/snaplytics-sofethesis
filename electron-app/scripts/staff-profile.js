@@ -25,7 +25,7 @@
         const svg = `
 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">
   <rect width="100%" height="100%" fill="#E8F0F2"/>
-  <text x="50%" y="54%" font-size="72" text-anchor="middle" fill="#165166" font-family="Segoe UI, sans-serif" dy=".1em">${initials}</text>
+  <text x="50%" y="54%" font-size="72" text-anchor="middle" fill="#4f6e79" font-family="Segoe UI, sans-serif" dy=".1em">${initials}</text>
 </svg>`;
         return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
     }

@@ -55,14 +55,14 @@ How the palette is applied so far (claim pop-up, Customer Data Points column and
 | Main text | `#334B54` | `#F6EFE3` |
 | Secondary text | `#4F6E79` | App muted text |
 | Highlight panel (e.g. points balance) | Gradient `#4F6E79` to `#668A96`, beige text | Same |
-| Selected item border, check, pill | `#4F6E79` | `#BCD5BE` border, `#668A96` pill |
+| Selected item border, check, pill | `#4F6E79` | `#71AAD0` border, `#2B7A96` pill |
 | Primary action (e.g. Claim) | `#DE7F73` fill, `#FFFBF4` text, hover `#d06d61` | `#DE7F73`, hover `#E8897D` |
 | Progress bar | `#DE7F73` on `rgba(222, 127, 115, 0.2)` | `#E8897D` on `rgba(232, 137, 125, 0.22)` |
 | Warning hint (e.g. "Needs X more pts") | `#c4685c` | Same |
 | List bullets on a light card | `#DE7F73` | Same |
-| Dashed "draft" outline (AI suggestions) | `#4F6E79` | `#BCD5BE` |
+| Dashed "draft" outline (AI suggestions) | `#4F6E79` | `#71AAD0` |
 
-Styles live in `electron-app/styles/main.css`, `customers.css` and `theme-dark.css`. The rest of the app still uses the older teal (`#165166`) and has not been moved to this palette yet.
+Styles live in `electron-app/styles/main.css`, `customers.css` and `theme-dark.css`. The whole staff app now uses this palette: the old teal (`#165166`) maps to `#4F6E79`, its darker shades to `#334B54`, Dark mode keeps its steel-blue accent (`#71AAD0`, chips `#2B7A96`, buttons `#468BB9`) instead of mint, by preference.
 
 ## Logo
 
@@ -133,7 +133,7 @@ Use the tokens in `electron-app/styles/main.css` (`:root`) and `HeigenKiosk/src/
 | `--heigen-shadow-md` | Menus, pop-overs, floating buttons |
 | `--heigen-shadow-sidebar` | The sidebar only |
 
-- Keep shadows soft and blue-tinted (`rgba(22, 81, 102, …)` today). No hard black shadows.
+- Keep shadows soft and blue-grey tinted (`rgba(79, 110, 121, …)`). No hard black shadows, no colored glows.
 - Spacing steps: 4, 8, 12, 16, 20, 24, 32px (kiosk `spacing`, xs to xxxl). Use 16px card padding, 12px between items in a card and 24px between sections.
 - Borders: 1px, `--heigen-border-ui` (`#e3eaed`). A dashed border means a draft or suggestion that is not saved yet (for example, AI package ideas).
 - Touch targets: buttons at least 36px high in the staff app and 44px on the kiosk.

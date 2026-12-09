@@ -2,7 +2,7 @@
 #createStaffModalContent > form#signup-form {
     background: #fff;
     border-radius: var(--heigen-radius-lg);
-    box-shadow: 0 4px 32px 0 rgba(22,81,102,0.10);
+    box-shadow: 0 4px 32px 0 rgba(79, 110, 121,0.10);
     padding: 2.5rem 2rem 2rem 2rem;
     margin: 2rem auto;
     max-width: 600px;
@@ -15,7 +15,7 @@
     text-align: center;
     font-size: 2rem;
     font-weight: 800;
-    color: #165167;
+    color: #4f6e79;
     margin-bottom: 1.5rem;
 }
 #createStaffModalContent .btn-primary {
@@ -25,7 +25,7 @@
     padding: 0.75rem 0;
 }
 #createStaffModalContent label {
-    color: #165167 !important;
+    color: #4f6e79 !important;
     font-weight: 600;
 }
 #createStaffModalContent input,
@@ -39,14 +39,14 @@
 }
 #createStaffModalContent input:focus,
 #createStaffModalContent select:focus {
-    border-color: #165167;
+    border-color: #4f6e79;
     outline: none;
 }
 /* main.css — shared staff shell + auth */
 
 :root {
-    --heigen-teal: var(--heigen-brand, #165166);
-    --heigen-teal-dark: #134152;
+    --heigen-teal: var(--heigen-brand, #4f6e79);
+    --heigen-teal-dark: #334b54;
     --heigen-slate: #5f6e79;
     --heigen-slate-deep: var(--heigen-brand-muted, #4f6e79);
     --heigen-cream: #f6efe3;
@@ -60,10 +60,10 @@
     --heigen-radius-pill: 999px;
     --heigen-radius-xs: 4px;
     --heigen-radius-lg: 16px;
-    --heigen-shadow-sm: 0 1px 3px rgba(22, 81, 102, 0.08);
+    --heigen-shadow-sm: 0 1px 3px rgba(79, 110, 121, 0.08);
     --heigen-shadow-md: 0 4px 24px rgba(0, 0, 0, 0.12);
     --heigen-shadow-sidebar: 4px 0 32px rgba(0, 0, 0, 0.14);
-    --heigen-shadow-surface: 0 8px 32px rgba(22, 81, 102, 0.09);
+    --heigen-shadow-surface: 0 8px 32px rgba(79, 110, 121, 0.09);
     --heigen-transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
     /* Shared staff UI — surfaces, tables, chips (overridden in theme-dark.css) */
     --heigen-border-ui: #e3eaed;
@@ -73,23 +73,23 @@
     /* Light table headers: pale tint, grey caps labels, brand color for the sorted column */
     --heigen-table-header-bg: #f1f6f8;
     --heigen-table-header-fg: #5c727d;
-    --heigen-table-header-fg-active: var(--heigen-brand, #165166);
+    --heigen-table-header-fg-active: var(--heigen-brand, #4f6e79);
     --heigen-table-line: #e3ebee;
     --heigen-table-hover: #eef5f7;
-    --heigen-table-text-strong: #153947;
-    --heigen-table-text-accent: var(--heigen-brand, #165166);
+    --heigen-table-text-strong: #334b54;
+    --heigen-table-text-accent: var(--heigen-brand, #4f6e79);
     --heigen-table-text-muted: #445b66;
-    --heigen-chip-bg: rgba(22, 81, 102, 0.075);
-    --heigen-chip-border: rgba(22, 81, 102, 0.18);
-    --heigen-chip-fg: #134e60;
+    --heigen-chip-bg: rgba(79, 110, 121, 0.075);
+    --heigen-chip-border: rgba(79, 110, 121, 0.18);
+    --heigen-chip-fg: #334b54;
     /* Buttons — primary gradient, outline, neutral (aligned across staff + customer toolbar) */
-    --heigen-btn-primary-grad-top: #1e6f86;
+    --heigen-btn-primary-grad-top: var(--heigen-teal);
     --heigen-btn-primary-grad-bottom: var(--heigen-teal);
     --heigen-btn-primary-fg: #fff;
-    --heigen-btn-primary-shadow: 0 2px 10px rgba(22, 81, 102, 0.28);
-    --heigen-btn-primary-shadow-hover: 0 4px 16px rgba(22, 81, 102, 0.34);
-    --heigen-btn-outline-border: rgba(22, 81, 102, 0.42);
-    --heigen-btn-outline-border-hover: rgba(22, 81, 102, 0.55);
+    --heigen-btn-primary-shadow: 0 1px 2px rgba(51, 75, 84, 0.16);
+    --heigen-btn-primary-shadow-hover: 0 2px 6px rgba(51, 75, 84, 0.2);
+    --heigen-btn-outline-border: rgba(79, 110, 121, 0.42);
+    --heigen-btn-outline-border-hover: rgba(79, 110, 121, 0.55);
     --heigen-btn-secondary-hover-bg: var(--heigen-table-hover);
     --heigen-btn-solid-bg: var(--heigen-teal);
     --heigen-btn-solid-bg-hover: var(--heigen-teal-dark);
@@ -99,11 +99,11 @@
     --heigen-btn-danger-border: #fca5a5;
     --heigen-btn-danger-hover-bg: #fef2f2;
     /* Text fields, selects, date inputs, search wells, filter strips */
-    --heigen-field-border: rgba(22, 81, 102, 0.2);
-    --heigen-field-border-hover: rgba(22, 81, 102, 0.32);
-    --heigen-field-border-focus: rgba(22, 81, 102, 0.45);
-    --heigen-field-ring: 0 0 0 3px rgba(22, 81, 102, 0.12);
-    --heigen-field-ring-tight: 0 0 0 2px rgba(22, 81, 102, 0.15);
+    --heigen-field-border: rgba(79, 110, 121, 0.2);
+    --heigen-field-border-hover: rgba(79, 110, 121, 0.32);
+    --heigen-field-border-focus: rgba(79, 110, 121, 0.45);
+    --heigen-field-ring: 0 0 0 3px rgba(79, 110, 121, 0.12);
+    --heigen-field-ring-tight: 0 0 0 2px rgba(79, 110, 121, 0.15);
     --heigen-field-bg: #ffffff;
     --heigen-field-fg: #2a2a2a;
     --heigen-field-placeholder: #9aa8af;
@@ -170,7 +170,7 @@ body.auth-body--login {
 }
 
 ::selection {
-    background: rgba(22, 81, 102, 0.18);
+    background: rgba(79, 110, 121, 0.18);
     color: #1a1a1a;
 }
 
@@ -379,10 +379,10 @@ body.staff-body:has(> .main-content) > .main-content {
     min-height: 72px;
     height: auto;
     background: linear-gradient(180deg, #fdfcfa 0%, #f3efe6 100%);
-    border-bottom: 1px solid rgba(22, 81, 102, 0.07);
+    border-bottom: 1px solid rgba(79, 110, 121, 0.07);
     box-shadow:
         0 1px 0 rgba(255, 255, 255, 0.55) inset,
-        0 4px 22px rgba(22, 81, 102, 0.06);
+        0 4px 22px rgba(79, 110, 121, 0.06);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -417,10 +417,10 @@ body.staff-body:has(> .main-content) > .main-content {
     min-height: 72px;
     height: auto;
     background: linear-gradient(180deg, #fdfcfa 0%, #f3efe6 100%);
-    border-bottom: 1px solid rgba(22, 81, 102, 0.07);
+    border-bottom: 1px solid rgba(79, 110, 121, 0.07);
     box-shadow:
         0 1px 0 rgba(255, 255, 255, 0.55) inset,
-        0 4px 22px rgba(22, 81, 102, 0.06);
+        0 4px 22px rgba(79, 110, 121, 0.06);
     flex-shrink: 0;
 }
 
@@ -503,7 +503,7 @@ body.staff-body:has(> .main-content) > .main-content {
     border-radius: 50%;
     object-fit: cover;
     flex-shrink: 0;
-    box-shadow: 0 2px 14px rgba(22, 81, 102, 0.14);
+    box-shadow: 0 2px 14px rgba(79, 110, 121, 0.14);
     border: 2px solid rgba(255, 255, 255, 0.85);
 }
 
@@ -543,8 +543,8 @@ body.staff-body:has(> .main-content) > .main-content {
     padding: 3px;
     gap: 2px;
     border-radius: var(--heigen-radius-pill);
-    background: rgba(22, 81, 102, 0.14);
-    box-shadow: inset 0 1px 4px rgba(22, 81, 102, 0.12);
+    background: rgba(79, 110, 121, 0.14);
+    box-shadow: inset 0 1px 4px rgba(79, 110, 121, 0.12);
     border: 1px solid rgba(255, 255, 255, 0.45);
 }
 
@@ -583,7 +583,7 @@ body.staff-body:has(> .main-content) > .main-content {
     background: linear-gradient(180deg, #fffefb 0%, var(--heigen-cream) 100%);
     color: var(--heigen-teal);
     box-shadow:
-        0 2px 10px rgba(22, 81, 102, 0.14),
+        0 2px 10px rgba(79, 110, 121, 0.14),
         0 1px 0 rgba(255, 255, 255, 0.9) inset;
 }
 
@@ -754,7 +754,7 @@ html.shell-root .staff-app-iframe {
     color: #f7efe3;
     text-shadow: 2px 1px 1px rgba(0, 0, 0, 0.25);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: color var(--heigen-transition), background-color var(--heigen-transition), border-color var(--heigen-transition), box-shadow var(--heigen-transition), opacity var(--heigen-transition), transform var(--heigen-transition);
     border: none;
     background: none;
     width: 100%;
@@ -769,7 +769,7 @@ html.shell-root .staff-app-iframe {
 
 .nav-item.active {
     background: #ffffff;
-    color: #165167;
+    color: #4f6e79;
     text-shadow: none;
 }
 
@@ -829,7 +829,7 @@ html.shell-root .staff-app-iframe {
     width: 100%;
     height: 3px;
     background: #5f6e79;
-    transition: all 0.2s ease;
+    transition: color var(--heigen-transition), background-color var(--heigen-transition), border-color var(--heigen-transition), box-shadow var(--heigen-transition), opacity var(--heigen-transition), transform var(--heigen-transition);
     border-radius: var(--heigen-radius-xs);
 }
 
@@ -1008,7 +1008,7 @@ html.shell-root .staff-app-iframe {
 
 /* ── Login / auth (index + staff auth pages use these class names) ── */
 .heigen-gradient {
-    background: linear-gradient(145deg, #1a6578 0%, var(--heigen-teal) 45%, #0f3d4d 100%);
+    background: linear-gradient(145deg, #4f6e79 0%, #334b54 100%);
     box-shadow: var(--heigen-shadow-md);
 }
 
@@ -1100,7 +1100,7 @@ html.shell-root .staff-app-iframe {
 
 /* Onboarding wizard card */
 .heigen-onboarding-card {
-    border: 1px solid rgba(22, 81, 102, 0.1);
+    border: 1px solid rgba(79, 110, 121, 0.1);
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.1);
 }
 
@@ -1304,7 +1304,7 @@ thead.staff-thead-brand th {
     border-radius: var(--heigen-radius-pill);
     object-fit: cover;
     flex-shrink: 0;
-    border: 1px solid rgba(22, 81, 102, 0.12);
+    border: 1px solid rgba(79, 110, 121, 0.12);
     background: #e8f0f2;
 }
 
@@ -1461,16 +1461,16 @@ table.heigen-table button.manage-account-action-link:hover {
 }
 table.heigen-table button.heigen-table-action:focus-visible,
 table.heigen-table button.manage-account-action-link:focus-visible {
-    outline: 2px solid var(--heigen-brand-bright, #1e7a96);
+    outline: 2px solid var(--heigen-brand-bright, #668a96);
     outline-offset: 2px;
 }
 table.heigen-table button.heigen-table-action--primary {
-    border-color: var(--heigen-brand, #165166);
-    background: var(--heigen-brand, #165166);
+    border-color: var(--heigen-brand, #4f6e79);
+    background: var(--heigen-brand, #4f6e79);
     color: #fff;
 }
 table.heigen-table button.heigen-table-action--primary:hover {
-    background: var(--heigen-teal-dark, #0d3d4d);
+    background: var(--heigen-teal-dark, #334b54);
     color: #fff;
 }
 table.heigen-table button.heigen-table-action--danger,
@@ -1647,10 +1647,8 @@ table.heigen-table button.manage-account-action-link--danger:hover {
 
 /* Action logs — palette aligned with staff surfaces / teal accents */
 .action-logs-filter-label {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--heigen-filter-label-color);
 }
 
@@ -1707,7 +1705,7 @@ table.heigen-table button.manage-account-action-link--danger:hover {
 }
 
 .heigen-table tbody tr:hover {
-    background: rgba(22, 81, 102, 0.045);
+    background: rgba(79, 110, 121, 0.045);
 }
 
 .heigen-table tbody tr:last-child {
@@ -1783,7 +1781,7 @@ table.heigen-table button.manage-account-action-link--danger:hover {
 .toast-info {
     background: #eef5f7;
     color: var(--heigen-teal);
-    border: 1px solid rgba(22, 81, 102, 0.25);
+    border: 1px solid rgba(79, 110, 121, 0.25);
 }
 
 /* ── Global alert modal (heigen-api.js) ── */
@@ -1804,7 +1802,7 @@ table.heigen-table button.manage-account-action-link--danger:hover {
     width: min(92vw, 420px);
     background: #fff;
     border-radius: var(--heigen-radius);
-    border: 1px solid rgba(22, 81, 102, 0.1);
+    border: 1px solid rgba(79, 110, 121, 0.1);
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
     padding: 20px 20px 16px;
 }
@@ -2085,7 +2083,7 @@ table.heigen-table button.manage-account-action-link--danger:hover {
 }
 
 .heigen-confirm-cancel {
-    border: 1px solid rgba(22, 81, 102, 0.35);
+    border: 1px solid rgba(79, 110, 121, 0.35);
     background: #f4f8f9;
     color: #2d4a52;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
@@ -2093,14 +2091,14 @@ table.heigen-table button.manage-account-action-link--danger:hover {
 
 .heigen-confirm-cancel:hover {
     background: #e8f0f2;
-    border-color: rgba(22, 81, 102, 0.5);
+    border-color: rgba(79, 110, 121, 0.5);
 }
 
 .heigen-confirm-ok.heigen-confirm-safe {
     border: none;
-    background: linear-gradient(180deg, #1e6f86 0%, var(--heigen-teal) 100%);
+    background: linear-gradient(180deg, #4f6e79 0%, var(--heigen-teal) 100%);
     color: #fff;
-    box-shadow: 0 2px 8px rgba(22, 81, 102, 0.28);
+    box-shadow: 0 2px 8px rgba(79, 110, 121, 0.28);
 }
 
 .heigen-confirm-ok.heigen-confirm-safe:hover {
@@ -2127,11 +2125,11 @@ table.heigen-table button.manage-account-action-link--danger:hover {
     padding: 0 20px;
     border: none;
     border-radius: var(--heigen-radius-pill);
-    background: linear-gradient(180deg, #1e6f86 0%, var(--heigen-teal) 100%);
+    background: linear-gradient(180deg, #4f6e79 0%, var(--heigen-teal) 100%);
     color: #fff;
     font: 700 0.75rem "Segoe UI", sans-serif;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(22, 81, 102, 0.3);
+    box-shadow: 0 2px 8px rgba(79, 110, 121, 0.3);
     transition: filter var(--heigen-transition), transform var(--heigen-transition);
 }
 
@@ -2152,10 +2150,8 @@ table.heigen-table button.manage-account-action-link--danger:hover {
 
 .staff-eyebrow {
     margin: 0;
-    font-size: 0.6875rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 0.75rem;
+    font-weight: 600;
     color: rgba(61, 90, 99, 0.78);
 }
 
@@ -2196,9 +2192,9 @@ table.heigen-table button.manage-account-action-link--danger:hover {
     justify-content: center;
     min-height: 224px;
     border-radius: var(--heigen-radius);
-    border: 2px dashed rgba(22, 81, 102, 0.4);
+    border: 2px dashed rgba(79, 110, 121, 0.4);
     background: rgba(255, 255, 255, 0.88);
-    box-shadow: 0 2px 10px rgba(22, 81, 102, 0.06);
+    box-shadow: 0 2px 10px rgba(79, 110, 121, 0.06);
     cursor: pointer;
     font-family: inherit;
     transition:
@@ -2209,9 +2205,9 @@ table.heigen-table button.manage-account-action-link--danger:hover {
 }
 
 .staff-create-tile:hover {
-    border-color: rgba(22, 81, 102, 0.65);
+    border-color: rgba(79, 110, 121, 0.65);
     background: #fff;
-    box-shadow: 0 6px 24px rgba(22, 81, 102, 0.08);
+    box-shadow: 0 6px 24px rgba(79, 110, 121, 0.08);
 }
 
 .staff-create-tile:active {
@@ -2286,7 +2282,7 @@ table.heigen-table button.manage-account-action-link--danger:hover {
     cursor: pointer;
     background: #fff;
     border: 1px solid var(--heigen-btn-outline-border);
-    box-shadow: 0 1px 3px rgba(22, 81, 102, 0.08);
+    box-shadow: 0 1px 3px rgba(79, 110, 121, 0.08);
     transition:
         background var(--heigen-transition),
         border-color var(--heigen-transition),
@@ -2356,7 +2352,7 @@ table.heigen-table button.manage-account-action-link--danger:hover {
 
 .staff-btn-ghost:hover {
     color: var(--heigen-teal-dark);
-    background: rgba(22, 81, 102, 0.06);
+    background: rgba(79, 110, 121, 0.06);
 }
 
 .staff-btn-ghost:focus-visible {
@@ -2449,7 +2445,7 @@ textarea.heigen-field {
     margin-bottom: 8px;
     font-size: 0.8125rem;
     font-weight: 800;
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
 }
 .send-step-num {
     display: inline-flex;
@@ -2458,7 +2454,7 @@ textarea.heigen-field {
     width: 20px;
     height: 20px;
     border-radius: var(--heigen-radius-pill);
-    background: var(--heigen-brand, #165166);
+    background: var(--heigen-brand, #4f6e79);
     color: #fff;
     font-size: 0.6875rem;
 }
@@ -2473,7 +2469,7 @@ textarea.heigen-field {
     padding: 3px 10px;
     border-radius: var(--heigen-radius-pill);
     border: 1px solid #c9d7dc;
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
     font-weight: 700;
     font-size: 0.6875rem;
     background: #fff;
@@ -2484,9 +2480,9 @@ textarea.heigen-field {
 .send-coupon-code-chip {
     padding: 4px 10px;
     border-radius: var(--heigen-radius-sm);
-    border: 1px dashed var(--heigen-brand, #165166);
+    border: 1px dashed var(--heigen-brand, #4f6e79);
     background: #f0f6f8;
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
     font-family: ui-monospace, Consolas, monospace;
     font-size: 0.75rem;
     font-weight: 800;
@@ -2511,11 +2507,11 @@ textarea.heigen-field {
     font-weight: 800;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    background: rgba(22, 81, 102, 0.1);
-    color: var(--heigen-brand, #165166);
+    background: rgba(79, 110, 121, 0.1);
+    color: var(--heigen-brand, #4f6e79);
     vertical-align: 1px;
 }
-.preset-pick.bg-\[\#165166\] .send-builtin-badge {
+.preset-pick.bg-\[\#4f6e79\] .send-builtin-badge {
     background: rgba(255, 255, 255, 0.2);
     color: #fff;
 }
@@ -2551,7 +2547,7 @@ textarea.heigen-field {
     display: inline-flex;
     padding: 2px;
     border-radius: 8px;
-    background: rgba(22, 81, 102, 0.08);
+    background: rgba(79, 110, 121, 0.08);
 }
 .send-tab {
     padding: 5px 12px;
@@ -2563,11 +2559,11 @@ textarea.heigen-field {
     white-space: nowrap;
 }
 .send-tab:hover {
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
 }
 .send-tab.is-active {
     background: #fff;
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
 }
 .send-expand-btn {
@@ -2578,14 +2574,14 @@ textarea.heigen-field {
     border-radius: 6px;
     border: 1px solid #c9d7dc;
     background: #fff;
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
     font-size: 11px;
     font-weight: 700;
     white-space: nowrap;
 }
 .send-expand-btn:hover {
     background: #f0f6f8;
-    border-color: var(--heigen-brand, #165166);
+    border-color: var(--heigen-brand, #4f6e79);
 }
 .send-subject-field {
     position: relative;
@@ -2652,7 +2648,7 @@ textarea.heigen-field {
 }
 .send-preview-subject {
     font-size: 13px;
-    color: #1f3b47;
+    color: #334b54;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -2670,7 +2666,7 @@ textarea.heigen-field {
     color: #5f6e79;
 }
 .send-preview-as strong {
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
 }
 .send-preview-as em {
     font-style: normal;

@@ -11,18 +11,18 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    background: var(--heigen-brand, #165166);
+    background: var(--heigen-brand, #4f6e79);
     border: none;
     border-radius: 50%;
-    box-shadow: 0 4px 20px rgba(22, 81, 102, 0.35);
+    box-shadow: 0 4px 20px rgba(79, 110, 121, 0.35);
     cursor: pointer;
     z-index: 9999;
     transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .floating-notification-btn:hover {
-    background: #134152;
-    box-shadow: 0 8px 28px rgba(22, 81, 102, 0.4);
+    background: #334b54;
+    box-shadow: 0 8px 28px rgba(79, 110, 121, 0.4);
     transform: translateY(-2px);
 }
 
@@ -127,7 +127,7 @@
     color: #2a2a2a;
     background: #fff;
     border-radius: var(--heigen-radius-lg);
-    border: 1px solid rgba(22, 81, 102, 0.08);
+    border: 1px solid rgba(79, 110, 121, 0.08);
     box-shadow: var(--heigen-shadow-md, 0 4px 24px rgba(0, 0, 0, 0.12));
     z-index: 10000;
     display: flex;
@@ -137,10 +137,10 @@
 
 .booking-status-header {
     background: linear-gradient(180deg, #fdfcfa 0%, #f3efe6 100%);
-    border-bottom: 1px solid rgba(22, 81, 102, 0.07);
+    border-bottom: 1px solid rgba(79, 110, 121, 0.07);
     box-shadow:
         0 1px 0 rgba(255, 255, 255, 0.55) inset,
-        0 4px 22px rgba(22, 81, 102, 0.06);
+        0 4px 22px rgba(79, 110, 121, 0.06);
     padding: 12px clamp(14px, 3vw, 20px);
     display: flex;
     justify-content: space-between;
@@ -178,10 +178,10 @@
     transition: background var(--heigen-transition, 0.22s ease);
 }
 .sound-toggle-btn:hover {
-    background: rgba(22, 81, 102, 0.08);
+    background: rgba(79, 110, 121, 0.08);
 }
 .sound-toggle-btn:focus-visible {
-    outline: 2px solid var(--heigen-teal, var(--heigen-brand, #165166));
+    outline: 2px solid var(--heigen-teal, var(--heigen-brand, #4f6e79));
     outline-offset: 2px;
 }
 .close-panel-btn {
@@ -201,12 +201,12 @@
     transition: background var(--heigen-transition, 0.22s ease), color 0.2s ease;
 }
 .close-panel-btn:hover {
-    background: rgba(22, 81, 102, 0.08);
+    background: rgba(79, 110, 121, 0.08);
     color: var(--heigen-teal-dark);
 }
 
 .close-panel-btn:focus-visible {
-    outline: 2px solid var(--heigen-teal, var(--heigen-brand, #165166));
+    outline: 2px solid var(--heigen-teal, var(--heigen-brand, #4f6e79));
     outline-offset: 2px;
 }
 
@@ -226,15 +226,15 @@
     gap: 0;
     margin-bottom: 8px;
     border-radius: var(--heigen-radius-lg);
-    border: 1px solid rgba(22, 81, 102, 0.1);
+    border: 1px solid rgba(79, 110, 121, 0.1);
     overflow: hidden;
-    box-shadow: var(--heigen-shadow-surface, 0 8px 32px rgba(22, 81, 102, 0.09));
+    box-shadow: var(--heigen-shadow-surface, 0 8px 32px rgba(79, 110, 121, 0.09));
     background: rgba(255, 255, 255, 0.92);
 }
 .booking-status-meta-host {
     padding: 8px 12px;
     background: rgba(255, 255, 255, 0.65);
-    border-bottom: 1px solid rgba(22, 81, 102, 0.08);
+    border-bottom: 1px solid rgba(79, 110, 121, 0.08);
 }
 .booking-status-meta-host:empty {
     display: none;
@@ -289,7 +289,7 @@
     border-color: rgba(234, 88, 12, 0.22);
 }
 .booking-meta-chip--ongoing {
-    color: #1d4ed8;
+    color: #4f6e79;
     background: rgba(59, 130, 246, 0.12);
     border-color: rgba(37, 99, 235, 0.22);
 }
@@ -353,13 +353,13 @@
 }
 .booking-status-search:hover {
     background: #fff;
-    border-color: rgba(22, 81, 102, 0.22);
+    border-color: rgba(79, 110, 121, 0.22);
 }
 .booking-status-search:focus {
     outline: none;
     background: #fff;
-    border-color: rgba(22, 81, 102, 0.35);
-    box-shadow: 0 0 0 2px rgba(22, 81, 102, 0.12);
+    border-color: rgba(79, 110, 121, 0.35);
+    box-shadow: 0 0 0 2px rgba(79, 110, 121, 0.12);
 }
 .booking-status-sort {
     width: 100%;
@@ -380,13 +380,13 @@
 }
 .booking-status-sort:hover {
     background: #fff;
-    border-color: rgba(22, 81, 102, 0.22);
+    border-color: rgba(79, 110, 121, 0.22);
 }
 .booking-status-sort:focus {
     outline: none;
     background: #fff;
-    border-color: rgba(22, 81, 102, 0.35);
-    box-shadow: 0 0 0 2px rgba(22, 81, 102, 0.12);
+    border-color: rgba(79, 110, 121, 0.35);
+    box-shadow: 0 0 0 2px rgba(79, 110, 121, 0.12);
 }
 .booking-status-list-host {
     min-height: 0;
@@ -444,9 +444,9 @@
     box-sizing: border-box;
     padding: 4px 10px 8px 11px;
     margin-bottom: 6px;
-    border-bottom: 1px solid rgba(22, 81, 102, 0.12);
+    border-bottom: 1px solid rgba(79, 110, 121, 0.12);
     border-left: 3px solid transparent;
-    border-right: 1px solid rgba(22, 81, 102, 0.08);
+    border-right: 1px solid rgba(79, 110, 121, 0.08);
 }
 .booking-list-header-cell {
     font-family: inherit;
@@ -464,14 +464,14 @@
 
 /* ── Individual booking item (customer | date | status | actions) ── */
 .booking-status-panel .booking-item {
-    --booking-accent: rgba(22, 81, 102, 0.35);
+    --booking-accent: rgba(79, 110, 121, 0.35);
     background: #fff;
     border-radius: var(--heigen-radius, 12px);
     padding: 7px 10px 7px 11px;
     margin-bottom: 5px;
-    border: 1px solid rgba(22, 81, 102, 0.08);
+    border: 1px solid rgba(79, 110, 121, 0.08);
     border-left: 3px solid var(--booking-accent);
-    box-shadow: var(--heigen-shadow-surface, 0 8px 32px rgba(22, 81, 102, 0.09));
+    box-shadow: var(--heigen-shadow-surface, 0 8px 32px rgba(79, 110, 121, 0.09));
     width: 100%;
     box-sizing: border-box;
     transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
@@ -480,10 +480,10 @@
     --booking-accent: #f59e0b;
 }
 .booking-status-panel .booking-item--ongoing {
-    --booking-accent: var(--heigen-teal, var(--heigen-brand, #165166));
+    --booking-accent: var(--heigen-teal, var(--heigen-brand, #4f6e79));
 }
 .booking-status-panel .booking-item:hover {
-    border-color: rgba(22, 81, 102, 0.14);
+    border-color: rgba(79, 110, 121, 0.14);
     background: #fff;
     box-shadow: 0 3px 14px rgba(22, 51, 62, 0.07);
 }
@@ -583,7 +583,7 @@
     background: linear-gradient(145deg, #f59e0b 0%, #d97706 100%);
 }
 .booking-status-badge.ongoing {
-    background: linear-gradient(180deg, #1e6f86 0%, var(--heigen-teal, var(--heigen-brand, #165166)) 100%);
+    background: linear-gradient(180deg, #4f6e79 0%, var(--heigen-teal, var(--heigen-brand, #4f6e79)) 100%);
 }
 
 /* ── Actions: primary buttons + More dropdown ── */
@@ -608,8 +608,8 @@
     justify-content: flex-start;
     padding: 3px 4px;
     border-radius: var(--heigen-radius-sm);
-    background: rgba(22, 81, 102, 0.06);
-    border: 1px solid rgba(22, 81, 102, 0.08);
+    background: rgba(79, 110, 121, 0.06);
+    border: 1px solid rgba(79, 110, 121, 0.08);
 }
 
 /* ── More menu (details/summary) ── */
@@ -631,10 +631,10 @@
     font-family: inherit;
     font-size: 0.6875rem;
     font-weight: 700;
-    color: var(--heigen-teal, var(--heigen-brand, #165166));
+    color: var(--heigen-teal, var(--heigen-brand, #4f6e79));
     background: #fff;
-    border: 1px solid rgba(22, 81, 102, 0.42);
-    box-shadow: 0 1px 3px rgba(22, 81, 102, 0.08);
+    border: 1px solid rgba(79, 110, 121, 0.42);
+    box-shadow: 0 1px 3px rgba(79, 110, 121, 0.08);
     cursor: pointer;
     transition:
         background var(--heigen-transition, 0.22s ease),
@@ -647,12 +647,12 @@
 }
 .booking-more-toggle:hover {
     background: #f4f8f9;
-    border-color: rgba(22, 81, 102, 0.55);
+    border-color: rgba(79, 110, 121, 0.55);
 }
 .booking-more[open] > .booking-more-toggle {
     background: #f4f8f9;
-    border-color: var(--heigen-teal, var(--heigen-brand, #165166));
-    box-shadow: 0 0 0 2px rgba(22, 81, 102, 0.12);
+    border-color: var(--heigen-teal, var(--heigen-brand, #4f6e79));
+    box-shadow: 0 0 0 2px rgba(79, 110, 121, 0.12);
 }
 .booking-more-chevron {
     flex-shrink: 0;
@@ -669,7 +669,7 @@
     min-width: 192px;
     padding: 6px;
     background: #fff;
-    border: 1px solid rgba(22, 81, 102, 0.12);
+    border: 1px solid rgba(79, 110, 121, 0.12);
     border-radius: var(--heigen-radius, 12px);
     box-shadow: var(--heigen-shadow-md, 0 4px 24px rgba(0, 0, 0, 0.12));
     z-index: 60;
@@ -691,10 +691,10 @@
     transition: background 0.12s ease;
 }
 .booking-menu-item:hover {
-    background: rgba(22, 81, 102, 0.08);
+    background: rgba(79, 110, 121, 0.08);
 }
 .booking-menu-item:active {
-    background: rgba(22, 81, 102, 0.14);
+    background: rgba(79, 110, 121, 0.14);
 }
 .booking-menu-item + .booking-menu-item {
     margin-top: 2px;
@@ -720,7 +720,7 @@
     box-sizing: border-box;
 }
 .booking-status-panel .booking-action-btn:focus-visible {
-    outline: 2px solid var(--heigen-teal, var(--heigen-brand, #165166));
+    outline: 2px solid var(--heigen-teal, var(--heigen-brand, #4f6e79));
     outline-offset: 2px;
 }
 .booking-status-panel .booking-action-btn:active {
@@ -730,12 +730,12 @@
 .booking-action-btn.start {
     border: none;
     color: #fff;
-    background: linear-gradient(180deg, #1e6f86 0%, var(--heigen-teal, var(--heigen-brand, #165166)) 100%);
-    box-shadow: 0 1px 6px rgba(22, 81, 102, 0.22);
+    background: linear-gradient(180deg, #4f6e79 0%, var(--heigen-teal, var(--heigen-brand, #4f6e79)) 100%);
+    box-shadow: 0 1px 6px rgba(79, 110, 121, 0.22);
 }
 .booking-action-btn.start:hover {
     filter: brightness(1.05);
-    box-shadow: 0 2px 10px rgba(22, 81, 102, 0.3);
+    box-shadow: 0 2px 10px rgba(79, 110, 121, 0.3);
 }
 .booking-status-panel .booking-action-btn.start:disabled,
 .booking-status-panel .booking-action-btn.start.is-locked {
@@ -752,19 +752,19 @@
 .booking-action-btn.done {
     border: none;
     color: #fff;
-    background: linear-gradient(180deg, #1e6f86 0%, var(--heigen-teal, var(--heigen-brand, #165166)) 100%);
-    box-shadow: 0 1px 6px rgba(22, 81, 102, 0.22);
+    background: linear-gradient(180deg, #4f6e79 0%, var(--heigen-teal, var(--heigen-brand, #4f6e79)) 100%);
+    box-shadow: 0 1px 6px rgba(79, 110, 121, 0.22);
 }
 .booking-action-btn.done:hover {
     filter: brightness(1.05);
-    box-shadow: 0 2px 10px rgba(22, 81, 102, 0.3);
+    box-shadow: 0 2px 10px rgba(79, 110, 121, 0.3);
 }
 /* Deny — destructive outline */
 .booking-action-btn.deny {
     background: #fff;
     color: #b91c1c;
     border: 1px solid rgba(220, 38, 38, 0.45);
-    box-shadow: 0 1px 3px rgba(22, 81, 102, 0.06);
+    box-shadow: 0 1px 3px rgba(79, 110, 121, 0.06);
 }
 .booking-action-btn.deny:hover {
     background: rgba(254, 226, 226, 0.85);
@@ -774,18 +774,18 @@
 /* Cancel — .staff-btn-secondary style */
 .booking-action-btn.cancel {
     background: #fff;
-    color: var(--heigen-teal, var(--heigen-brand, #165166));
-    border: 1px solid rgba(22, 81, 102, 0.42);
-    box-shadow: 0 1px 3px rgba(22, 81, 102, 0.08);
+    color: var(--heigen-teal, var(--heigen-brand, #4f6e79));
+    border: 1px solid rgba(79, 110, 121, 0.42);
+    box-shadow: 0 1px 3px rgba(79, 110, 121, 0.08);
 }
 .booking-action-btn.cancel:hover {
     background: #f4f8f9;
-    border-color: rgba(22, 81, 102, 0.55);
-    color: var(--heigen-teal-dark, #134152);
+    border-color: rgba(79, 110, 121, 0.55);
+    color: var(--heigen-teal-dark, #334b54);
 }
 
-.booking-action-btn.summary { background: transparent; color: #1d4ed8; border: 2px solid #1d4ed8; padding: 4px 10px; font-size: 0.6875rem; min-height: 28px; }
-.booking-action-btn.summary:hover { background: #1d4ed8; color: white; }
+.booking-action-btn.summary { background: transparent; color: #4f6e79; border: 2px solid #4f6e79; padding: 4px 10px; font-size: 0.6875rem; min-height: 28px; }
+.booking-action-btn.summary:hover { background: #4f6e79; color: white; }
 
 /* ── Loading state ── */
 .notif-loading {
@@ -802,7 +802,7 @@
 .notif-spinner {
     width: 24px; height: 24px;
     border: 3px solid #e0ebed;
-    border-top-color: var(--heigen-teal, var(--heigen-brand, #165166));
+    border-top-color: var(--heigen-teal, var(--heigen-brand, #4f6e79));
     border-radius: 50%;
     animation: spin 0.7s linear infinite;
 }
@@ -816,7 +816,7 @@
     font-weight: 600;
     line-height: 1.45;
     background: rgba(255, 255, 255, 0.85);
-    border: 1px dashed rgba(22, 81, 102, 0.2);
+    border: 1px dashed rgba(79, 110, 121, 0.2);
     border-radius: var(--heigen-radius, 12px);
 }
 
@@ -834,7 +834,7 @@
 .page-loading-overlay .spinner {
     width: 48px; height: 48px;
     border: 5px solid #ddd;
-    border-top-color: var(--heigen-brand, #165166);
+    border-top-color: var(--heigen-brand, #4f6e79);
     border-radius: 50%;
     animation: spin 0.7s linear infinite;
 }
@@ -851,7 +851,7 @@
         align-items: stretch;
     }
     .booking-status-meta-host:not(:empty) + .booking-status-toolbar {
-        border-top: 1px solid rgba(22, 81, 102, 0.06);
+        border-top: 1px solid rgba(79, 110, 121, 0.06);
     }
     .booking-toolbar-field--sort {
         min-width: 0;
@@ -1067,7 +1067,7 @@
 .ns-pkg-price {
     font-family: var(--font-body);
     font-size: 0.875rem; font-weight: 700;
-    color: #2d5f6f; white-space: nowrap; flex-shrink: 0;
+    color: #4f6e79; white-space: nowrap; flex-shrink: 0;
 }
 
 .ns-addons-block {
@@ -1079,7 +1079,7 @@
     font-family: var(--font-body); font-size: 0.8125rem;
 }
 .ns-addon-name { color: #555; }
-.ns-addon-price { color: #2d5f6f; font-weight: 600; }
+.ns-addon-price { color: #4f6e79; font-weight: 600; }
 .ns-no-addons {
     font-family: var(--font-body);
     font-size: 0.75rem; color: #bbb; font-style: italic;
@@ -1094,9 +1094,9 @@
 }
 .ns-total-grand {
     font-size: 1rem !important; font-weight: 700 !important;
-    color: #2d5f6f !important;
+    color: #4f6e79 !important;
     margin-top: 4px; padding-top: 8px;
-    border-top: 2px solid #2d5f6f;
+    border-top: 2px solid #4f6e79;
 }
 
 .ns-footer {
@@ -1136,7 +1136,7 @@
 }
 .ncoupon-summary-title {
     font-weight: 700;
-    color: #2d5f6f;
+    color: #4f6e79;
     margin-bottom: 8px;
     font-size: 0.75rem;
     text-transform: uppercase;
@@ -1152,7 +1152,7 @@
 .ncoupon-summary-row.ncoupon-grand {
     font-size: 1rem;
     font-weight: 700;
-    color: #2d5f6f;
+    color: #4f6e79;
     margin-top: 6px;
     padding-top: 8px;
     border-top: 1px solid rgba(45, 95, 111, 0.25);
@@ -1175,7 +1175,7 @@
 .ncoupon-remove-btn:hover { background: #ffebee; }
 .ncoupon-list-title {
     font-weight: 700;
-    color: #2d5f6f;
+    color: #4f6e79;
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -1215,7 +1215,7 @@
 }
 .ncoupon-code {
     font-weight: 700;
-    color: #2d5f6f;
+    color: #4f6e79;
     letter-spacing: 0.02em;
 }
 .ncoupon-def {
@@ -1249,13 +1249,13 @@
     padding: 6px 14px;
     border-radius: var(--heigen-radius-sm);
     border: none;
-    background: var(--heigen-brand, #165166);
+    background: var(--heigen-brand, #4f6e79);
     color: #fff;
     font-weight: 600;
     font-size: 0.75rem;
     cursor: pointer;
 }
-.ncoupon-apply-btn:hover { background: #134152; }
+.ncoupon-apply-btn:hover { background: #334b54; }
 .ncoupon-apply-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .ncoupon-applied-pill {
     display: inline-block;
@@ -1302,20 +1302,20 @@
     cursor: pointer;
 }
 .ncoupon-manual-btn--cancel {
-    border: 1px solid var(--heigen-brand, #165166);
+    border: 1px solid var(--heigen-brand, #4f6e79);
     background: #fff;
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
 }
 .ncoupon-manual-btn--cancel:hover {
     background: #f4f8fa;
 }
 .ncoupon-manual-btn--apply {
     border: none;
-    background: var(--heigen-brand, #165166);
+    background: var(--heigen-brand, #4f6e79);
     color: #fff;
 }
 .ncoupon-manual-btn--apply:hover {
-    background: #134152;
+    background: #334b54;
 }
 .ncoupon-fatal-err {
     color: #b91c1c;
@@ -1342,7 +1342,7 @@
     cursor: pointer;
 }
 .ncoupon-tab-btn.is-active {
-    background: var(--heigen-brand, #165166);
+    background: var(--heigen-brand, #4f6e79);
     color: #fff;
 }
 .ncoupon-tab-pane.hidden { display: none; }
@@ -1356,14 +1356,14 @@
     gap: 10px;
     flex-wrap: wrap;
     background: #eef5f7;
-    border: 1px solid rgba(22, 81, 102, 0.18);
+    border: 1px solid rgba(79, 110, 121, 0.18);
     border-radius: var(--heigen-radius-sm);
     padding: 9px 10px;
     margin-bottom: 10px;
 }
 .ncoupon-best-label {
     font-size: 0.75rem;
-    color: #2d5f6f;
+    color: #4f6e79;
 }
 
 /* ═══ Booking status panel (remake): grouped cards with clear actions ═══ */
@@ -1405,7 +1405,7 @@
     border-radius: 50%;
     background: currentColor;
 }
-.bk-chip--ongoing { background: #e3f0f4; color: #165166; }
+.bk-chip--ongoing { background: #e3f0f4; color: #4f6e79; }
 .bk-chip--pending { background: #fdf0dc; color: #8a5300; }
 
 /* Card layout replaces the old 4-column table grid */
@@ -1434,8 +1434,8 @@
     min-inline-size: 1.25rem;
     padding: 0 0.35rem;
     border-radius: 999px;
-    background: rgba(22, 81, 102, 0.1);
-    color: #165166;
+    background: rgba(79, 110, 121, 0.1);
+    color: #4f6e79;
     text-align: center;
     font-size: 0.6875rem;
 }
@@ -1456,7 +1456,7 @@
     transition: box-shadow 150ms ease-out, opacity 150ms ease-out;
 }
 .bk-card:hover { box-shadow: 0 4px 14px rgba(15, 40, 48, 0.08); }
-.bk-card--ongoing { --bk-accent: #165166; }
+.bk-card--ongoing { --bk-accent: #4f6e79; }
 .bk-card--pending { --bk-accent: #e8930c; }
 .bk-card.is-busy { opacity: 0.55; pointer-events: none; }
 
@@ -1528,7 +1528,7 @@
 }
 .bk-btn:hover:not(:disabled) { box-shadow: 0 2px 8px rgba(15, 40, 48, 0.18); }
 .bk-btn:active:not(:disabled) { scale: 0.97; }
-.bk-btn--primary { background: #165166; color: #fff; }
+.bk-btn--primary { background: #4f6e79; color: #fff; }
 .bk-btn--primary:hover:not(:disabled) { background: #0f3f50; }
 .bk-btn--primary:disabled {
     background: #e9eef0;
@@ -1544,7 +1544,7 @@
 .bk-btn--quiet-danger:hover { background: #fdf0ee; }
 .bk-btn--secondary {
     background: transparent;
-    color: #165166;
+    color: #4f6e79;
     border-color: #b9ccd3;
 }
 .bk-btn--secondary:hover { background: #eef4f6; }
@@ -1694,7 +1694,7 @@
     font-size: 1rem;
     font-weight: 800;
 }
-.nsx-avatar--ongoing { background: #dcebf0; color: #165166; }
+.nsx-avatar--ongoing { background: #dcebf0; color: #4f6e79; }
 .nsx-avatar--pending { background: #fdebd0; color: #9a5b00; }
 .nsx-head-text { min-inline-size: 0; }
 .nsx-eyebrow {
@@ -1728,7 +1728,7 @@
     border-radius: 50%;
     background: currentColor;
 }
-.nsx-status--ongoing { background: #e3f0f4; color: #165166; }
+.nsx-status--ongoing { background: #e3f0f4; color: #4f6e79; }
 .nsx-status--pending { background: #fdf0dc; color: #8a5300; }
 .nsx-close {
     display: inline-grid;
@@ -1742,7 +1742,7 @@
     cursor: pointer;
     transition: background-color 150ms ease-out;
 }
-.nsx-close:hover { background: rgba(22, 81, 102, 0.08); }
+.nsx-close:hover { background: rgba(79, 110, 121, 0.08); }
 .nsx-close svg { inline-size: 1.15rem; block-size: 1.15rem; }
 
 .nsx-body {
@@ -1767,7 +1767,7 @@
     border-radius: 999px;
     font-size: 0.8125rem;
     font-weight: 600;
-    color: #165166;
+    color: #4f6e79;
     text-decoration: none;
     overflow-wrap: anywhere;
 }
@@ -1875,7 +1875,7 @@
     gap: 1rem;
     margin-block-start: 0.5rem;
     padding-block-start: 0.75rem;
-    border-block-start: 2px solid #165166;
+    border-block-start: 2px solid #4f6e79;
     font-weight: 800;
     color: #12313d;
 }

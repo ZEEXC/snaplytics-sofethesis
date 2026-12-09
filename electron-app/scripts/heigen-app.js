@@ -325,7 +325,7 @@ document.addEventListener("submit", async (e) => {
             setOnboardingFlag(!!result.needs_profile_setup);
             // One-shot: shell.html plays the welcome intro once, then clears this
             try { sessionStorage.setItem("hgPostLoginIntro", "1"); } catch (_) {}
-            showToast("Login successful!", "success");
+            showToast("Signed in", "success");
 
             if (result.needs_profile_setup && !MOCK_MODE) {
                 navigateTo("./pages/staff_admin/onboarding.html");

@@ -242,7 +242,7 @@ function renderCategories() {
     filtered.forEach((category, i) => {
         const card = document.createElement("div");
         card.className =
-            "group staff-card flex h-full flex-col overflow-hidden rounded-2xl transition-all hover:shadow-md hover:border-[color:rgba(22,81,102,0.28)]";
+            "group staff-card flex h-full flex-col overflow-hidden rounded-2xl transition-all hover:shadow-md hover:border-[color:rgba(79,110,121,0.28)]";
         const safeName = category.name.replace(/"/g, "&quot;");
         const safeImg = category.image || CATEGORY_PLACEHOLDER_IMG;
         card.innerHTML = `

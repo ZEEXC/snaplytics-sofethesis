@@ -64,9 +64,9 @@
             if (!dot) continue;
             if (i - 1 === currentStep) {
                 dot.classList.remove("bg-gray-300");
-                dot.classList.add("bg-[#165166]");
+                dot.classList.add("bg-[#4f6e79]");
             } else {
-                dot.classList.remove("bg-[#165166]");
+                dot.classList.remove("bg-[#4f6e79]");
                 dot.classList.add("bg-gray-300");
             }
         }

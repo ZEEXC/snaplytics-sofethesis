@@ -217,9 +217,9 @@ function renderCustomerDetails() {
             <div class="cdx-stat-hint">${hint}</div>
           </div>`;
         stats.innerHTML =
-            tile("Bookings", bookingCount.toLocaleString("en-PH"), bookingCount === 1 ? "1 confirmed visit" : `${bookingCount} confirmed visits`, "#165166") +
+            tile("Bookings", bookingCount.toLocaleString("en-PH"), bookingCount === 1 ? "1 confirmed visit" : `${bookingCount} confirmed visits`, "#4f6e79") +
             tile("Total spent", cdxPeso(totalSpent), paid.length ? `Avg ${cdxPeso(totalSpent / paid.length)} per booking` : "No paid bookings yet", "#c98a1e") +
-            tile("Loyalty points", formatCustomerLoyaltyPoints(c), canClaim ? "Enough to claim a package" : "Earned from completed bookings", "#7c3aed") +
+            tile("Loyalty points", formatCustomerLoyaltyPoints(c), canClaim ? "Enough to claim a package" : "Earned from completed bookings", "#668a96") +
             tile("Last visit", lastVisit ? cdxFormatDate(lastVisit) : "—", lastVisit ? "Most recent booking" : "No visits yet", "#22a06b");
     }
 
@@ -354,7 +354,7 @@ function renderViewButtons() {
         panels.innerHTML = `
           <div class="cdx-insights-idle">
             <div class="cdx-idle-option" onclick="togglePredictView()" role="button" tabindex="0">
-              <div class="cdx-idle-icon" style="--cdx-accent:#7c3aed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+              <div class="cdx-idle-icon" style="--cdx-accent:#668a96"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
               <div><div class="cdx-idle-title">Predict renewal</div><div class="cdx-idle-text">Estimate how likely this customer is to book again.</div></div>
             </div>
             <div class="cdx-idle-option" onclick="toggleRecommendationView()" role="button" tabindex="0">
@@ -1172,7 +1172,7 @@ function openCustomerAddToPackageModal(index) {
             .replace(/"/g, "&quot;");
     overlay.innerHTML = `
       <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6" role="dialog">
-        <h3 class="text-[#165166] font-bold text-lg mb-2">Add to Package</h3>
+        <h3 class="text-[#4f6e79] font-bold text-lg mb-2">Add to Package</h3>
         <p class="text-sm text-gray-600 mb-4">Select an existing category or create a new one.</p>
         <label class="text-xs font-bold text-[#5F6E79] block mb-1">Category</label>
         <select id="custAddPkgCatSelect" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-2">
@@ -1182,9 +1182,9 @@ function openCustomerAddToPackageModal(index) {
           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-4" />
         <div class="flex justify-end gap-2">
           <button type="button" onclick="closeCustomerAddToPackageModal()"
-            class="rounded-full border border-[#165166] text-[#165166] text-xs font-bold px-5 py-2">Cancel</button>
+            class="rounded-full border border-[#4f6e79] text-[#4f6e79] text-xs font-bold px-5 py-2">Cancel</button>
           <button type="button" id="custAddPkgConfirmBtn"
-            class="rounded-full bg-[#165166] text-white text-xs font-bold px-5 py-2">Add</button>
+            class="rounded-full bg-[#4f6e79] text-white text-xs font-bold px-5 py-2">Add</button>
         </div>
       </div>`;
     overlay.addEventListener("click", (e) => {
@@ -2200,9 +2200,9 @@ function downloadInvoicePDF() {
         .logo-wrap{display:flex;justify-content:center;margin:0 auto 12px auto}
         .logo-box{background:#fff;border-radius:10px;padding:8px 12px;display:inline-block}
         .logo{display:block;width:170px;height:auto;object-fit:contain;filter:${INVOICE_LOGO_FILTER}}
-        .title{font-size:1.75rem;font-weight:bold;color:#165166;text-align:center}
+        .title{font-size:1.75rem;font-weight:bold;color:#4f6e79;text-align:center}
         .row{display:flex;justify-content:space-between;padding:8px 0;font-size:0.8125rem}
-        .bold{font-weight:bold;font-size:1rem;color:#165166}
+        .bold{font-weight:bold;font-size:1rem;color:#4f6e79}
         .div{height:1px;background:#ddd;margin:20px 0}
       </style></head><body>
       <div class="logo-wrap"><div class="logo-box">

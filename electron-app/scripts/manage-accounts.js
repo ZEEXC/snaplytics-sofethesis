@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             try {
                                 // Use the correct API endpoint for creating staff
                                 await window.apiClient.auth.createStaffAccount(data);
-                                maToast('Staff account created!', 'success');
+                                maToast('Staff account created', 'success');
                                 window.closeCreateStaffModal();
                                 await loadManagedAccounts();
                             } catch (err) {
@@ -311,7 +311,7 @@ function maBuildFallbackAvatar(seedText) {
         .slice(0, 2)
         .join("")
         .toUpperCase();
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="100%" height="100%" fill="#E8F0F2"/><text x="50%" y="54%" font-size="42" text-anchor="middle" fill="#165166" font-family="Segoe UI, sans-serif" dy=".1em">${initials}</text></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="100%" height="100%" fill="#E8F0F2"/><text x="50%" y="54%" font-size="42" text-anchor="middle" fill="#4f6e79" font-family="Segoe UI, sans-serif" dy=".1em">${initials}</text></svg>`;
     return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 

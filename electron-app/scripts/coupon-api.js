@@ -1273,7 +1273,7 @@ async function renderPresetList() {
     const list = await loadEmailPresets();
     const pickClass = (active) =>
         `preset-pick w-full text-left px-2 py-1.5 rounded text-xs font-semibold ${
-            active ? "bg-[#165166] text-white" : "hover:bg-gray-100 text-[#424242]"
+            active ? "bg-[#4f6e79] text-white" : "hover:bg-gray-100 text-[#424242]"
         }`;
     const builtinButton = (t, badge = "") =>
         `<button type="button" data-builtin-id="${escapeHtml(t.id)}" class="${pickClass(t.id === selectedBuiltinTemplateId)}" title="Ready-made HTML email. Click Save to keep your own editable copy.">${escapeHtml(t.name)}${badge}</button>`;
@@ -1619,7 +1619,7 @@ async function renderSendCustomerList(page = 1) {
                 c.renewalBand === "likely" ? "Likely to renew" : c.renewalBand === "unlikely" ? "At risk" : "No prediction";
             return `
                 <label class="send-customer-row${checked ? " is-selected" : ""}">
-                    <input type="checkbox" class="flex-shrink-0 w-4 h-4 accent-[#165166]" ${checked ? "checked" : ""} onchange="toggleSendCustomer(${id}, this.checked, this)">
+                    <input type="checkbox" class="flex-shrink-0 w-4 h-4 accent-[#4f6e79]" ${checked ? "checked" : ""} onchange="toggleSendCustomer(${id}, this.checked, this)">
                     <span class="flex-1 min-w-0 leading-tight">
                         <span class="send-customer-name">${name}</span>
                         <span class="send-customer-email">${email || "—"}</span>
@@ -1648,7 +1648,7 @@ function updateSendSelectionSummary() {
     const foot = document.getElementById("sendFooterSummary");
     if (foot) {
         foot.innerHTML = n
-            ? `Sending to <strong class="text-[#165166]">${n.toLocaleString()}</strong> customer${n === 1 ? "" : "s"}`
+            ? `Sending to <strong class="text-[#4f6e79]">${n.toLocaleString()}</strong> customer${n === 1 ? "" : "s"}`
             : "No customers selected";
     }
     refreshPreviewIfRecipientChanged();
@@ -1828,11 +1828,11 @@ function setComposerModalView(mode) {
         previewWrap.classList.remove("hidden");
         syncFullscreenPreview();
     }
-    if (editorBtn) editorBtn.classList.toggle("bg-[#165166]", mode === "editor");
+    if (editorBtn) editorBtn.classList.toggle("bg-[#4f6e79]", mode === "editor");
     if (editorBtn) editorBtn.classList.toggle("text-white", mode === "editor");
-    if (previewBtn) previewBtn.classList.toggle("bg-[#165166]", mode === "preview");
+    if (previewBtn) previewBtn.classList.toggle("bg-[#4f6e79]", mode === "preview");
     if (previewBtn) previewBtn.classList.toggle("text-white", mode === "preview");
-    if (bothBtn) bothBtn.classList.toggle("bg-[#165166]", mode === "both");
+    if (bothBtn) bothBtn.classList.toggle("bg-[#4f6e79]", mode === "both");
     if (bothBtn) bothBtn.classList.toggle("text-white", mode === "both");
 }
 
@@ -2083,7 +2083,7 @@ function buildPlainTextPreviewSrcdoc(text) {
         ? escapeTemplateValue(text)
         : "<span style='color:#8a99a3'>Nothing to preview yet. Write your message above.</span>";
     return `<!doctype html><html><head><meta charset="utf-8"><style>
-body{margin:0;padding:16px;background:#fff;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1f3b47;line-height:1.55;white-space:pre-wrap;word-wrap:break-word}
+body{margin:0;padding:16px;background:#fff;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#334b54;line-height:1.55;white-space:pre-wrap;word-wrap:break-word}
 </style></head><body>${body}</body></html>`;
 }
 

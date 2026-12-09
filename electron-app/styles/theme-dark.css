@@ -54,8 +54,8 @@
     --heigen-btn-primary-grad-top: #447fa7;
     --heigen-btn-primary-grad-bottom: #468bb9;
     --heigen-btn-primary-fg: #080b0c;
-    --heigen-btn-primary-shadow: 0 2px 14px rgba(0, 0, 0, 0.38);
-    --heigen-btn-primary-shadow-hover: 0 4px 18px rgba(0, 0, 0, 0.42);
+    --heigen-btn-primary-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --heigen-btn-primary-shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.35);
     --heigen-btn-outline-border: rgba(113, 170, 208, 0.45);
     --heigen-btn-outline-border-hover: rgba(113, 170, 208, 0.6);
     --heigen-btn-secondary-hover-bg: #2f373d;
@@ -327,13 +327,13 @@
 }
 
 [data-theme="dark"] .loyalty-claim-option:hover:not(.is-locked) {
-    border-color: #BCD5BE;
+    border-color: #71aad0;
 }
 
 [data-theme="dark"] .loyalty-claim-option:has(input:checked) {
-    border-color: #BCD5BE;
-    background: rgba(188, 213, 190, 0.12);
-    box-shadow: inset 3px 0 0 #BCD5BE;
+    border-color: #71aad0;
+    background: rgba(113, 170, 208, 0.12);
+    box-shadow: inset 3px 0 0 #71aad0;
 }
 
 [data-theme="dark"] .loyalty-claim-option-name {
@@ -987,11 +987,11 @@
     border-color: rgba(152, 165, 174, 0.25) !important;
 }
 
-[data-theme="dark"] .text-\[\#165166\] {
+[data-theme="dark"] .text-\[\#4f6e79\] {
     color: var(--heigen-teal) !important;
 }
 
-[data-theme="dark"] .border-\[\#165166\] {
+[data-theme="dark"] .border-\[\#4f6e79\] {
     border-color: rgba(113, 170, 208, 0.55) !important;
 }
 
@@ -1096,9 +1096,9 @@
 }
 
 [data-theme="dark"] .customer-claim-chip {
-    background: #DE7F73;
-    border-color: #DE7F73;
-    color: #FFFBF4;
+    background: transparent;
+    border-color: #E8897D;
+    color: #F6EFE3;
 }
 
 [data-theme="dark"] .customer-points-progress {
@@ -1110,8 +1110,8 @@
 }
 
 [data-theme="dark"] .customer-claim-chip:hover {
-    background: #E8897D;
-    border-color: #E8897D;
+    background: #DE7F73;
+    border-color: #DE7F73;
 }
 
 [data-theme="dark"] .customer-action-claim {
@@ -1128,7 +1128,7 @@
 [data-theme="dark"] .customer-toolbar-footer-btn--primary {
     background: var(--heigen-teal);
     border-color: var(--heigen-teal);
-    color: var(--heigen-btn-primary-fg);
+    color: #111518;
 }
 
 [data-theme="dark"] .customer-toolbar-footer-btn--primary:hover:not(:disabled) {
@@ -1724,7 +1724,7 @@
 }
 
 [data-theme="dark"] .bg-\[\#9BB5BC\] {
-    background: linear-gradient(180deg, #0369a1 0%, #0c4a6e 100%) !important;
+    background: linear-gradient(180deg, #4f6e79 0%, #334b54 100%) !important;
     color: #eff6fb !important;
 }
 
@@ -2579,16 +2579,17 @@
     color: #fff;
 }
 
-/* Sign-in card: deep teal-to-midnight gradient (was bright royal blue at the top) */
+/* Sign-in card: dark brand blue-grey, tone shift only */
 [data-theme="dark"] .heigen-login-card.bg-\[\#4F6E79\] {
-    background:
-        radial-gradient(120% 80% at 0% 0%, rgba(113, 170, 208, 0.10) 0%, transparent 55%),
-        linear-gradient(160deg, #0f3a4a 0%, #0c2533 38%, #0a1824 68%, #060d16 100%) !important;
+    background: linear-gradient(160deg, #2a3e46 0%, #1e2529 100%) !important;
     border-color: rgba(125, 211, 252, 0.14);
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 [data-theme="dark"] .heigen-gradient {
-    background:
-        radial-gradient(120% 80% at 0% 0%, rgba(113, 170, 208, 0.08) 0%, transparent 55%),
-        linear-gradient(160deg, #0f3a4a 0%, #0c2533 38%, #0a1824 68%, #060d16 100%);
+    background: linear-gradient(160deg, #2a3e46 0%, #1e2529 100%);
+}
+
+/* Mint accent fill needs dark text (guide: dark blues on mint) */
+[data-theme="dark"] :is(.btn-edit:hover:not(:disabled), .btn-modal-back:hover, .btn-modal-next, .btn-confirm-cancel:hover) {
+    color: #111518;
 }

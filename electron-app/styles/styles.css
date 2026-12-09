@@ -11,7 +11,7 @@
   --color-lighter-yellow: #FFEDC0;
   --color-text-dark: #616161;
   --color-text-medium: #424242;
-  --color-navy: var(--heigen-brand, #165166);
+  --color-navy: var(--heigen-brand, #4f6e79);
   --color-gray: #ABB7C2;
   --color-black: #37352F;
   --color-white: #FFFFFF;
@@ -1094,7 +1094,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  transition: all 0.3s;
+  transition: color var(--heigen-transition), background-color var(--heigen-transition), border-color var(--heigen-transition), box-shadow var(--heigen-transition), opacity var(--heigen-transition), transform var(--heigen-transition);
 }
 
 .view-button {
@@ -1110,7 +1110,7 @@ body {
   border: none;
   cursor: pointer;
   box-shadow: 1px 1px 3px 0 #616161;
-  transition: all 0.2s;
+  transition: color var(--heigen-transition), background-color var(--heigen-transition), border-color var(--heigen-transition), box-shadow var(--heigen-transition), opacity var(--heigen-transition), transform var(--heigen-transition);
 }
 
 .view-button.inactive {
@@ -1563,7 +1563,7 @@ body {
   color: rgba(79, 110, 121, 0.5);
   font-size: 1rem;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: color var(--heigen-transition), background-color var(--heigen-transition), border-color var(--heigen-transition), box-shadow var(--heigen-transition), opacity var(--heigen-transition), transform var(--heigen-transition);
 }
 
 .addon-add:hover {

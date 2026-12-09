@@ -94,7 +94,7 @@ function ensureUploadSize(file) {
 }
 
 function formatPrice(price) {
-    return `₱${toAmount(price).toFixed(2)}`;
+    return `₱${toAmount(price).toLocaleString("en-PH", { maximumFractionDigits: 2 })}`;
 }
 
 function toAmount(value) {
@@ -188,7 +188,7 @@ async function initializeData() {
 }
 
 const CARD_SHELL =
-    "group flex h-full flex-col overflow-hidden rounded-2xl border border-[color:var(--heigen-border-ui)] bg-white shadow-sm transition-all hover:border-[color:rgba(22,81,102,0.28)] hover:shadow-md";
+    "group flex h-full flex-col overflow-hidden rounded-2xl border border-[color:var(--heigen-border-ui)] bg-white shadow-sm transition-all hover:border-[color:rgba(79,110,121,0.28)] hover:shadow-md";
 
 async function pendingPhotoToDataUrl(file, previewBoxId) {
     if (!file) return null;
@@ -259,8 +259,8 @@ function renderItems() {
                                     : `<p class="mt-0.5 font-segoe text-xs font-bold text-[color:var(--heigen-slate-deep)]">${formatPrice(item.price)}</p>`
                             }
                         </div>
-                        <button type="button" onclick="openEditModal(${item.id}, 'package')" title="Edit"
-                                class="shrink-0 rounded-lg p-2 text-[color:var(--heigen-slate-deep)] transition hover:bg-[color:var(--heigen-table-hover)]">✎</button>
+                        <button type="button" onclick="openEditModal(${item.id}, 'package')" title="Edit" aria-label="Edit"
+                                class="shrink-0 rounded-lg p-2 text-[color:var(--heigen-slate-deep)] transition hover:bg-[color:var(--heigen-table-hover)]"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></svg></button>
                     </div>
                     ${incBlock}
                 </div>
@@ -282,8 +282,8 @@ function renderItems() {
                             <h3 class="truncate font-segoe text-base font-bold text-[color:var(--heigen-slate-deep)]">${escapeHtml(item.name)}</h3>
                             <p class="mt-0.5 font-segoe text-xs font-bold text-[color:var(--heigen-slate-deep)]">${formatPrice(item.price)}</p>
                         </div>
-                        <button type="button" onclick="openEditModal(${item.id}, 'addon')" title="Edit"
-                                class="shrink-0 rounded-lg p-2 text-[color:var(--heigen-slate-deep)] transition hover:bg-[color:var(--heigen-table-hover)]">✎</button>
+                        <button type="button" onclick="openEditModal(${item.id}, 'addon')" title="Edit" aria-label="Edit"
+                                class="shrink-0 rounded-lg p-2 text-[color:var(--heigen-slate-deep)] transition hover:bg-[color:var(--heigen-table-hover)]"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></svg></button>
                     </div>
                     ${
                         item.description

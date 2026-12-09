@@ -37,7 +37,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: color var(--heigen-transition), background-color var(--heigen-transition), border-color var(--heigen-transition), box-shadow var(--heigen-transition), opacity var(--heigen-transition), transform var(--heigen-transition);
 }
 
 .panel-refresh-btn:hover {
@@ -167,7 +167,7 @@
     font-weight: 600;
     font-family: var(--font-body);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: color var(--heigen-transition), background-color var(--heigen-transition), border-color var(--heigen-transition), box-shadow var(--heigen-transition), opacity var(--heigen-transition), transform var(--heigen-transition);
     box-shadow: 2px 2px 2px rgba(97, 97, 97, 0.5);
 }
 
@@ -302,7 +302,7 @@
     border: 1px solid #e0e0e0;
     border-radius: var(--heigen-radius-lg);
     overflow: hidden;
-    transition: all 0.3s ease;
+    transition: color var(--heigen-transition), background-color var(--heigen-transition), border-color var(--heigen-transition), box-shadow var(--heigen-transition), opacity var(--heigen-transition), transform var(--heigen-transition);
     display: flex;
     flex-direction: column;
     min-height: 600px;
@@ -619,7 +619,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    transition: all 0.2s;
+    transition: color var(--heigen-transition), background-color var(--heigen-transition), border-color var(--heigen-transition), box-shadow var(--heigen-transition), opacity var(--heigen-transition), transform var(--heigen-transition);
     box-shadow: 2px 2px 2px rgba(97, 97, 97, 0.5);
 }
 
@@ -637,14 +637,14 @@
 .book-button--outline {
     margin-top: 10px;
     background: #fff;
-    color: var(--heigen-brand, #165166);
-    border: 2px solid var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
+    border: 2px solid var(--heigen-brand, #4f6e79);
     box-shadow: none;
 }
 
 .book-button--outline:hover {
-    background: rgba(22, 81, 102, 0.06);
-    border-color: var(--heigen-brand, #165166);
+    background: rgba(79, 110, 121, 0.06);
+    border-color: var(--heigen-brand, #4f6e79);
     transform: translateY(-1px);
 }
 
@@ -823,7 +823,7 @@
 .model-metrics-value {
     font-size: 0.75rem;
     font-weight: 700;
-    color: var(--heigen-brand, #165166);
+    color: var(--heigen-brand, #4f6e79);
     text-align: right;
 }
 
@@ -856,8 +856,8 @@
 }
 
 .model-metrics-recompute-btn {
-    border: 1px solid var(--heigen-brand, #165166);
-    background: var(--heigen-brand, #165166);
+    border: 1px solid var(--heigen-brand, #4f6e79);
+    background: var(--heigen-brand, #4f6e79);
     color: #ffffff;
     border-radius: var(--heigen-radius-sm);
     padding: 6px 10px;
@@ -922,7 +922,7 @@
     font-weight: 700;
     font-family: var(--font-display);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: color var(--heigen-transition), background-color var(--heigen-transition), border-color var(--heigen-transition), box-shadow var(--heigen-transition), opacity var(--heigen-transition), transform var(--heigen-transition);
     box-shadow: 2px 2px 2px rgba(97, 97, 97, 0.5);
 }
 

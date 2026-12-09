@@ -289,7 +289,7 @@
                     <div class="flex gap-2">
                         <input id="couponCode" type="text" placeholder="e.g. WELCOMEBACK20"
                                class="staff-input heigen-field flex-1 rounded-md px-3 py-2 text-sm">
-                        <button type="button" id="generateCodeBtn" class="hidden rounded-md bg-[#165166] text-white text-sm px-4 py-2 hover:bg-[#134152] whitespace-nowrap"
+                        <button type="button" id="generateCodeBtn" class="hidden rounded-md bg-[#4f6e79] text-white text-sm px-4 py-2 hover:bg-[#334b54] whitespace-nowrap"
                                 onclick="generateRandomCode()">Generate</button>
                     </div>
                 </div>
@@ -334,7 +334,7 @@
             <!-- Header -->
             <div class="flex items-start justify-between gap-3 px-5 pt-4 pb-3 border-b border-gray-200">
                 <div class="min-w-0">
-                    <h4 class="text-[#165166] font-extrabold text-base leading-tight">Send Coupon to Customers</h4>
+                    <h4 class="text-[#4f6e79] font-extrabold text-base leading-tight">Send Coupon to Customers</h4>
                     <p class="text-[11px] text-[#5F6E79] mt-0.5">Pick recipients, write the message, then register or email the coupon.</p>
                 </div>
                 <div class="flex items-center gap-3 shrink-0">
@@ -380,8 +380,8 @@
                                 <input type="date" id="sendFilterDateTo" class="staff-input heigen-field rounded-md px-2 py-1.5 text-xs w-full" />
                             </label>
                             <div class="flex gap-1.5 col-span-2 md:col-span-1">
-                                <button type="button" id="sendFilterApplyBtn" class="flex-1 rounded-md bg-[#165166] text-white px-3 py-1.5 text-[11px] font-bold shadow-sm hover:bg-[#134152]">Apply</button>
-                                <button type="button" id="sendFilterClearBtn" class="flex-1 rounded-md border border-[#165166] text-[#165166] bg-white px-3 py-1.5 text-[11px] font-bold">Reset</button>
+                                <button type="button" id="sendFilterApplyBtn" class="flex-1 rounded-md bg-[#4f6e79] text-white px-3 py-1.5 text-[11px] font-bold shadow-sm hover:bg-[#334b54]">Apply</button>
+                                <button type="button" id="sendFilterClearBtn" class="flex-1 rounded-md border border-[#4f6e79] text-[#4f6e79] bg-white px-3 py-1.5 text-[11px] font-bold">Reset</button>
                             </div>
                         </div>
                     </div>
@@ -423,9 +423,9 @@
                             <input id="presetNameInput" type="text" placeholder="Template name"
                                    class="staff-input heigen-field w-full rounded-md px-2 py-1 text-xs mb-1.5">
                             <div class="grid grid-cols-2 gap-1">
-                                <button type="button" onclick="startNewPreset()" class="rounded-md border border-[#165166] text-[#165166] text-[10px] font-bold py-1">New</button>
-                                <button type="button" onclick="saveCurrentPreset()" class="rounded-md bg-[#165166] text-white text-[10px] font-bold py-1">Save</button>
-                                <button type="button" onclick="updateSelectedPreset()" class="rounded-md border border-[#165166] text-[#165166] text-[10px] font-bold py-1">Update</button>
+                                <button type="button" onclick="startNewPreset()" class="rounded-md border border-[#4f6e79] text-[#4f6e79] text-[10px] font-bold py-1">New</button>
+                                <button type="button" onclick="saveCurrentPreset()" class="rounded-md bg-[#4f6e79] text-white text-[10px] font-bold py-1">Save</button>
+                                <button type="button" onclick="updateSelectedPreset()" class="rounded-md border border-[#4f6e79] text-[#4f6e79] text-[10px] font-bold py-1">Update</button>
                                 <button type="button" onclick="deleteSelectedPreset()" class="rounded-md border border-red-400 text-red-600 text-[10px] font-bold py-1">Delete</button>
                             </div>
                         </div>
@@ -508,9 +508,9 @@
             <div class="flex items-center justify-between gap-2 flex-wrap px-5 py-3 border-t border-gray-200 bg-[#F8FAFB]">
                 <span id="sendFooterSummary" class="text-xs text-[#5F6E79]">No customers selected</span>
                 <div class="flex gap-2 flex-wrap">
-                    <button onclick="closeSendModal()" class="rounded-full border border-[#165167] text-[#165166] text-xs h-[32px] px-5 bg-white hover:bg-gray-50">Cancel</button>
+                    <button onclick="closeSendModal()" class="rounded-full border border-[#4f6e79] text-[#4f6e79] text-xs h-[32px] px-5 bg-white hover:bg-gray-50">Cancel</button>
                     <button onclick="confirmSendCoupon()" id="sendBtn" class="rounded-full bg-[#9BB5BC] text-white text-xs h-[32px] px-5 shadow hover:bg-[#8aa6ad]" title="Link the coupon to the selected customers without emailing">Register only</button>
-                    <button onclick="sendCouponEmail()" id="sendEmailBtn" class="rounded-full bg-[#165167] text-white text-xs font-bold h-[32px] px-6 shadow hover:bg-[#134152]">Send email</button>
+                    <button onclick="sendCouponEmail()" id="sendEmailBtn" class="rounded-full bg-[#4f6e79] text-white text-xs font-bold h-[32px] px-6 shadow hover:bg-[#334b54]">Send email</button>
                 </div>
             </div>
         </div>
@@ -524,9 +524,9 @@
                     <p id="composerFullscreenPreviewAs" class="send-preview-as mt-0.5"></p>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap justify-end">
-                    <button type="button" id="fullscreenPreviewOnlyBtn" class="rounded border border-[#165166] text-white bg-[#165166] px-2 py-1 text-[11px] font-semibold hover:bg-[#134152]">Preview</button>
-                    <button type="button" id="fullscreenEditorOnlyBtn" class="rounded border border-[#165166] text-[#165166] px-2 py-1 text-[11px] font-semibold hover:bg-[#F5FAFC]">Edit HTML source</button>
-                    <button type="button" id="fullscreenBothBtn" class="rounded border border-[#165166] text-[#165166] px-2 py-1 text-[11px] font-semibold hover:bg-[#F5FAFC]">Side by side</button>
+                    <button type="button" id="fullscreenPreviewOnlyBtn" class="rounded border border-[#4f6e79] text-white bg-[#4f6e79] px-2 py-1 text-[11px] font-semibold hover:bg-[#334b54]">Preview</button>
+                    <button type="button" id="fullscreenEditorOnlyBtn" class="rounded border border-[#4f6e79] text-[#4f6e79] px-2 py-1 text-[11px] font-semibold hover:bg-[#F5FAFC]">Edit HTML source</button>
+                    <button type="button" id="fullscreenBothBtn" class="rounded border border-[#4f6e79] text-[#4f6e79] px-2 py-1 text-[11px] font-semibold hover:bg-[#F5FAFC]">Side by side</button>
                     <button aria-label="Close editor" type="button" onclick="closeComposerFullscreen()" class="text-gray-400 hover:text-gray-600 text-xl leading-none">✕</button>
                 </div>
             </div>
@@ -548,7 +548,7 @@
     </div>
     <div id="composerMinimizedDock" class="hidden fixed bottom-4 right-4 z-[80] bg-white border border-gray-300 rounded-full shadow-lg px-3 py-2 text-xs text-[#4F6E79] items-center gap-2">
         <span>HTML composer minimized</span>
-        <button type="button" onclick="restoreComposerFullscreen()" class="rounded border border-[#165166] text-[#165166] px-2 py-0.5 font-semibold hover:bg-[#F5FAFC]">Restore</button>
+        <button type="button" onclick="restoreComposerFullscreen()" class="rounded border border-[#4f6e79] text-[#4f6e79] px-2 py-0.5 font-semibold hover:bg-[#F5FAFC]">Restore</button>
         <button aria-label="Close editor" type="button" onclick="closeComposerFullscreen()" class="text-gray-400 hover:text-gray-600 leading-none text-base">✕</button>
     </div>
 
@@ -565,7 +565,7 @@
             </div>
             <div id="historyContent" class="hidden flex-1 min-h-0 flex flex-col gap-5 overflow-y-auto overscroll-contain">
                 <div>
-                    <h5 class="text-[#165166] font-bold text-sm mb-2">Customers with this coupon (sent / registered)</h5>
+                    <h5 class="text-[#4f6e79] font-bold text-sm mb-2">Customers with this coupon (sent / registered)</h5>
                     <p class="text-xs text-gray-500 mb-2">Staff send/register plus anyone who redeemed without a send record. “Uses” is redemptions per customer.</p>
                     <div class="overflow-x-auto border border-gray-200 rounded-lg max-h-[220px] overflow-y-auto">
                         <table class="staff-nested-table w-full text-xs min-w-[640px]">
@@ -585,7 +585,7 @@
                     <div id="historyRecipientsPagination" class="pagination mt-2"></div>
                 </div>
                 <div>
-                    <h5 class="text-[#165166] font-bold text-sm mb-2">Redemptions</h5>
+                    <h5 class="text-[#4f6e79] font-bold text-sm mb-2">Redemptions</h5>
                     <p class="text-xs text-gray-500 mb-2">Each time the coupon was applied on a booking: when, package, and booking reference.</p>
                     <div class="overflow-x-auto border border-gray-200 rounded-lg max-h-[280px] overflow-y-auto">
                         <table class="staff-nested-table w-full text-xs min-w-[720px]">
@@ -607,7 +607,7 @@
                 </div>
             </div>
             <div class="flex justify-end mt-3 flex-shrink-0">
-                <button type="button" onclick="closeHistoryModal()" class="rounded-full border border-[#165167] text-[#165166] text-xs h-[30px] px-6 shadow hover:bg-gray-50">Close</button>
+                <button type="button" onclick="closeHistoryModal()" class="rounded-full border border-[#4f6e79] text-[#4f6e79] text-xs h-[30px] px-6 shadow hover:bg-gray-50">Close</button>
             </div>
         </div>
     </div>

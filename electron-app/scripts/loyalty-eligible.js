@@ -12,8 +12,8 @@
     var MAX_CHIPS = 3;
     var DEFAULT_SUBJECT = "{customer_name}, your points can claim a package at Heigen Studio";
     var DEFAULT_HTML =
-        '<div style="font-family:Arial,Helvetica,sans-serif;color:#1f3b47;line-height:1.6;max-width:560px;">' +
-        '<h2 style="color:#165166;margin:0 0 12px;">Good news, {customer_name}!</h2>' +
+        '<div style="font-family:Arial,Helvetica,sans-serif;color:#334b54;line-height:1.6;max-width:560px;">' +
+        '<h2 style="color:#4f6e79;margin:0 0 12px;">Good news, {customer_name}!</h2>' +
         "<p>You've collected <strong>{current_points} loyalty points</strong> at Heigen Studio — enough to claim a package with your points.</p>" +
         "<p>Here's what you can claim right now:</p>" +
         "{claimable_packages}" +
@@ -332,7 +332,7 @@
             $("lpPreviewSubject").textContent = renderFor($("lpSubject").value, row, false);
             var body = renderFor(sanitize(currentHtml()), row, true);
             $("lpPreviewFrame").srcdoc =
-                '<!doctype html><html><head><meta charset="utf-8"><style>body{margin:16px;background:#fff;font-family:Arial,Helvetica,sans-serif;color:#1f3b47}</style></head><body>' +
+                '<!doctype html><html><head><meta charset="utf-8"><style>body{margin:16px;background:#fff;font-family:Arial,Helvetica,sans-serif;color:#334b54}</style></head><body>' +
                 body + "</body></html>";
         }, 120);
     }
