@@ -482,7 +482,7 @@
                 for (let i = 0; i < 60; i += 1) {
                     await new Promise((r) => setTimeout(r, 1000));
                     try { if ((await api.status()).on === want) break; } catch (_) {}
-                    if (i === 59) throw new Error("The server did not come back. Restart Django from the Starter.");
+                    if (i === 59) throw new Error("The server did not come back. Restart Django (Starter, or Manual Deploy on Render).");
                 }
                 window.apiClient?.cache?.clear();
                 window.top.location.reload();

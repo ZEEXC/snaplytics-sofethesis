@@ -10,6 +10,8 @@ from backend.loyalty_utils import maybe_credit_booking, refund_loyalty_claim
 from backend.models import Booking, Customer, Package
 from backend.renewal_utils import recompute_customer_renewal_profile
 from django.db import IntegrityError
+from django.db.models import Count, F, Q, Sum
+from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
@@ -26,6 +28,7 @@ from ._common import (
     _with_names,
     _write_action_log,
     _write_booking_updated_action_log,
+    parse_booking_ref,
 )
 from ..permissions import StaffOrKioskAction
 from ..serializers import BookingSerializer
@@ -35,10 +38,33 @@ from ..serializers import BookingSerializer
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
+# ?ordering= names the Bookings page may sort by → model fields (anything else keeps created_at).
+BOOKING_ORDERING_FIELDS = {
+    "id": "pk",
+    "date": "when",
+    "customer": "customer__full_name",
+    "package": "package__name",
+    "total": "total_price",
+    "status": "session_status",
+}
+
+
+def _parse_iso(value):
+    """Aware datetime from an ISO string, or None (bad input is ignored, not a 500)."""
+    try:
+        parsed = parse_datetime((value or "").strip())
+    except ValueError:
+        return None
+    if parsed is not None and timezone.is_naive(parsed):
+        parsed = timezone.make_aware(parsed)
+    return parsed
+
+
 class BookingViewSet(viewsets.ModelViewSet):
     """
     Standard CRUD plus:
       GET   /api/bookings/?status=Pending,Ongoing  → notification panel feed
+      GET   /api/bookings/?date_from&date_to&search&ordering&with_summary=1 → staff Bookings page
       PATCH /api/bookings/<id>/status/             → lightweight status mutation
     """
 
@@ -48,25 +74,80 @@ class BookingViewSet(viewsets.ModelViewSet):
     # Staff only. (The kiosk's /admin queue now needs the staff app.)
     kiosk_actions = ()
 
-    def get_queryset(self):
+    def _base_queryset(self):
+        """Every filter except ?status, so the Bookings page can count each status."""
+        params = self.request.query_params
         qs = (
             Booking.objects.select_related("customer", "package", "coupon").defer("package__image_url")
             .prefetch_related("bookingaddon_set__addon")
-            .order_by("created_at")
+            # Same date the serializer shows: the session date, else when it was booked.
+            .annotate(when=Coalesce("session_date", "created_at"))
         )
+
+        # ?customer_id=N  filter used by the customer-scoped booking list
+        customer_id = params.get("customer_id", "")
+        if customer_id:
+            qs = qs.filter(customer_id=customer_id)
+
+        # ?date_from / ?date_to: ISO datetimes from the browser (its local midnight), to is exclusive.
+        date_from = _parse_iso(params.get("date_from"))
+        if date_from is not None:
+            qs = qs.filter(when__gte=date_from)
+        date_to = _parse_iso(params.get("date_to"))
+        if date_to is not None:
+            qs = qs.filter(when__lt=date_to)
+
+        # ?search: "#N" is booking N; digits also match a booking; else customer or package name.
+        search = (params.get("search") or "").strip()
+        booking_ref = parse_booking_ref(search)
+        if booking_ref is not None:
+            qs = qs.filter(pk=booking_ref)
+        elif search:
+            match = Q(customer__full_name__icontains=search) | Q(package__name__icontains=search)
+            if search.isdigit():
+                match |= Q(pk=int(search))
+            qs = qs.filter(match)
+        return qs
+
+    def get_queryset(self):
+        qs = self._base_queryset()
 
         # ?status=Pending,Ongoing  filter used by the notification panel
         status_param = self.request.query_params.get("status", "")
         if status_param:
             statuses = [s.strip() for s in status_param.split(",") if s.strip()]
-            qs = qs.filter(session_status__in=statuses)
+            status_q = Q(session_status__in=statuses)
+            if "BOOKED" in statuses:
+                # Imported bookings have no status; they count as done (see VISIBLE_CUSTOMER_BOOKING_FILTER).
+                status_q |= Q(session_status__isnull=True) | Q(session_status="")
+            qs = qs.filter(status_q)
 
-        # ?customer_id=N  filter used by the customer-scoped booking list
-        customer_id = self.request.query_params.get("customer_id", "")
-        if customer_id:
-            qs = qs.filter(customer_id=customer_id)
+        # ?ordering=-date  (Bookings page); only these fields, pk breaks ties so pages stay stable.
+        ordering = self.request.query_params.get("ordering", "")
+        field = BOOKING_ORDERING_FIELDS.get(ordering.lstrip("-"))
+        if field:
+            desc = ordering.startswith("-")
+            return qs.order_by(
+                F(field).desc(nulls_last=True) if desc else F(field).asc(nulls_last=True),
+                "-pk" if desc else "pk",
+            )
+        return qs.order_by("created_at")
 
-        return qs
+    def list(self, request, *args, **kwargs):
+        response = super().list(request, *args, **kwargs)
+        # ?with_summary=1: per-status counts and done revenue for the same date range and search.
+        if request.query_params.get("with_summary") in ("1", "true") and isinstance(response.data, dict):
+            base = self._base_queryset()
+            done = Q(session_status="BOOKED") | Q(session_status__isnull=True) | Q(session_status="")
+            response.data["summary"] = base.aggregate(
+                total=Count("pk"),
+                pending=Count("pk", filter=Q(session_status="Pending")),
+                ongoing=Count("pk", filter=Q(session_status="Ongoing")),
+                done=Count("pk", filter=done),
+                cancelled=Count("pk", filter=Q(session_status="Cancelled")),
+                revenue=Sum("total_price", filter=done),
+            )
+        return response
 
     def perform_create(self, serializer):
         super().perform_create(serializer)

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="text-scale" content="scale" />
+    <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'" />
+    <script src="../../scripts/theme.js"></script>
+    <title>Heigen – Bookings</title>
+    <link rel="stylesheet" href="../../styles/main.css">
+    <link rel="stylesheet" href="../../styles/customers.css">
+    <link rel="stylesheet" href="../../styles/theme-dark.css">
+    <script src="../../scripts/alert-modal.js"></script>
+    <link rel="stylesheet" href="../../styles/tailwind.css">
+    <link rel="stylesheet" href="../../styles/ui.css">
+    <script src="../../scripts/ui-kit.js"></script>
+</head>
+<body class="staff-body h-screen overflow-hidden flex flex-col">
+    <div class="main-content flex flex-col flex-1 min-h-0 overflow-hidden">
+        <div class="header staff-shell-header">
+            <div class="staff-header-start">
+                <h1 class="staff-page-title truncate">Bookings</h1>
+            </div>
+            <div class="staff-header-user">
+                <div class="staff-header-user-meta">
+                    <div class="staff-header-user-name" data-user-name>—</div>
+                    <div class="staff-header-user-role" data-user-role>—</div>
+                </div>
+                <img src="" alt="User Avatar" class="staff-header-avatar" data-user-avatar>
+            </div>
+        </div>
+
+        <main class="staff-main flex-1 min-h-0">
+            <div class="hg-page mx-auto w-full space-y-6 box-border">
+
+            <section class="staff-toolbar-surface bk-toolbar" aria-label="Period">
+                <div class="bk-toolbar-head">
+                    <div class="bk-period">
+                        <button type="button" class="bk-step" id="bookingsPrev" aria-label="Previous period">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                        </button>
+                        <h2 class="bk-period-title" id="bookingsPeriodLabel">This month</h2>
+                        <button type="button" class="bk-step" id="bookingsNext" aria-label="Next period">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+                        </button>
+                    </div>
+                    <button type="button" id="refreshBookingsBtn" class="staff-btn-secondary al-btn shrink-0 inline-flex items-center gap-1.5">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                        Refresh
+                    </button>
+                </div>
+                <div class="bk-chip-row">
+                    <div class="bk-chip-row" role="group" aria-label="Quick periods" id="bookingsRangeChips">
+                        <button type="button" class="hg-chip" data-range="today" aria-pressed="false">Today</button>
+                        <button type="button" class="hg-chip" data-range="week" aria-pressed="false">This week</button>
+                        <button type="button" class="hg-chip" data-range="this_month" aria-pressed="true">This month</button>
+                        <button type="button" class="hg-chip" data-range="last_month" aria-pressed="false">Last month</button>
+                        <button type="button" class="hg-chip" data-range="this_year" aria-pressed="false">This year</button>
+                        <button type="button" class="hg-chip" data-range="all" aria-pressed="false">All time</button>
+                    </div>
+                    <div class="bk-custom" role="group" aria-label="Custom dates">
+                        <label for="bookingsDateFrom" class="bk-sr">From</label>
+                        <input id="bookingsDateFrom" type="date" class="staff-input heigen-field al-input">
+                        <span aria-hidden="true">–</span>
+                        <label for="bookingsDateTo" class="bk-sr">To</label>
+                        <input id="bookingsDateTo" type="date" class="staff-input heigen-field al-input">
+                    </div>
+                </div>
+            </section>
+
+            <section class="hg-kpis" aria-label="Period totals">
+                <article class="hg-kpi" style="--hg-kpi-accent:#165166">
+                    <div class="hg-kpi-head">
+                        <span class="hg-kpi-label">Bookings</span>
+                        <span class="hg-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+                    </div>
+                    <div class="hg-kpi-value" id="kpiTotal"><span class="hg-skel" style="width:4rem;height:1.6rem"></span></div>
+                    <div class="hg-kpi-trend" id="kpiTotalNote">&nbsp;</div>
+                </article>
+                <article class="hg-kpi" style="--hg-kpi-accent:#22a06b">
+                    <div class="hg-kpi-head">
+                        <span class="hg-kpi-label">Revenue</span>
+                        <span class="hg-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 20V4h6a4 4 0 0 1 0 8H7M4 8h12M4 11h12"/></svg></span>
+                    </div>
+                    <div class="hg-kpi-value" id="kpiRevenue"><span class="hg-skel" style="width:6rem;height:1.6rem"></span></div>
+                    <div class="hg-kpi-trend">From done sessions</div>
+                </article>
+                <article class="hg-kpi" style="--hg-kpi-accent:#c98a1e">
+                    <div class="hg-kpi-head">
+                        <span class="hg-kpi-label">Average sale</span>
+                        <span class="hg-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span>
+                    </div>
+                    <div class="hg-kpi-value" id="kpiAverage"><span class="hg-skel" style="width:5rem;height:1.6rem"></span></div>
+                    <div class="hg-kpi-trend">Per done session</div>
+                </article>
+                <article class="hg-kpi" style="--hg-kpi-accent:#7c3aed">
+                    <div class="hg-kpi-head">
+                        <span class="hg-kpi-label">Waiting</span>
+                        <span class="hg-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                    </div>
+                    <div class="hg-kpi-value" id="kpiWaiting"><span class="hg-skel" style="width:3rem;height:1.6rem"></span></div>
+                    <div class="hg-kpi-trend" id="kpiWaitingNote">&nbsp;</div>
+                </article>
+            </section>
+
+            <section class="heigen-surface rounded-2xl shadow-sm bk-table-card" aria-label="Bookings list">
+                <div class="bk-table-bar">
+                    <div class="bk-chip-row" role="group" aria-label="Status" id="bookingsStatusChips">
+                        <button type="button" class="hg-chip" data-status="" aria-pressed="true">All <span class="bk-count" data-count="total"></span></button>
+                        <button type="button" class="hg-chip" data-status="BOOKED" aria-pressed="false">Done <span class="bk-count" data-count="done"></span></button>
+                        <button type="button" class="hg-chip" data-status="Pending" aria-pressed="false">Pending <span class="bk-count" data-count="pending"></span></button>
+                        <button type="button" class="hg-chip" data-status="Ongoing" aria-pressed="false">Ongoing <span class="bk-count" data-count="ongoing"></span></button>
+                        <button type="button" class="hg-chip" data-status="Cancelled" aria-pressed="false">Cancelled <span class="bk-count" data-count="cancelled"></span></button>
+                    </div>
+                    <div class="bk-search">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                        <input id="bookingsSearch" type="search" placeholder="Customer, package or #ref" aria-label="Search bookings" class="staff-input heigen-field al-input">
+                    </div>
+                </div>
+
+                <div class="bk-table-region" id="bookingsRegion" role="region" aria-labelledby="bookingsCaption" tabindex="0">
+                    <table class="w-full text-sm heigen-table action-logs-table bk-table">
+                        <caption id="bookingsCaption" class="bk-sr">Bookings</caption>
+                        <thead class="text-white sticky top-0 z-10">
+                            <tr id="bookingsHead">
+                                <th scope="col" class="text-left" data-sort="id"><button type="button" class="hg-sort-btn customer-sort-btn customer-sort-btn--on-teal" aria-description="Sortable"><span class="customer-sort-btn__label">Ref</span><span class="customer-sort-btn__hint" aria-hidden="true"></span></button></th>
+                                <th scope="col" class="text-left" data-sort="date" aria-sort="descending"><button type="button" class="hg-sort-btn customer-sort-btn customer-sort-btn--on-teal" aria-description="Sortable"><span class="customer-sort-btn__label">Session date</span><span class="customer-sort-btn__hint" aria-hidden="true"></span></button></th>
+                                <th scope="col" class="text-left" data-sort="customer"><button type="button" class="hg-sort-btn customer-sort-btn customer-sort-btn--on-teal" aria-description="Sortable"><span class="customer-sort-btn__label">Customer</span><span class="customer-sort-btn__hint" aria-hidden="true"></span></button></th>
+                                <th scope="col" class="text-left" data-sort="package"><button type="button" class="hg-sort-btn customer-sort-btn customer-sort-btn--on-teal" aria-description="Sortable"><span class="customer-sort-btn__label">Package</span><span class="customer-sort-btn__hint" aria-hidden="true"></span></button></th>
+                                <th scope="col" class="text-right" data-sort="total"><button type="button" class="hg-sort-btn customer-sort-btn customer-sort-btn--on-teal" aria-description="Sortable"><span class="customer-sort-btn__label">Total</span><span class="customer-sort-btn__hint" aria-hidden="true"></span></button></th>
+                                <th scope="col" class="text-left" data-sort="status"><button type="button" class="hg-sort-btn customer-sort-btn customer-sort-btn--on-teal" aria-description="Sortable"><span class="customer-sort-btn__label">Status</span><span class="customer-sort-btn__hint" aria-hidden="true"></span></button></th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookingsBody"></tbody>
+                    </table>
+                </div>
+
+                <div id="bookingsEmpty" class="hidden">
+                    <div class="hg-empty"><div class="hg-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><div class="hg-empty-title">No bookings here</div><div class="hg-empty-text" id="bookingsEmptyText">Nothing matches this period and filter.</div></div>
+                </div>
+            </section>
+
+            <div id="bookingsPagination" class="pagination mt-4"></div>
+            <p id="bookingsStatus" class="bk-sr" role="status"></p>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../scripts/api-client.js"></script>
+    <script src="../../scripts/heigen-api.js"></script>
+    <script src="../../scripts/staff-auth.js"></script>
+    <script src="../../scripts/staff-guard.js"></script>
+    <script src="../../scripts/staff-profile.js"></script>
+    <script src="../../scripts/staff-embed.js"></script>
+    <script src="../../scripts/pager.js"></script>
+    <script src="../../scripts/bookings.js"></script>
+</body>
+</html>

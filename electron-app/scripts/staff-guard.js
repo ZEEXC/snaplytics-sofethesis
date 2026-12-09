@@ -26,6 +26,7 @@
         "dashboard.html",
         "customers.html",
         "customer-details.html",
+        "bookings.html",
         "packages.html",
         "packages-list.html",
         "action-logs.html",

@@ -32,6 +32,7 @@ var shellNavToken = 0;
 var FRAME_SOFT_REFRESH = {
     "dashboard.html": ["initCharts"],
     "customers.html": ["loadCustomers"],
+    "bookings.html": ["loadBookings"],
     "coupons.html": ["loadCoupons"],
     "manage-accounts.html": ["loadManagedAccounts"],
     "packages.html": ["loadCategories"],

@@ -652,6 +652,61 @@ class BookingTotalTests(APITestCase):
         self.assertAlmostEqual(BookingSerializer(booking).data["discount"], 24.9)
 
 
+class BookingsPageTests(APITestCase):
+    """GET /api/bookings/ filters for the staff Bookings page."""
+
+    def setUp(self):
+        cache.clear()
+        self.client.force_authenticate(get_user_model().objects.create_user(username="staff", password="pw"))
+        ana = Customer.objects.create(full_name="Ana", email="ana@example.com")
+        bo = Customer.objects.create(full_name="Bo", email="bo@example.com")
+        dec = datetime(2026, 12, 5, 3, tzinfo=dt_timezone.utc)
+        nov = datetime(2026, 11, 20, 3, tzinfo=dt_timezone.utc)
+        self.done = Booking.objects.create(customer=ana, session_date=dec, total_price=500, session_status="BOOKED")
+        self.imported = Booking.objects.create(customer=bo, session_date=dec, total_price=300)
+        self.cancelled = Booking.objects.create(customer=bo, session_date=dec, total_price=999, session_status="Cancelled")
+        # No session date: falls back to created_at.
+        self.pending = Booking.objects.create(customer=ana, created_at=dec, total_price=100, session_status="Pending")
+        self.old = Booking.objects.create(customer=ana, session_date=nov, total_price=700, session_status="BOOKED")
+
+    def get(self, **params):
+        response = self.client.get("/api/bookings/", params)
+        self.assertEqual(response.status_code, 200, response.content)
+        return response.json()
+
+    def ids(self, data):
+        return [row["id"] for row in data["results"]]
+
+    def test_date_range_uses_session_date_else_created_at(self):
+        data = self.get(date_from="2026-12-01T00:00:00Z", date_to="2027-01-01T00:00:00Z")
+        self.assertEqual(
+            sorted(self.ids(data)),
+            sorted([self.done.pk, self.imported.pk, self.cancelled.pk, self.pending.pk]),
+        )
+
+    def test_summary_counts_every_status_and_done_revenue(self):
+        data = self.get(date_from="2026-12-01T00:00:00Z", status="Pending", with_summary=1)
+        self.assertEqual(self.ids(data), [self.pending.pk])
+        self.assertEqual(
+            data["summary"],
+            {"total": 4, "pending": 1, "ongoing": 0, "done": 2, "cancelled": 1, "revenue": 800},
+        )
+
+    def test_booked_status_includes_imported_bookings(self):
+        data = self.get(status="BOOKED", date_from="2026-12-01T00:00:00Z")
+        self.assertEqual(sorted(self.ids(data)), sorted([self.done.pk, self.imported.pk]))
+
+    def test_ordering_and_search(self):
+        data = self.get(ordering="-total")
+        self.assertEqual(self.ids(data)[0], self.cancelled.pk)
+        self.assertEqual(self.ids(self.get(search=f"#{self.old.pk}")), [self.old.pk])
+        self.assertEqual(sorted(self.ids(self.get(search="bo"))), sorted([self.imported.pk, self.cancelled.pk]))
+
+    def test_bad_params_are_ignored(self):
+        data = self.get(date_from="2026-13-45T00:00:00Z", ordering="password")
+        self.assertEqual(len(data["results"]), 5)
+
+
 class ActionLogBookingRefTests(APITestCase):
     def setUp(self):
         cache.clear()  # same ?q= URL across tests would hit the response cache
@@ -1369,3 +1424,25 @@ class DemoModeTests(APITestCase):
         self.assertEqual(list(Booking.objects.values_list("customer__full_name", "session_status")), [("Ana", "BOOKED")])
         # New rows after the restore get fresh ids, not ones clashing with restored rows.
         self.assertGreater(Customer.objects.create(full_name="Cy").pk, self.ana.pk)
+
+
+class DemoDbReloaderTests(APITestCase):
+    """The demo database switch restarts runserver or gunicorn, and refuses anything else."""
+
+    def test_picks_runserver_then_gunicorn_else_none(self):
+        import os
+        import sys
+        from unittest import mock
+
+        from endpoints.views.demo import _server_reloader
+
+        with mock.patch.dict(os.environ, {"RUN_MAIN": "true"}), mock.patch("os.utime") as utime:
+            _server_reloader()()
+            utime.assert_called_once()
+        with mock.patch.dict(os.environ, {"RUN_MAIN": ""}):
+            with mock.patch.dict(sys.modules, {"gunicorn": mock.Mock()}), \
+                    mock.patch("endpoints.views.demo.signal") as sig, mock.patch("os.kill") as kill:
+                _server_reloader()()
+                kill.assert_called_once_with(os.getppid(), sig.SIGHUP)
+            sys.modules.pop("gunicorn", None)
+            self.assertIsNone(_server_reloader())

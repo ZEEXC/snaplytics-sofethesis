@@ -172,6 +172,24 @@
         typeEl.value = uniqueTypes.indexOf(selected) >= 0 ? selected : "all";
     }
 
+    // Action text, with the customer's name (or "#id") as a link to their details page.
+    function actionTextHtml(row) {
+        var text = String(row.action_text || "");
+        var meta = row.metadata || {};
+        var id = Number(meta.customer_id);
+        if (!Number.isInteger(id) || id <= 0) return escapeHtml(text);
+        var labels = [meta.customer_name, meta.name, meta.current && meta.current.name, meta.previous && meta.previous.name, "#" + id];
+        for (var i = 0; i < labels.length; i += 1) {
+            var label = String(labels[i] || "").trim();
+            var at = label ? text.indexOf(label) : -1;
+            if (at < 0) continue;
+            return escapeHtml(text.slice(0, at)) +
+                "<a href='customer-details.html?id=" + id + "' class='staff-nested-table-link hg-pii'>" + escapeHtml(label) + "</a>" +
+                escapeHtml(text.slice(at + label.length));
+        }
+        return escapeHtml(text);
+    }
+
     function renderRows(rows) {
         var body = document.getElementById("actionLogsBody");
         if (!body) return;
@@ -181,7 +199,7 @@
                     "<tr class='action-log-row'>",
                     "<td class='action-log-td action-log-td--time px-4 py-3.5 whitespace-nowrap tabular-nums'>" + escapeHtml(formatDateTime(row.created_at)) + "</td>",
                     "<td class='action-log-td action-log-td--actor px-4 py-3.5 whitespace-nowrap'>" + escapeHtml(row.actor_label || "System") + "</td>",
-                    "<td class='action-log-td action-log-td--text px-4 py-3.5'>" + escapeHtml(row.action_text || "") + "</td>",
+                    "<td class='action-log-td action-log-td--text px-4 py-3.5'>" + actionTextHtml(row) + "</td>",
                     "<td class='action-log-td action-log-td--type px-4 py-3.5 whitespace-nowrap'><span class='action-log-type-pill' title='" + escapeHtml(row.action_type || "") + "'>" + escapeHtml(humanizeActionType(row.action_type || "")) + "</span></td>",
                     "</tr>",
                 ].join("");

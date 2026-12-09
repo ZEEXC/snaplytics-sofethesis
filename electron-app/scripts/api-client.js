@@ -251,6 +251,10 @@ window.apiClient = {
             }
         },
 
+        /** GET /api/bookings/?page&ordering&date_from&date_to&status&search&with_summary (Bookings page) */
+        // _request, not http.get: the page needs count and summary, which _unwrap drops.
+        list: (params = {}) => _request("GET", `/bookings/?${new URLSearchParams(params).toString()}`),
+
         /** GET /api/bookings/<bid>/ */
         get: (bid) => http.get(`/bookings/${bid}/`),
 
