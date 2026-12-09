@@ -44,12 +44,20 @@
         <main class="staff-main flex-1 min-h-0">
             <div class="hg-page mx-auto w-full box-border space-y-6">
                 <!-- Toolbar -->
-                <div class="staff-toolbar-surface space-y-3">
-                    <p class="staff-eyebrow">Catalog</p>
-                    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+                <section class="staff-toolbar-surface staff-toolbar" aria-labelledby="catalogToolbarTitle">
+                    <header class="staff-toolbar-head">
+                        <span class="staff-toolbar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span>
+                        <div class="staff-toolbar-intro">
+                            <h2 class="staff-toolbar-title" id="catalogToolbarTitle">Catalog</h2>
+                        </div>
+                        <div class="staff-toolbar-actions">
+                            <button type="button" onclick="openCreateModal(currentTab)" class="staff-btn-primary al-btn inline-flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add new</button>
+                        </div>
+                    </header>
+                    <div class="staff-toolbar-controls justify-between">
                         <div class="flex flex-wrap items-center justify-between gap-3 sm:justify-start">
                             <button type="button" onclick="goBackToPackages()"
-                                    class="staff-btn-primary min-h-[34px] px-3.5 py-0 text-xs gap-2">
+                                    class="staff-btn-primary min-h-[36px] px-4 py-0 text-xs gap-2">
                                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                                     <path d="M4.578 7.451 9.909 1.562C10.435 1.073 11.334 1.42 11.334 2.111V13.89c0 .692-.9 1.038-1.425.549L3.578 8.549a.75.75 0 0 1 0-1.098Z" fill="currentColor"/>
                                 </svg>
@@ -69,7 +77,7 @@
                             <input type="search" id="searchInput" placeholder="Search by name…" autocomplete="off">
                         </div>
                     </div>
-                </div>
+                </section>
 
                 <!-- Loading indicator -->
                 <div id="listLoading" class="staff-loading-panel py-20">

@@ -37,13 +37,18 @@
         <main class="staff-main flex-1 min-h-0">
             <!-- Wider than other pages: the coupon table has 8 columns + 4 row actions -->
             <div class="hg-page mx-auto w-full space-y-6 box-border">
-                <div class="coupons-top-row">
-                <div class="staff-toolbar-surface space-y-2.5 coupons-promo-card">
-                    <div class="min-w-0 space-y-0.5">
-                        <p class="staff-eyebrow leading-tight">Promotions</p>
-                        <p class="text-sm staff-muted-text leading-snug max-w-[42rem]">Create discount codes, set limits and expiry, then send them to customers from the row actions.</p>
-                    </div>
-                    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:flex-wrap sm:gap-x-3 sm:gap-y-2 pt-2.5 border-t border-[color:var(--heigen-border-ui)]">
+                <section class="staff-toolbar-surface staff-toolbar" aria-labelledby="couponsToolbarTitle">
+                    <header class="staff-toolbar-head">
+                        <span class="staff-toolbar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a3 3 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a3 3 0 0 0 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg></span>
+                        <div class="staff-toolbar-intro">
+                            <h2 class="staff-toolbar-title" id="couponsToolbarTitle">Promotions</h2>
+                        </div>
+                        <div class="staff-toolbar-actions">
+                            <button type="button" id="loyaltySettingsOpenBtn" onclick="openLoyaltySettingsModal()" class="staff-btn-secondary al-btn inline-flex items-center gap-1.5 coupons-loyalty-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .9-5.1 4.8 1.3 7-6.2-3.5-6.2 3.5 1.3-7L2 9.4l7-.9z"/></svg><span class="coupons-loyalty-label">Loyalty points</span><span id="loyaltyEligibleBadge" class="coupons-loyalty-badge" hidden>0</span></button>
+                            <button type="button" onclick="openCreateModal()" class="staff-btn-primary al-btn inline-flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create coupon</button>
+                        </div>
+                    </header>
+                    <div class="staff-toolbar-controls">
                         <div class="flex flex-1 min-w-0 items-center gap-2 flex-wrap">
                             <div class="staff-search-well flex-1 min-w-[200px] max-w-md">
                                 <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
@@ -53,7 +58,7 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-2 sm:justify-end sm:ml-auto">
                             <div class="relative">
-                                <button id="couponsSortBtn" type="button" popovertarget="couponsSortMenu" class="staff-btn-secondary rounded-full h-[34px] px-3.5 text-xs font-semibold shadow-sm max-w-[min(100vw-2rem,280px)] truncate">
+                                <button id="couponsSortBtn" type="button" popovertarget="couponsSortMenu" class="staff-btn-secondary rounded-full h-[36px] px-4 text-xs font-semibold shadow-sm max-w-[min(100vw-2rem,280px)] truncate">
                                     Sort: Expiry (soonest)
                                 </button>
                                 <div id="couponsSortMenu" popover="auto" class="accounts-sort-menu rounded-xl shadow-xl p-2 w-56 backdrop-blur">
@@ -69,19 +74,10 @@
                                     <button type="button" class="accounts-sort-option w-full text-left px-3 py-2 text-xs font-semibold" data-sort-key="used" data-sort-dir="desc">Used (most first)</button>
                                 </div>
                             </div>
-                            <button id="couponsResetBtn" type="button" class="staff-btn-muted text-xs h-[34px] px-3 shadow-sm">Reset</button>
-                            <button type="button" onclick="openCreateModal()" class="staff-btn-primary shrink-0 min-h-[34px] text-xs px-4">Create coupon</button>
+                            <button id="couponsResetBtn" type="button" class="staff-btn-muted text-xs h-[36px] px-4 shadow-sm">Reset</button>
                         </div>
                     </div>
-                </div>
-
-                <aside class="coupons-loyalty-slot heigen-surface" aria-label="Loyalty points">
-                    <span id="loyaltyEligibleBadge" class="coupons-loyalty-badge" hidden>0</span>
-                    <span class="coupons-loyalty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6.5 7 .9-5.1 4.8 1.3 7-6.2-3.5-6.2 3.5 1.3-7L2 9.4l7-.9z"/></svg></span>
-                    <p class="coupons-loyalty-label">Configure loyalty points</p>
-                    <button type="button" id="loyaltySettingsOpenBtn" onclick="openLoyaltySettingsModal()" class="staff-btn-primary text-xs px-5 min-h-[34px]">Settings</button>
-                </aside>
-                </div>
+                </section>
 
                 <div id="listLoading" class="staff-loading-panel">
                     <progress class="heigen-spinner" aria-label="Loading"></progress>

@@ -33,20 +33,25 @@
 
         <main class="staff-main flex-1 min-h-0">
             <div class="hg-page mx-auto w-full space-y-6 box-border">
-            <div class="staff-toolbar-surface space-y-4">
-                <div class="space-y-1 min-w-0">
-                    <p class="staff-eyebrow">Accounts</p>
-                    <p class="staff-page-lead">Search, sort, and manage staff or admin logins.</p>
-                </div>
-                <div class="flex flex-col gap-3 pt-2 staff-filter-row-divider lg:flex-row lg:items-center lg:justify-between">
-                <div class="flex items-center gap-2 flex-wrap">
-                    <div class="staff-search-well w-full min-w-0 max-w-[min(100%,380px)]">
+            <section class="staff-toolbar-surface staff-toolbar" aria-labelledby="accountsToolbarTitle">
+                <header class="staff-toolbar-head">
+                    <span class="staff-toolbar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 3.5a4 4 0 0 1 0 9M22 21a7 7 0 0 0-4-6.3"/></svg></span>
+                    <div class="staff-toolbar-intro">
+                        <h2 class="staff-toolbar-title" id="accountsToolbarTitle">Accounts</h2>
+                    </div>
+                    <div class="staff-toolbar-actions">
+                        <button id="openCreateStaffModalBtn" type="button" class="staff-btn-primary al-btn inline-flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create staff</button>
+                    </div>
+                </header>
+                <div class="staff-toolbar-controls justify-between">
+                <div class="flex flex-1 min-w-0 items-center gap-2 flex-wrap">
+                    <div class="staff-search-well flex-1 min-w-[200px] max-w-md">
                         <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                         <input type="search" id="accountsSearchInput" placeholder="Search name, username, email, phone…" autocomplete="off">
                     </div>
-                    <span id="accountsCountBadge" class="staff-toolbar-count-badge">0 accounts</span>
+                    <span id="accountsCountBadge" class="staff-toolbar-count-badge shrink-0">0 accounts</span>
                 </div>
-                <div class="flex items-center gap-2 flex-wrap justify-start lg:justify-end">
+                <div class="flex flex-wrap items-center gap-2 sm:justify-end sm:ml-auto">
                     <div class="relative">
                         <button id="accountsSortBtn" type="button" popovertarget="accountsSortMenu" class="staff-btn-secondary rounded-full h-[36px] px-4 text-xs font-semibold shadow-sm">
                             Sort: Role (A-Z)
@@ -65,13 +70,9 @@
                     <button id="accountsResetBtn" type="button" class="staff-btn-muted text-xs h-[36px] px-4 shadow-sm">
                         Reset
                     </button>
-                    <button id="openCreateStaffModalBtn" type="button" class="staff-btn-primary min-h-[36px] text-xs px-6 flex items-center gap-2">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
-                        Create Staff
-                    </button>
                 </div>
                 </div>
-            </div>
+            </section>
             <div id="accountsLoading" class="staff-loading-panel">
                 <progress class="heigen-spinner" aria-label="Loading"></progress>
                 <p class="staff-muted-text font-semibold text-sm">Loading accounts...</p>

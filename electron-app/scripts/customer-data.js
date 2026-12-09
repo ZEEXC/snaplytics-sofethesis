@@ -1221,11 +1221,23 @@ function syncSortControlValue() {
 }
 
 function setFilterModalOpen(open) {
-    const overlay = document.getElementById("customerFilterModalOverlay");
-    const toggleBtn = document.getElementById("filterToggleBtn");
-    if (!overlay) return;
-    overlay.hidden = !open;
-    if (toggleBtn) toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    const dialog = document.getElementById("customerFilterModalOverlay");
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    else if (!open && dialog.open) dialog.close();
+}
+
+// Light-dismiss fallback where <dialog closedby="any"> is unsupported (Safari).
+function bindFilterDialogLightDismiss() {
+    const dialog = document.getElementById("customerFilterModalOverlay");
+    if (!dialog || "closedBy" in HTMLDialogElement.prototype) return;
+    const outside = (e) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    dialog.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+    dialog.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e)) dialog.close(); });
 }
 
 /** Display renewal as percent; API sends 0..1 from the XGBoost model, or null. */
@@ -1902,29 +1914,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     document.getElementById("filterToggleBtn")?.addEventListener("click", () => {
-        const overlay = document.getElementById("customerFilterModalOverlay");
-        const isOpen = !!overlay && !overlay.hidden;
-        setFilterModalOpen(!isOpen);
+        setFilterModalOpen(true);
     });
-
-    document.getElementById("filterModalCloseBtn")?.addEventListener("click", () => {
-        setFilterModalOpen(false);
-    });
-
-    document.getElementById("customerFilterModalOverlay")?.addEventListener("click", (e) => {
-        if (e.target?.id === "customerFilterModalOverlay") {
-            setFilterModalOpen(false);
-        }
-    });
+    bindFilterDialogLightDismiss();
 
     document.getElementById("sortSelect")?.addEventListener("change", (e) => {
         pageState.selectedSort = e.target.value || "id-asc";
         pageState.currentPage = 1;
         renderTable();
-    });
-
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") setFilterModalOpen(false);
     });
 
     // Notification panel is handled globally by notif.js

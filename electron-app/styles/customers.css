@@ -1567,32 +1567,40 @@ textarea.form-input {
     line-height: 1.2;
 }
 
-.customer-table-topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-}
-
-.customer-filter-modal-overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 25;
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 8px;
-    background: rgba(15, 23, 42, 0.28);
-    border-radius: var(--heigen-radius-lg);
-}
-
+/* Native modal <dialog>; top layer, inert page and Esc come from showModal() */
 .customer-filter-modal {
-    width: min(720px, 100%);
+    width: min(720px, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: 4rem auto auto;
+    padding: 1rem 1.25rem 1.25rem;
     background: var(--heigen-field-bg);
+    color: inherit;
     border: 1px solid var(--heigen-border-ui);
-    border-radius: var(--heigen-radius-sm);
+    border-radius: var(--heigen-radius-lg);
     box-shadow: 0 14px 32px rgba(15, 23, 42, 0.2);
-    padding: 8px 10px 10px;
+}
+
+.customer-filter-modal:modal {
+    overscroll-behavior: contain;
+}
+
+.customer-filter-modal::backdrop {
+    background: rgba(15, 23, 42, 0.28);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+.customer-filter-modal .al-filters {
+    padding-top: 0;
+}
+
+.customer-filter-sort {
+    flex: 0 1 14rem;
+}
+
+.customer-filter-foot {
+    align-items: center;
+    padding-top: 0.85rem;
 }
 
 .customer-filter-modal-head {
@@ -1600,12 +1608,12 @@ textarea.form-input {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 6px;
+    margin-bottom: 0.85rem;
 }
 
 .customer-filter-modal-title {
     margin: 0;
-    font-size: 0.8125rem;
+    font-size: 1rem;
     font-weight: 700;
     color: var(--heigen-slate-deep);
     font-family: var(--font-display);
@@ -1625,96 +1633,6 @@ textarea.form-input {
 
 .customer-filter-modal-close:hover {
     background: var(--heigen-btn-secondary-hover-bg);
-}
-
-/* Filter modal only: shorter fields + tighter strip */
-.customer-filter-modal .customer-toolbar-search-wrap .customer-search-only {
-    padding: 5px 8px;
-    border-radius: var(--heigen-radius-sm);
-    gap: 5px;
-}
-
-.customer-filter-modal .customer-toolbar-search-wrap .customer-search-only svg {
-    width: 15px;
-    height: 15px;
-    flex-shrink: 0;
-}
-
-.customer-filter-modal .customer-toolbar-search-input {
-    font-size: 0.75rem;
-}
-
-.customer-filter-modal .customer-toolbar-label {
-    font-size: 0.6875rem;
-    line-height: 1.2;
-}
-
-.customer-filter-modal .customer-toolbar-field {
-    gap: 2px;
-}
-
-.customer-filter-modal .customer-toolbar-select,
-.customer-filter-modal .customer-toolbar-date {
-    height: 28px;
-    min-height: 28px;
-    padding: 0 8px;
-    font-size: 0.6875rem;
-    border-radius: var(--heigen-radius-sm);
-}
-
-.customer-filter-modal .customer-toolbar-select {
-    min-width: 0;
-    width: 100%;
-}
-
-.customer-filter-modal .customer-toolbar-daterange-inner {
-    padding: 4px 6px;
-    gap: 3px 5px;
-    border-radius: var(--heigen-radius-sm);
-}
-
-.customer-filter-modal .customer-toolbar-daterange-inner .customer-toolbar-date {
-    max-width: none;
-    flex: 1 1 7rem;
-}
-
-.customer-filter-modal .customer-toolbar-consent-chip {
-    min-height: 28px;
-    padding: 0 8px;
-    font-size: 0.6875rem;
-    border-radius: var(--heigen-radius-sm);
-}
-
-.customer-filter-modal .customer-toolbar-consent-input {
-    width: 14px;
-    height: 14px;
-}
-
-.customer-filter-modal .customer-toolbar-actions-strip {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 5px;
-    padding-top: 2px;
-}
-
-.customer-filter-modal .customer-toolbar-btn {
-    min-height: 28px;
-    height: 28px;
-    padding: 0 9px;
-    font-size: 0.6875rem;
-    border-radius: var(--heigen-radius-sm);
-}
-
-.customer-filter-modal .customer-toolbar-btn--primary {
-    padding-left: 12px;
-    padding-right: 12px;
-}
-
-.customer-filter-modal .customer-toolbar-btn--outline {
-    padding-left: 9px;
-    padding-right: 9px;
 }
 
 .customer-toolbar-btn--primary {

@@ -527,18 +527,7 @@
     color: var(--heigen-text);
 }
 
-[data-theme="dark"] .customer-table-topbar {
-    background: var(--heigen-toolbar-surface-bg) !important;
-    border-color: var(--heigen-border-ui) !important;
-    box-shadow: var(--heigen-shadow-surface) !important;
-}
-
-[data-theme="dark"] .customer-table-topbar .customer-toolbar-meta,
-[data-theme="dark"] .customer-table-topbar .text-\[\#4F6E79\] {
-    color: var(--heigen-text-muted) !important;
-}
-
-[data-theme="dark"] .customer-filter-modal-overlay {
+[data-theme="dark"] .customer-filter-modal::backdrop {
     background: rgba(8, 11, 12, 0.72);
 }
 

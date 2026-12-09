@@ -32,24 +32,23 @@
 
         <main class="staff-main flex-1 min-h-0">
             <div class="hg-page mx-auto w-full space-y-6 box-border">
-            <div class="staff-toolbar-surface al-filter-card">
-                <div class="al-filter-head">
-                    <div class="min-w-0">
-                        <p class="staff-eyebrow">Activity</p>
-                        <p class="staff-page-lead">Recent admin activity — bookings, packages, accounts, and security events.</p>
+            <section class="staff-toolbar-surface staff-toolbar" aria-labelledby="logsToolbarTitle">
+                <header class="staff-toolbar-head">
+                    <span class="staff-toolbar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+                    <div class="staff-toolbar-intro">
+                        <h2 class="staff-toolbar-title" id="logsToolbarTitle">Activity</h2>
                     </div>
-                    <button type="button" id="refreshActionLogsBtn" class="staff-btn-secondary al-btn shrink-0 inline-flex items-center gap-1.5">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-                        Refresh
-                    </button>
-                </div>
+                    <div class="staff-toolbar-actions">
+                        <button type="button" id="refreshActionLogsBtn" class="staff-btn-secondary al-btn inline-flex items-center gap-1.5"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Refresh </button>
+                    </div>
+                </header>
 
                 <div class="al-filters staff-filter-row-divider" role="group" aria-label="Filter activity">
                     <!-- Row 1: main filters -->
                     <div class="al-filter-main">
                         <div class="al-field">
                             <label for="logsSearchInput" class="action-logs-filter-label">Search</label>
-                            <input id="logsSearchInput" type="text" placeholder="Actor or action…" class="staff-input heigen-field al-input">
+                            <input id="logsSearchInput" type="search" autocomplete="off" placeholder="Actor or action…" class="staff-input heigen-field al-input">
                         </div>
                         <div class="al-field">
                             <label for="logsActorFilter" class="action-logs-filter-label">User</label>
@@ -82,7 +81,7 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
             <div id="logsLoading" class="staff-loading-panel">
                 <progress class="heigen-spinner" aria-label="Loading"></progress>

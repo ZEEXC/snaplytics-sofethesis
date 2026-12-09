@@ -241,91 +241,80 @@
 
                 <main class="page-content">
                     <div class="page-wrapper">
+                        <section class="staff-toolbar-surface staff-toolbar" aria-labelledby="customersToolbarTitle">
+                            <header class="staff-toolbar-head">
+                                <span class="staff-toolbar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                                <div class="staff-toolbar-intro">
+                                    <h2 class="staff-toolbar-title" id="customersToolbarTitle">Customers</h2>
+                                </div>
+                                <div class="staff-toolbar-actions">
+                                    <span id="customerToolbarCountMeta" class="staff-toolbar-count-badge" aria-live="polite">0 results</span>
+                                    <button type="button" id="filterToggleBtn" class="staff-btn-secondary al-btn inline-flex items-center gap-1.5"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg> Filter </button>
+                                    <button type="button" id="customerRefreshBtn" class="staff-btn-secondary al-btn inline-flex items-center gap-1.5"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Refresh </button>
+                                </div>
+                            </header>
+                        </section>
+
                         <!-- TABLE CONTAINER -->
                         <div class="table-container">
-                            <div
-                                class="customer-table-topbar staff-toolbar-surface mb-3 flex flex-wrap items-center justify-between gap-3"
-                            >
-                                <span id="customerToolbarCountMeta" class="customer-toolbar-meta font-semibold" aria-live="polite">0 results</span>
-                                <div class="customer-toolbar-right ml-auto flex items-center gap-2">
-                                    <button
-                                        type="button"
-                                        id="filterToggleBtn"
-                                        class="customer-toolbar-btn customer-toolbar-btn--outline font-poppins"
-                                        aria-controls="customerFilterModalOverlay"
-                                        aria-expanded="false"
-                                    >
-                                        Filter
-                                    </button>
-                                    <button
-                                        type="button"
-                                        id="customerRefreshBtn"
-                                        class="customer-toolbar-btn customer-toolbar-btn--outline font-poppins"
-                                    >
-                                        Refresh
-                                    </button>
+                            <dialog id="customerFilterModalOverlay" class="customer-filter-modal" closedby="any" aria-labelledby="customerFilterTitle">
+                                <div class="customer-filter-modal-head">
+                                    <h1 id="customerFilterTitle" class="customer-filter-modal-title">Filter customers</h1>
+                                    <form method="dialog">
+                                        <button type="submit" class="customer-filter-modal-close" aria-label="Close filters">×</button>
+                                    </form>
                                 </div>
-                            </div>
-
-                            <div id="customerFilterModalOverlay" class="customer-filter-modal-overlay" hidden>
-                                <div class="customer-filter-modal" role="dialog" aria-label="Search, sort, and filter customers">
-                                    <div class="customer-filter-modal-head">
-                                        <h3 class="customer-filter-modal-title">Filter customers</h3>
-                                        <button type="button" id="filterModalCloseBtn" class="customer-filter-modal-close" aria-label="Close filters">×</button>
-                                    </div>
-                                    <div class="customer-toolbar-body customer-toolbar-body--compact">
-                                        <div class="customer-toolbar-search-wrap customer-toolbar-search-wrap--full">
-                                            <div class="customer-search-only">
-                                                <svg width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                                    <path
-                                                        d="M7.49989 12.9548C10.5123 12.9548 12.9544 10.5128 12.9544 7.50037C12.9544 4.48795 10.5123 2.0459 7.49989 2.0459C4.48746 2.0459 2.04541 4.48795 2.04541 7.50037C2.04541 10.5128 4.48746 12.9548 7.49989 12.9548Z"
-                                                        stroke="#4F6E79"
-                                                        stroke-width="1.36362"
-                                                        stroke-linecap="round"
-                                                        stroke-linejoin="round"
-                                                    />
-                                                    <path
-                                                        d="M14.318 14.3175L11.3862 11.3857"
-                                                        stroke="#4F6E79"
-                                                        stroke-width="1.36362"
-                                                        stroke-linecap="round"
-                                                        stroke-linejoin="round"
-                                                    />
-                                                </svg>
-                                                <input type="text" id="searchInput" placeholder="Search by name, email, ID or #booking ref..." class="font-poppins customer-toolbar-search-input" />
-                                            </div>
+                                <div class="al-filters" role="group" aria-label="Customer filters">
+                                    <div class="al-field">
+                                        <label for="searchInput" class="action-logs-filter-label">Search</label>
+                                        <div class="staff-search-well">
+                                            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                            <input type="search" id="searchInput" placeholder="Name, email, ID or #booking ref…" autocomplete="off" autofocus />
                                         </div>
-
-                                        <div class="customer-toolbar-filters-row" aria-label="Customer filters">
-                                            <div class="customer-toolbar-field">
-                                                <label class="customer-toolbar-label" for="filterRenewalRisk">Renewal risk</label>
-                                                <select id="filterRenewalRisk" class="font-poppins customer-toolbar-select">
+                                    </div>
+                                    <div class="al-filter-main">
+                                        <div class="al-field">
+                                            <label for="filterRenewalRisk" class="action-logs-filter-label">Renewal risk</label>
+                                            <select id="filterRenewalRisk" class="staff-input heigen-field al-input">
                                                     <option value="all">All</option>
                                                     <option value="at_risk">At risk</option>
                                                     <option value="likely">Likely to renew</option>
                                                 </select>
-                                            </div>
-                                            <div class="customer-toolbar-field">
-                                                <label class="customer-toolbar-label" for="filterBookingActivity">Booking activity</label>
-                                                <select id="filterBookingActivity" class="font-poppins customer-toolbar-select">
+                                        </div>
+                                        <div class="al-field">
+                                            <label for="filterBookingActivity" class="action-logs-filter-label">Booking activity</label>
+                                            <select id="filterBookingActivity" class="staff-input heigen-field al-input">
                                                     <option value="all">All</option>
                                                     <option value="one">1 booking</option>
                                                     <option value="two_three">2–3 bookings</option>
                                                     <option value="four_plus">4+ bookings</option>
                                                 </select>
-                                            </div>
-                                            <div class="customer-toolbar-field">
-                                                <label class="customer-toolbar-label" for="filterLoyaltyPoints">Loyalty points</label>
-                                                <select id="filterLoyaltyPoints" class="font-poppins customer-toolbar-select">
+                                        </div>
+                                        <div class="al-field">
+                                            <label for="filterLoyaltyPoints" class="action-logs-filter-label">Loyalty points</label>
+                                            <select id="filterLoyaltyPoints" class="staff-input heigen-field al-input">
                                                     <option value="all">All</option>
                                                     <option value="can_claim">Can claim a package</option>
                                                     <option value="has">Has points</option>
                                                     <option value="none">No points</option>
                                                 </select>
+                                        </div>
+                                    </div>
+                                    <div class="al-filter-sub">
+                                        <div class="al-date-pair" role="group" aria-label="Last updated between dates">
+                                            <div class="al-field">
+                                                <label for="filterDateFrom" class="action-logs-filter-label">Updated from</label>
+                                                <input type="date" id="filterDateFrom" class="staff-input heigen-field al-input" />
                                             </div>
-                                            <div class="customer-toolbar-field">
-                                                <label class="customer-toolbar-label" for="sortSelect">Sort by</label>
-                                                <select id="sortSelect" class="font-poppins customer-toolbar-select">
+                                            <span class="al-date-sep" aria-hidden="true">–</span>
+                                            <div class="al-field">
+                                                <label for="filterDateTo" class="action-logs-filter-label">To</label>
+                                                <input type="date" id="filterDateTo" class="staff-input heigen-field al-input" />
+                                            </div>
+                                        </div>
+                                        <div class="al-field customer-filter-sort">
+                                            <label for="sortSelect" class="action-logs-filter-label">Sort by</label>
+                                            <select id="sortSelect" class="staff-input heigen-field al-input">
                                                     <option value="id-asc">ID: Low to High</option>
                                                     <option value="id-desc">ID: High to Low</option>
                                                     <option value="name-asc">Name: A - Z</option>
@@ -343,32 +332,20 @@
                                                     <option value="bookings-asc">Bookings: Low to High</option>
                                                     <option value="bookings-desc">Bookings: High to Low</option>
                                                 </select>
-                                            </div>
-                                            <label class="customer-toolbar-consent-chip">
-                                                <input type="checkbox" id="filterConsentAgreed" class="customer-toolbar-consent-input" />
-                                                <span>Consent agreed only</span>
-                                            </label>
-                                            <div class="customer-toolbar-field">
-                                                <label class="customer-toolbar-label" for="filterDateFrom">Updated</label>
-                                                <div class="customer-toolbar-daterange-inner" role="group" aria-label="Last updated between dates">
-                                                    <input type="date" id="filterDateFrom" class="font-poppins customer-toolbar-date" aria-label="Updated from" />
-                                                    <span class="customer-toolbar-range-sep" aria-hidden="true">–</span>
-                                                    <input type="date" id="filterDateTo" class="font-poppins customer-toolbar-date" aria-label="Updated to" />
-                                                </div>
-                                            </div>
                                         </div>
-
-                                        <div class="customer-toolbar-actions-strip" role="toolbar" aria-label="Apply filters and list actions">
-                                            <button type="button" id="filterBarClearBtn" class="customer-toolbar-btn customer-toolbar-btn--outline font-poppins" title="Clear filter fields and search">
-                                                Clear filters
-                                            </button>
-                                            <button type="button" id="filterApplyBtn" class="customer-toolbar-btn customer-toolbar-btn--primary font-poppins">
-                                                Apply filters
-                                            </button>
+                                    </div>
+                                    <div class="al-filter-sub staff-filter-row-divider customer-filter-foot">
+                                        <label class="flex cursor-pointer items-center gap-2 select-none text-xs font-semibold staff-muted-text">
+                                            <input type="checkbox" id="filterConsentAgreed" class="staff-checkbox-teal h-4 w-4 shrink-0 rounded" />
+                                            <span>Consent agreed only</span>
+                                        </label>
+                                        <div class="al-filter-actions">
+                                            <button type="button" id="filterBarClearBtn" class="staff-btn-secondary al-btn" title="Clear filter fields and search">Clear</button>
+                                            <button type="button" id="filterApplyBtn" class="staff-btn-primary al-btn">Apply</button>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </dialog>
 
                             <div id="customersLoading" class="staff-loading-panel py-16" role="status" aria-live="polite">
                                 <progress class="heigen-spinner" aria-label="Loading"></progress>

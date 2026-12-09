@@ -32,9 +32,17 @@
 
         <main class="staff-main flex-1 min-h-0">
             <div class="hg-page mx-auto w-full box-border pb-14 space-y-6">
-            <div class="flex items-center justify-end gap-2 pb-1">
-                <button type="button" id="recycleRefreshBtn" class="staff-btn-primary min-h-[32px] text-xs px-5 shrink-0">Refresh</button>
-            </div>
+            <section class="staff-toolbar-surface staff-toolbar" aria-labelledby="recycleToolbarTitle">
+                <header class="staff-toolbar-head">
+                    <span class="staff-toolbar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg></span>
+                    <div class="staff-toolbar-intro">
+                        <h2 class="staff-toolbar-title" id="recycleToolbarTitle">Deleted items</h2>
+                    </div>
+                    <div class="staff-toolbar-actions">
+                        <button type="button" id="recycleRefreshBtn" class="staff-btn-secondary al-btn inline-flex items-center gap-1.5"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Refresh </button>
+                    </div>
+                </header>
+            </section>
 
             <div id="recycleLoading" class="staff-loading-panel py-16">
                 <progress class="heigen-spinner" aria-label="Loading"></progress>

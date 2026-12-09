@@ -442,6 +442,7 @@ body.staff-body:has(> .main-content) > .main-content {
 /* Flex child scroll: main.page-content (customer list / details) */
 .main-content > main.page-content {
     min-height: 0;
+    padding: clamp(1.25rem, 3.5vw, 1.75rem);
 }
 
 /* Shared page title + user strip (staff tabs) */
@@ -552,11 +553,11 @@ body.staff-body:has(> .main-content) > .main-content {
     z-index: 1;
     min-width: 92px;
     padding: 0 16px;
-    height: 32px;
+    height: 28px;
     border: none;
     border-radius: var(--heigen-radius-pill);
     font-family: inherit;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     letter-spacing: 0.03em;
     cursor: pointer;
@@ -1591,7 +1592,8 @@ table.heigen-table button.manage-account-action-link--danger:hover {
     border-radius: var(--heigen-radius);
     border: 1px solid var(--heigen-field-border);
     background: var(--heigen-field-muted-well-bg);
-    padding: 0.5rem 0.75rem;
+    min-height: 36px;
+    padding: 0 0.75rem;
     box-shadow: var(--heigen-field-shadow-inset);
     transition:
         border-color var(--heigen-transition),

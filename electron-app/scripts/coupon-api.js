@@ -142,7 +142,7 @@ function applyLoyaltyRatesPermission() {
     const note = document.getElementById("loyaltyRatesLockedNote");
     if (note) note.hidden = editable;
     const label = document.querySelector(".coupons-loyalty-label");
-    if (label) label.textContent = editable ? "Configure loyalty points" : "Loyalty points";
+    if (label) label.textContent = editable ? "Loyalty settings" : "Loyalty points";
 }
 
 async function openLoyaltySettingsModal() {

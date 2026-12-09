@@ -64,7 +64,7 @@
         else if (typeof window.showToast === "function") window.showToast(msg, type);
     }
 
-    // ── Badge on the "Configure loyalty points" card ──────────────────
+    // ── Badge on the toolbar loyalty button ──────────────────
     function setBadge(count) {
         var b = $("loyaltyEligibleBadge");
         if (!b) return;

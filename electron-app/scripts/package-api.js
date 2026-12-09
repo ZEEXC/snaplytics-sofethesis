@@ -221,6 +221,14 @@ function renderCategories() {
         ? categories.filter((c) => categoryMatchesSearchQuery(c, q))
         : categories;
 
+    const badge = document.getElementById("categoriesCountBadge");
+    if (badge) {
+        const n = categories.length;
+        badge.textContent = filtered.length === n
+            ? `${n} categor${n === 1 ? "y" : "ies"}`
+            : `${filtered.length}/${n} shown`;
+    }
+
     if (filtered.length === 0 && q) {
         const empty = document.createElement("div");
         empty.className =
