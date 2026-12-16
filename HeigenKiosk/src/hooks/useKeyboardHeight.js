@@ -9,7 +9,33 @@ export function useKeyboardHeight() {
   const [height, setHeight] = useState(0);
 
   useEffect(() => {
-    if (Platform.OS === 'web') return undefined;
+    if (Platform.OS === 'web') {
+      if (typeof window === 'undefined') return undefined;
+
+      const viewport = window.visualViewport;
+      const fullViewport = { width: 0, height: 0 };
+      const updateHeight = () => {
+        const width = viewport?.width || window.innerWidth;
+        const viewportHeight = viewport?.height || window.innerHeight;
+        const offsetTop = viewport?.offsetTop || 0;
+        if (fullViewport.width !== width || viewportHeight > fullViewport.height) {
+          fullViewport.width = width;
+          fullViewport.height = viewportHeight;
+        }
+        setHeight(Math.max(0, fullViewport.height - viewportHeight - offsetTop));
+      };
+
+      viewport?.addEventListener('resize', updateHeight);
+      viewport?.addEventListener('scroll', updateHeight);
+      window.addEventListener('resize', updateHeight);
+      updateHeight();
+      return () => {
+        viewport?.removeEventListener('resize', updateHeight);
+        viewport?.removeEventListener('scroll', updateHeight);
+        window.removeEventListener('resize', updateHeight);
+      };
+    }
+
     const showEvt = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
     const hideEvt = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
     const show = Keyboard.addListener(showEvt, (e) => setHeight(e?.endCoordinates?.height || 0));
