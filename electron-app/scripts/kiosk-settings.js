@@ -5,6 +5,9 @@
     const status = document.getElementById("kiosk-url-status");
     const preview = document.getElementById("kiosk-url-preview");
     const content = document.getElementById("kiosk-settings-content");
+    const demoCard = document.getElementById("dev-demo-db");
+    const demoSwitch = document.getElementById("dev-demo-db-switch");
+    const demoStatus = document.getElementById("dev-demo-db-status");
 
     function setStatus(message, isError) {
         status.textContent = message;
@@ -31,6 +34,58 @@
         return;
     }
 
+    function showDemoDb(on) {
+        demoSwitch.checked = on;
+        demoStatus.textContent = on ? "On: showing demo data." : "Off: showing real data.";
+    }
+
+    async function initDemoDb() {
+        const api = window.apiClient && window.apiClient.demoDb;
+        if (!api || !demoCard || !demoSwitch || !demoStatus) return;
+
+        demoCard.hidden = false;
+        demoStatus.textContent = "Checking demo database status…";
+        try {
+            const state = await api.status();
+            if (!state.allowed) {
+                demoCard.hidden = true;
+                return;
+            }
+            showDemoDb(!!state.on);
+            demoSwitch.disabled = false;
+        } catch (error) {
+            demoStatus.textContent = `Could not load demo database status: ${error.message}`;
+        }
+
+        demoSwitch.addEventListener("change", async () => {
+            const want = demoSwitch.checked;
+            const ok = typeof window.heigenConfirm !== "function" || await window.heigenConfirm(
+                want
+                    ? "Switch the whole studio to demo data? Staff app and kiosk will show fake customers and bookings until you switch back. The first switch may take a minute while the demo data is built."
+                    : "Switch back to real data? Anything done in demo stays in the demo database.",
+                { title: want ? "Use demo data" : "Back to real data" },
+            );
+            if (!ok) {
+                demoSwitch.checked = !want;
+                return;
+            }
+            demoSwitch.disabled = true;
+            demoStatus.textContent = "Switching…";
+            try {
+                const result = await api.set(want);
+                if (!result || result.on !== want) throw new Error("The server did not switch. Try again.");
+                if (result.token) sessionStorage.setItem("authToken", result.token);
+                window.apiClient?.cache?.clear();
+                window.top.location.reload();
+            } catch (error) {
+                demoSwitch.disabled = false;
+                demoSwitch.checked = !want;
+                demoStatus.textContent = error.message || "Could not switch the demo database.";
+            }
+        });
+    }
+
+    initDemoDb();
     saveButton.disabled = true;
     window.apiClient.kioskSettings.get()
         .then((settings) => {

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'">
     <script src="../../scripts/theme.js"></script>
-    <title>Kiosk URL | Heigen Staff</title>
+    <title>Dev | Heigen Staff</title>
     <link rel="stylesheet" href="../../styles/main.css">
     <link rel="stylesheet" href="../../styles/notif.css">
     <link rel="stylesheet" href="../../styles/theme-dark.css">
@@ -16,7 +16,7 @@
     <main class="main-content flex flex-col flex-1 min-h-0 overflow-auto">
         <header class="header staff-shell-header">
             <div class="staff-header-start">
-                <h1 class="staff-page-title">Kiosk URL</h1>
+                <h1 class="staff-page-title">Dev</h1>
             </div>
             <div class="staff-header-user">
                 <div class="staff-header-user-meta">
@@ -27,24 +27,40 @@
             </div>
         </header>
         <section id="kiosk-settings-content" class="staff-main flex-1 p-6">
-            <div class="max-w-3xl mx-auto heigen-surface rounded-2xl p-6">
-                <h2 class="text-xl font-bold text-[#244855]">Android kiosk browser</h2>
-                <p class="mt-2 text-sm text-[#5F6E79]">
-                    Change the page shown by the kiosk APK. Devices check for changes about every 30 seconds.
-                    Use an HTTPS address; the app keeps navigation on this address's host.
-                </p>
-                <form id="kiosk-url-form" class="mt-6">
-                    <label for="kiosk-url" class="block text-sm font-semibold text-[#244855]">Kiosk page URL</label>
-                    <input id="kiosk-url" name="url" type="url" required maxlength="2048"
-                           class="staff-input mt-2 w-full" autocomplete="url"
-                           placeholder="https://thesis.pinoyflex.tv/kiosk/">
-                    <div class="mt-4 flex flex-wrap items-center gap-3">
-                        <button id="save-kiosk-url" type="submit" class="staff-btn-primary px-5">Save URL</button>
-                        <a id="kiosk-url-preview" class="text-sm font-semibold text-[#4f6e79] underline"
-                           href="#" target="_blank" rel="noopener noreferrer" hidden>Open current URL</a>
-                        <span id="kiosk-url-status" class="text-sm" role="status" aria-live="polite"></span>
+            <div class="max-w-3xl mx-auto w-full space-y-4">
+                <section id="dev-demo-db" class="heigen-surface rounded-2xl p-6" aria-labelledby="dev-demo-db-title" hidden>
+                    <h2 id="dev-demo-db-title" class="text-xl font-bold text-[#244855]">Demo database</h2>
+                    <p class="mt-2 text-sm text-[#5F6E79]">
+                        Runs the studio and kiosk with fake customers and bookings. Real data is not touched.
+                        Everyone else is signed out while it switches.
+                    </p>
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                        <span id="dev-demo-db-status" class="pf-status" role="status" aria-live="polite"></span>
+                        <label class="pf-switch">
+                            <input type="checkbox" role="switch" id="dev-demo-db-switch" disabled>
+                            <span>Demo data</span>
+                        </label>
                     </div>
-                </form>
+                </section>
+                <section class="heigen-surface rounded-2xl p-6" aria-labelledby="kiosk-url-title">
+                    <h2 id="kiosk-url-title" class="text-xl font-bold text-[#244855]">Android kiosk browser</h2>
+                    <p class="mt-2 text-sm text-[#5F6E79]">
+                        Change the page shown by the kiosk APK. Devices check for changes about every 30 seconds.
+                        Use an HTTPS address; the app keeps navigation on this address's host.
+                    </p>
+                    <form id="kiosk-url-form" class="mt-6">
+                        <label for="kiosk-url" class="block text-sm font-semibold text-[#244855]">Kiosk page URL</label>
+                        <input id="kiosk-url" name="url" type="url" required maxlength="2048"
+                               class="staff-input mt-2 w-full" autocomplete="url"
+                               placeholder="https://thesis.pinoyflex.tv/kiosk/">
+                        <div class="mt-4 flex flex-wrap items-center gap-3">
+                            <button id="save-kiosk-url" type="submit" class="staff-btn-primary px-5">Save URL</button>
+                            <a id="kiosk-url-preview" class="text-sm font-semibold text-[#4f6e79] underline"
+                               href="#" target="_blank" rel="noopener noreferrer" hidden>Open current URL</a>
+                            <span id="kiosk-url-status" class="text-sm" role="status" aria-live="polite"></span>
+                        </div>
+                    </form>
+                </section>
             </div>
         </section>
     </main>

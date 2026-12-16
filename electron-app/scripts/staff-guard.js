@@ -122,7 +122,7 @@
         const recycleNav = document.getElementById("nav-recycle-bin");
         const createStaffNav = document.getElementById("nav-create-staff");
         const manageAccountsNav = document.getElementById("nav-manage-accounts");
-        const kioskSettingsNav = document.getElementById("nav-kiosk-settings");
+        const devNav = document.getElementById("nav-dev");
 
         if (actionNav) {
             if (!allowActionLogs) {
@@ -152,11 +152,11 @@
                 manageAccountsNav.classList.remove("hidden");
             }
         }
-        if (kioskSettingsNav) {
+        if (devNav) {
             if (!allowManageKiosk) {
-                kioskSettingsNav.remove();
+                devNav.remove();
             } else {
-                kioskSettingsNav.classList.remove("hidden");
+                devNav.classList.remove("hidden");
             }
         }
     }

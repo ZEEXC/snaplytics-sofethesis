@@ -449,50 +449,7 @@
         if (el) el.addEventListener("input", updatePasswordChecks);
     });
 
-    // Demo database switch (Dev accounts only; the backend checks too).
-    const demoCard = document.getElementById("pf-demo-db");
-    const demoSwitch = document.getElementById("pf-demo-db-switch");
-    const demoStatus = document.getElementById("pf-demo-db-status");
-    function showDemoDb(on) {
-        demoSwitch.checked = on;
-        demoStatus.textContent = on ? "On: showing demo data." : "Off: showing real data.";
-    }
-    async function initDemoDb() {
-        const api = window.apiClient && window.apiClient.demoDb;
-        if (!api || !demoCard) return;
-        let state;
-        try { state = await api.status(); } catch (_) { return; }
-        if (!state.allowed) return;
-        demoCard.hidden = false;
-        showDemoDb(!!state.on);
-        demoSwitch.addEventListener("change", async () => {
-            const want = demoSwitch.checked;
-            const ok = typeof window.heigenConfirm !== "function" || await window.heigenConfirm(
-                want
-                    ? "Switch the whole studio to demo data? Staff app and kiosk will show fake customers and bookings until you switch back. The first switch may take a minute while the demo data is built."
-                    : "Switch back to real data? Anything done in demo stays in the demo database.",
-                { title: want ? "Use demo data" : "Back to real data" },
-            );
-            if (!ok) { demoSwitch.checked = !want; return; }
-            demoSwitch.disabled = true;
-            demoStatus.textContent = "Switching…";
-            try {
-                const result = await api.set(want);
-                if (!result || result.on !== want) throw new Error("The server did not switch. Try again.");
-                // A login valid on the database now in use, so this tab stays signed in.
-                if (result.token) sessionStorage.setItem("authToken", result.token);
-                window.apiClient?.cache?.clear();
-                window.top.location.reload();
-            } catch (e) {
-                demoSwitch.disabled = false;
-                demoSwitch.checked = !want;
-                demoStatus.textContent = (e && e.message) || "Could not switch the demo database.";
-            }
-        });
-    }
-
     document.addEventListener("DOMContentLoaded", () => {
         refreshProfile();
-        initDemoDb();
     });
 })();
