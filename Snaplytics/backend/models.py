@@ -223,6 +223,17 @@ class LoyaltySettings(models.Model):
         return "Loyalty settings"
 
 
+class KioskSettings(models.Model):
+    url = models.URLField(
+        max_length=2048,
+        default="https://thesis.pinoyflex.tv/kiosk/",
+    )
+    updated_at = models.DateTimeField(default=timezone.now)
+
+    def __str__(self):
+        return "Kiosk settings"
+
+
 class BookingAddon(models.Model):
     booking = models.ForeignKey(Booking, on_delete=models.CASCADE)
     addon = models.ForeignKey(Addon, on_delete=models.CASCADE)

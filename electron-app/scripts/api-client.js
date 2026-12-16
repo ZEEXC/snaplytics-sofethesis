@@ -445,6 +445,11 @@ window.apiClient = {
         status: () => _request("GET", "/demo-db/"),
         set: (on) => _request("POST", "/demo-db/", { on: !!on }, { timeoutMs: 300000 }),
     },
+    kioskSettings: {
+        /** Public GET /api/kiosk/settings/; URL changes require a dev-mode account. */
+        get: () => _request("GET", "/kiosk/settings/"),
+        updateUrl: (url) => _request("PATCH", "/kiosk/settings/", { url }),
+    },
     emailTemplates: {
         list: () => http.get("/email-templates/"),
         create: (data) => http.post("/email-templates/", data),

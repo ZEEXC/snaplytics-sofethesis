@@ -33,6 +33,7 @@
         "recycle-bin.html",
         "profile.html",
         "manage-accounts.html",
+        "kiosk-settings.html",
     ]);
     const inEmbedMode =
         new URLSearchParams(window.location.search).get("embed") === "1" ||
@@ -112,11 +113,16 @@
         const allowRecycleBin = canSeeRecycleBin(role);
         const allowCreateStaff = canCreateStaff(role);
         const allowManageAccounts = canManageAccounts(role);
+        const allowManageKiosk =
+            window.staffAuth &&
+            typeof window.staffAuth.canManageKiosk === "function" &&
+            window.staffAuth.canManageKiosk();
 
         const actionNav = document.getElementById("nav-action-logs");
         const recycleNav = document.getElementById("nav-recycle-bin");
         const createStaffNav = document.getElementById("nav-create-staff");
         const manageAccountsNav = document.getElementById("nav-manage-accounts");
+        const kioskSettingsNav = document.getElementById("nav-kiosk-settings");
 
         if (actionNav) {
             if (!allowActionLogs) {
@@ -144,6 +150,13 @@
                 manageAccountsNav.remove();
             } else {
                 manageAccountsNav.classList.remove("hidden");
+            }
+        }
+        if (kioskSettingsNav) {
+            if (!allowManageKiosk) {
+                kioskSettingsNav.remove();
+            } else {
+                kioskSettingsNav.classList.remove("hidden");
             }
         }
     }

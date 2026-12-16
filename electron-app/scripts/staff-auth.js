@@ -37,5 +37,6 @@
         canCreateStaff: isAdminOrOwner,
         canManageAccounts: isAdminOrOwner,
         canPurgeInternalRecords: canPurgeInternalRecords,
+        canManageKiosk: canPurgeInternalRecords,
     };
 })();

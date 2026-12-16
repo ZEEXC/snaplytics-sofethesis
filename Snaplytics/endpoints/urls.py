@@ -45,6 +45,7 @@ from .views import (
     loyalty_settings,
     loyalty_settings_preview,
     kiosk_send_booking_confirmation,
+    kiosk_settings,
 )
 
 router = DefaultRouter()
@@ -89,6 +90,7 @@ urlpatterns = [
         kiosk_send_booking_confirmation,
         name="kiosk-send-booking-confirmation",
     ),
+    path("kiosk/settings/", kiosk_settings, name="kiosk-settings"),
     path("demo-mode/", demo_mode_view, name="demo-mode"),
     path("demo-db/", demo_db_view, name="demo-db"),
     path("", include(router.urls)),

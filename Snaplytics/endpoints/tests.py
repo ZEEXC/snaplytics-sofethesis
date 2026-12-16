@@ -16,7 +16,8 @@ from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from backend.models import (
-    ActionLog, Addon, Booking, BookingAddon, Category, Coupon, Customer, Package,
+    ActionLog, Addon, Booking, BookingAddon, Category, Coupon, Customer, KioskSettings,
+    Package, StaffProfile,
 )
 from endpoints.serializers import BookingSerializer
 
@@ -31,8 +32,75 @@ class ViewsPackageTests(APITestCase):
             self.assertTrue(hasattr(views, name), name)
 
     def test_routes_resolve(self):
-        for name in ("action-logs", "recycle-bin", "loyalty-settings", "customer-list"):
+        for name in (
+            "action-logs",
+            "recycle-bin",
+            "loyalty-settings",
+            "kiosk-settings",
+            "customer-list",
+        ):
             self.assertTrue(reverse(name))
+
+
+class KioskSettingsTests(APITestCase):
+    def setUp(self):
+        self.dev = get_user_model().objects.create_user(username="dev", password="pw")
+        StaffProfile.objects.update_or_create(
+            user=self.dev,
+            defaults={"dev_mode": True},
+        )
+        self.staff = get_user_model().objects.create_user(username="staff", password="pw")
+
+    def test_public_read_returns_default_kiosk_url(self):
+        response = self.client.get("/api/kiosk/settings/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["url"], "https://thesis.pinoyflex.tv/kiosk/")
+
+    def test_only_dev_mode_staff_can_change_url(self):
+        anonymous = self.client.patch(
+            "/api/kiosk/settings/",
+            {"url": "https://example.com/kiosk"},
+            format="json",
+        )
+        self.assertEqual(anonymous.status_code, 403)
+        self.assertFalse(KioskSettings.objects.filter(pk=1).exists())
+
+        self.client.force_authenticate(self.staff)
+        forbidden = self.client.patch(
+            "/api/kiosk/settings/",
+            {"url": "https://example.com/kiosk"},
+            format="json",
+        )
+        self.assertEqual(forbidden.status_code, 403)
+        self.assertFalse(KioskSettings.objects.filter(pk=1).exists())
+
+        self.client.force_authenticate(self.dev)
+        target_url = "https://example.com/kiosk?access_token=example-secret"
+        updated = self.client.patch(
+            "/api/kiosk/settings/",
+            {"url": target_url},
+            format="json",
+        )
+        self.assertEqual(updated.status_code, 200)
+        self.assertEqual(KioskSettings.objects.get(pk=1).url, target_url)
+        action = ActionLog.objects.get(action_type="kiosk_url_updated")
+        self.assertNotIn("example-secret", str(action.metadata))
+
+    def test_rejects_non_https_or_credential_urls(self):
+        self.client.force_authenticate(self.dev)
+        for url in (
+            "http://example.com/kiosk",
+            "https://user:password@example.com/kiosk",
+            "not a URL",
+        ):
+            with self.subTest(url=url):
+                response = self.client.patch(
+                    "/api/kiosk/settings/",
+                    {"url": url},
+                    format="json",
+                )
+                self.assertEqual(response.status_code, 400)
 
 
 class CatalogTests(APITestCase):
