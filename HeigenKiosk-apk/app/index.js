@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   ActivityIndicator,
   AppState,
+  Image,
   Platform,
   Pressable,
   StyleSheet,
@@ -38,9 +39,10 @@ function isAllowedKioskUrl(value) {
 export default function KioskBrowser() {
   const [kioskUrl, setKioskUrl] = useState(DEFAULT_KIOSK_URL);
   const [configWarning, setConfigWarning] = useState("");
-  const [pageError, setPageError] = useState(false);
+  const [pageError, setPageError] = useState("");
   const [loading, setLoading] = useState(true);
   const requestInFlight = useRef(false);
+  const webViewRef = useRef(null);
   const configuredOrigin = useMemo(() => new URL(kioskUrl).origin, [kioskUrl]);
 
   const refreshKioskUrl = useCallback(async () => {
@@ -120,8 +122,9 @@ export default function KioskBrowser() {
   }, [refreshKioskUrl]);
 
   const reload = () => {
-    setPageError(false);
+    setPageError("");
     setLoading(true);
+    webViewRef.current?.reload();
     refreshKioskUrl();
   };
 
@@ -147,6 +150,7 @@ export default function KioskBrowser() {
         </View>
       ) : null}
       <WebView
+        ref={webViewRef}
         key={kioskUrl}
         source={{ uri: kioskUrl }}
         style={styles.webview}
@@ -154,12 +158,23 @@ export default function KioskBrowser() {
         onShouldStartLoadWithRequest={shouldLoadRequest}
         onLoadStart={() => {
           setLoading(true);
-          setPageError(false);
+          setPageError("");
         }}
         onLoadEnd={() => setLoading(false)}
-        onError={() => {
+        onError={(event) => {
+          if (event.nativeEvent?.isForMainFrame === false) return;
           setLoading(false);
-          setPageError(true);
+          setPageError("Check this device's internet connection, then try again.");
+        }}
+        onHttpError={(event) => {
+          const nativeEvent = event.nativeEvent || {};
+          if (nativeEvent.isForMainFrame === false) return;
+          setLoading(false);
+          setPageError(
+            nativeEvent.statusCode
+              ? `The kiosk server returned HTTP ${nativeEvent.statusCode}. Try again in a moment.`
+              : "The kiosk server is temporarily unavailable. Try again in a moment.",
+          );
         }}
         javaScriptEnabled
         domStorageEnabled
@@ -170,25 +185,32 @@ export default function KioskBrowser() {
         javaScriptCanOpenWindowsAutomatically={false}
         setSupportMultipleWindows={false}
         pullToRefreshEnabled
-        startInLoadingState
-        renderLoading={() => (
-          <View style={styles.loading}>
-            <ActivityIndicator size="large" color="#d97706" />
-          </View>
-        )}
       />
       {pageError ? (
         <View style={styles.error}>
-          <Text style={styles.errorTitle}>Kiosk page unavailable</Text>
-          <Text style={styles.errorText}>Check the device connection, then try again.</Text>
+          <Image
+            source={require("../assets/heigen-studio-logo.png")}
+            style={styles.errorLogo}
+            resizeMode="contain"
+            accessibilityLabel="Heigen Studio"
+          />
+          <Text style={styles.errorTitle}>We can’t load the kiosk right now</Text>
+          <Text style={styles.errorText}>{pageError}</Text>
           <Pressable onPress={reload} style={styles.retryButton} accessibilityRole="button">
-            <Text style={styles.retryText}>Retry</Text>
+            <Text style={styles.retryText}>Try again</Text>
           </Pressable>
         </View>
       ) : null}
       {loading && !pageError ? (
         <View pointerEvents="none" style={styles.loadingOverlay}>
-          <ActivityIndicator size="large" color="#d97706" />
+          <Image
+            source={require("../assets/heigen-studio-logo.png")}
+            style={styles.loadingLogo}
+            resizeMode="contain"
+            accessibilityLabel="Heigen Studio"
+          />
+          <ActivityIndicator size="large" color="#668a96" />
+          <Text style={styles.loadingText}>Loading kiosk…</Text>
         </View>
       ) : null}
     </View>
@@ -209,30 +231,35 @@ const styles = StyleSheet.create({
   },
   warningText: { color: "#664d03", flex: 1, fontSize: 12 },
   warningAction: { color: "#664d03", fontWeight: "700", padding: 6 },
-  loading: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#fff",
-  },
   loadingOverlay: {
     ...StyleSheet.absoluteFillObject,
     alignItems: "center",
     justifyContent: "center",
+    gap: 14,
+    backgroundColor: "#f8fafc",
   },
+  loadingLogo: { width: 120, height: 120 },
+  loadingText: { color: "#52636a", fontSize: 14 },
   error: {
     ...StyleSheet.absoluteFillObject,
     alignItems: "center",
     justifyContent: "center",
-    padding: 24,
-    backgroundColor: "#fff",
+    padding: 32,
+    backgroundColor: "#f8fafc",
+    gap: 12,
   },
-  errorTitle: { color: "#243b45", fontSize: 20, fontWeight: "700" },
-  errorText: { color: "#52636a", marginTop: 8, textAlign: "center" },
+  errorLogo: { width: 136, height: 136, marginBottom: 8 },
+  errorTitle: {
+    color: "#243b45",
+    fontSize: 20,
+    fontWeight: "700",
+    textAlign: "center",
+  },
+  errorText: { color: "#52636a", textAlign: "center", maxWidth: 320 },
   retryButton: {
-    backgroundColor: "#d97706",
+    backgroundColor: "#668a96",
     borderRadius: 8,
-    marginTop: 18,
+    marginTop: 8,
     paddingHorizontal: 24,
     paddingVertical: 12,
   },

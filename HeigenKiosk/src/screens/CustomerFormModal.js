@@ -86,7 +86,7 @@ function validatePhilippineMobile(value) {
 
 // Shown under the email field on both layouts.
 const EMAIL_NOTICE =
-    "We use your email to send your booking confirmation. By continuing, you are also agreeing to receive discount coupons, promos, and updates from Heigen Studio.";
+    "Booking confirmations and updates will be sent to this email address.";
 
 /** Popular domains for kiosk tap-to-complete (max `limit` suggestions). */
 const EMAIL_DOMAIN_SUGGESTIONS = ["gmail.com", "yahoo.com", "outlook.com"];
@@ -302,6 +302,7 @@ export default function CustomerFormModal({
         contactNumber: "",
         preferredDate: isoTodayLocal(),
         consentGiven: false,
+        marketingConsentGiven: false,
     });
     const [errors, setErrors] = useState({});
     const [focused, setFocused] = useState("");
@@ -346,6 +347,7 @@ export default function CustomerFormModal({
             contactNumber: "",
             preferredDate: isoTodayLocal(),
             consentGiven: false,
+            marketingConsentGiven: false,
         });
         setErrors({});
         setFocused("");
@@ -356,7 +358,14 @@ export default function CustomerFormModal({
     useEffect(() => {
         if (visible && !prevVisibleRef.current) {
             setStep("email");
-            setForm({ fullName: "", email: "", contactNumber: "", preferredDate: isoTodayLocal(), consentGiven: false });
+            setForm({
+                fullName: "",
+                email: "",
+                contactNumber: "",
+                preferredDate: isoTodayLocal(),
+                consentGiven: false,
+                marketingConsentGiven: false,
+            });
             setErrors({});
             setShowDatePicker(false);
         }
@@ -425,7 +434,8 @@ export default function CustomerFormModal({
     }
 
     async function handleEmailSubmit() {
-        if (!validateEmail() || !onCheckEmail) return;
+        if (!validateEmail()) return;
+        if (!onCheckEmail) return;
         setCheckingEmail(true);
         setErrors({});
         try {
@@ -438,6 +448,7 @@ export default function CustomerFormModal({
                     contactNumber: m?.contactNumber || "",
                     preferredDate: isoTodayLocal(),
                     consentGiven: !!m?.consentGiven,
+                    marketingConsentGiven: form.marketingConsentGiven,
                 });
             } else {
                 setForm((prev) => ({
@@ -463,6 +474,7 @@ export default function CustomerFormModal({
         if (emailErr) e.email = emailErr;
         const phoneErr = validatePhilippineMobile(form.contactNumber);
         if (phoneErr) e.contactNumber = phoneErr;
+        if (!form.marketingConsentGiven) e.marketingConsentGiven = "Please agree to email promotions.";
         setErrors(e);
         return Object.keys(e).length === 0;
     }
@@ -483,7 +495,8 @@ export default function CustomerFormModal({
     const isValid =
         !!form.fullName?.trim() &&
         !!form.email?.trim() &&
-        contactOk;
+        contactOk &&
+        form.marketingConsentGiven;
 
     // ── TABLET / WIDE: centered dialog ───────────────────────────────────────────
     // All sizes are raw dp values (not scaled) so they don't balloon on large screens.
@@ -860,6 +873,55 @@ export default function CustomerFormModal({
                                     </View>
                                 </View>
 
+                                <View
+                                    style={{
+                                        flexDirection: "row",
+                                        alignItems: "center",
+                                        gap: 12,
+                                        borderWidth: 1,
+                                        borderColor: form.marketingConsentGiven
+                                            ? colors.accent
+                                            : colors.border,
+                                        borderRadius: 10,
+                                        padding: 12,
+                                        backgroundColor: "rgba(236,236,240,0.25)",
+                                    }}
+                                >
+                                    <Switch
+                                        value={form.marketingConsentGiven}
+                                        onValueChange={set("marketingConsentGiven")}
+                                        trackColor={{
+                                            false: colors.muted,
+                                            true: colors.accent,
+                                        }}
+                                        thumbColor="#fff"
+                                        style={{ transform: [{ scaleX: 1.15 }, { scaleY: 1.15 }] }}
+                                        accessibilityLabel="Consent to promotional emails"
+                                    />
+                                    <View style={{ flex: 1, gap: 4 }}>
+                                        <Text
+                                            style={{
+                                                fontSize: 12,
+                                                fontWeight: "700",
+                                                color: colors.foreground,
+                                            }}
+                                            allowFontScaling={false}
+                                        >
+                                            Email promotions
+                                        </Text>
+                                        <Text
+                                            style={{
+                                                fontSize: 11,
+                                                color: colors.mutedForeground,
+                                                lineHeight: 15,
+                                            }}
+                                            allowFontScaling={false}
+                                        >
+                                            I agree to receive offers and coupons by email from Heigen Studio.
+                                        </Text>
+                                    </View>
+                                </View>
+
                                 {/* Consent */}
                                 <View
                                     style={{
@@ -892,9 +954,7 @@ export default function CustomerFormModal({
                                             }}
                                             allowFontScaling={false}
                                         >
-                                            I hereby consent to Heigen Studio
-                                            releasing my photos on public and
-                                            social media platforms.
+                                            Optional: I consent to Heigen Studio sharing photos from my session on its public and social media platforms.
                                         </Text>
                                     </View>
                                 </View>
@@ -1190,6 +1250,56 @@ export default function CustomerFormModal({
                         </PhoneField>
                         <View
                             style={{
+                                flexDirection: "row",
+                                alignItems: "center",
+                                gap: s(spacing.lg),
+                                borderWidth: 1,
+                                borderColor: form.marketingConsentGiven
+                                    ? colors.accent
+                                    : colors.border,
+                                borderRadius: s(radii.lg),
+                                padding: s(spacing.lg),
+                                backgroundColor: "rgba(236,236,240,0.25)",
+                                marginBottom: s(spacing.lg),
+                            }}
+                        >
+                            <Switch
+                                value={form.marketingConsentGiven}
+                                onValueChange={set("marketingConsentGiven")}
+                                trackColor={{
+                                    false: colors.muted,
+                                    true: colors.accent,
+                                }}
+                                thumbColor="#fff"
+                                style={{ transform: [{ scaleX: 1.15 }, { scaleY: 1.15 }] }}
+                                accessibilityLabel="Consent to promotional emails"
+                            />
+                            <View style={{ flex: 1 }}>
+                                <Text
+                                    style={{
+                                        fontSize: fs(14),
+                                        fontWeight: "700",
+                                        color: colors.foreground,
+                                    }}
+                                    allowFontScaling={false}
+                                >
+                                    Email promotions
+                                </Text>
+                                <Text
+                                    style={{
+                                        fontSize: fs(12),
+                                        color: colors.mutedForeground,
+                                        lineHeight: fs(18),
+                                        marginTop: s(spacing.xs),
+                                    }}
+                                    allowFontScaling={false}
+                                >
+                                    I agree to receive offers and coupons by email from Heigen Studio.
+                                </Text>
+                            </View>
+                        </View>
+                        <View
+                            style={{
                                 backgroundColor: "rgba(236,236,240,0.4)",
                                 borderWidth: 2,
                                 borderColor: colors.border,
@@ -1223,9 +1333,7 @@ export default function CustomerFormModal({
                                     }}
                                     allowFontScaling={false}
                                 >
-                                    I hereby consent to Heigen Studio releasing
-                                    my photos on public and social media
-                                    platforms.
+                                    Optional: I consent to Heigen Studio sharing photos from my session on its public and social media platforms.
                                 </Text>
                             </View>
                         </View>

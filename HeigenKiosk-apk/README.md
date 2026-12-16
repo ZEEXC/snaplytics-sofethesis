@@ -1,6 +1,6 @@
 # Heigen Studio Kiosk APK — React Native App
 
-A standalone Expo (React Native) Android kiosk app for Heigen Studio. The APK opens the hosted web kiosk in an immersive WebView; the original native booking flow remains in the source tree.
+A standalone Expo (React Native) Android kiosk app for Heigen Studio. The APK opens the hosted web kiosk in an immersive WebView, shows a branded loading/retry screen when the page is unavailable, and uses the Heigen Studio logo as its app icon; the original native booking flow remains in the source tree.
 
 The APK reads its kiosk URL from `GET /api/kiosk/settings/` and checks for changes every 30 seconds. Dev-mode staff can change it from **Staff panel → Dev → Android kiosk browser**; the backend restricts edits to dev-mode accounts and accepts HTTPS URLs only. The Dev tab also contains the demo database switch. No APK rebuild is needed for URL changes. Apply Django migrations when deploying the API. Set `EXPO_PUBLIC_API_BASE_URL` when building if the API is hosted somewhere other than `https://snaplytics-sofethesis.onrender.com/api`.
 
