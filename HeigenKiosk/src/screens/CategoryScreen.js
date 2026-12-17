@@ -47,13 +47,17 @@ export default function CategoryScreen({
     </View>
   );
 
-  // On tablet landscape: two-column grid; on phone: single column list
-  const numCols = isTablet ? 2 : 1;
   const colGap  = s(spacing.lg);
   const hPad    = s(spacing.xl);
-  // Measured grid width, not the window: on phone browsers W can be a few px wider than the
-  // content, which made two cards overflow and wrap to one half-width card per row.
-  const cardW   = numCols === 2 ? Math.floor(((gridW || W - hPad * 2) - colGap) / 2) : undefined;
+  const availableGridW = gridW || W - hPad * 2;
+  // Use the available content width so Android landscape and split-screen tablets
+  // do not fall back to a single column just below the device-width breakpoint.
+  const numCols = availableGridW >= 680 ? 2 : 1;
+  const cardW   = numCols === 2 ? Math.floor((availableGridW - colGap) / 2) : undefined;
+  const categoryRows = [];
+  for (let i = 0; i < categories.length; i += numCols) {
+    categoryRows.push(categories.slice(i, i + numCols));
+  }
   const recs = recommendationData?.recommendations ?? [];
   const hasRecs = recs.length > 0;
   const isHistoryBased = (recommendationData?.total_bookings ?? 0) > 0;
@@ -160,24 +164,31 @@ export default function CategoryScreen({
         </Text>
       </View>
 
-        {numCols === 2 ? (
-        // Tablet: two-column grid
         <View
-          style={{ flexDirection: 'row', flexWrap: 'wrap', gap: colGap }}
+          style={{ gap: colGap }}
           onLayout={(e) => setGridW(e.nativeEvent.layout.width)}
         >
-          {categories.map((cat) => (
-            <CategoryCard key={cat.id} category={cat} onPress={() => onSelectCategory(cat)} width={cardW} s={s} fs={fs} />
+          {categoryRows.map((row, rowIndex) => (
+            <View
+              key={`category-row-${rowIndex}`}
+              style={{
+                flexDirection: numCols === 2 ? 'row' : 'column',
+                gap: colGap,
+              }}
+            >
+              {row.map((cat) => (
+                <CategoryCard
+                  key={cat.id}
+                  category={cat}
+                  onPress={() => onSelectCategory(cat)}
+                  width={cardW}
+                  s={s}
+                  fs={fs}
+                />
+              ))}
+            </View>
           ))}
         </View>
-        ) : (
-        // Phone: stacked list
-        <View style={{ gap: s(spacing.lg) }}>
-          {categories.map((cat) => (
-            <CategoryCard key={cat.id} category={cat} onPress={() => onSelectCategory(cat)} s={s} fs={fs} />
-          ))}
-        </View>
-        )}
       </ScrollView>
       {showScrollHint && (
         <View
