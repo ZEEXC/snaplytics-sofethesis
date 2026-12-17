@@ -907,7 +907,8 @@ export default function CustomerFormModal({
                                             }}
                                             allowFontScaling={false}
                                         >
-                                            Email promotions
+                                            Email promotions{" "}
+                                            <Text style={{ color: colors.error }}>*</Text>
                                         </Text>
                                         <Text
                                             style={{
@@ -1283,7 +1284,8 @@ export default function CustomerFormModal({
                                     }}
                                     allowFontScaling={false}
                                 >
-                                    Email promotions
+                                    Email promotions{" "}
+                                    <Text style={{ color: colors.error }}>*</Text>
                                 </Text>
                                 <Text
                                     style={{
