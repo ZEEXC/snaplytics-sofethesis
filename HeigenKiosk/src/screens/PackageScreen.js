@@ -13,6 +13,7 @@ import { LoadingScreen, ErrorScreen, Button } from "../components/ui";
 import { colors, spacing, radii, shadow } from "../constants/theme";
 import { useScale } from "../hooks/useScale";
 import { resolvePackageImage } from "../constants/assets";
+import ResponsiveCardGrid from "../components/ResponsiveCardGrid";
 import {
     claimPointsCost,
     effectivePackagePriceForClaim,
@@ -31,7 +32,6 @@ export default function PackageScreen({
     const [scrollY, setScrollY] = useState(0);
     const [contentHeight, setContentHeight] = useState(0);
     const [viewportHeight, setViewportHeight] = useState(0);
-    const [gridW, setGridW] = useState(0);
     const catName = category?.name;
     const fetchPackagesAndPopular = useCallback(async () => {
         const [pkgs, pop] = await Promise.all([
@@ -85,11 +85,6 @@ export default function PackageScreen({
     const orderedPackages = [popularPkg, ...otherPkgs].filter(Boolean);
     const hPad = s(spacing.xl);
     const colGap = s(spacing.md);
-    // Measured grid width, not the window: on phone browsers W can be a few px wider than the
-    // content, which made two cards overflow and wrap to one half-width card per row.
-    const cardWidth = isTablet
-        ? Math.floor(((gridW || W - hPad * 2) - colGap) / 2)
-        : undefined;
     const maxScroll = Math.max(0, contentHeight - viewportHeight);
     const canScrollDown = maxScroll > s(8);
     const isNearBottom = scrollY >= maxScroll - s(20);
@@ -211,15 +206,11 @@ export default function PackageScreen({
                 )}
             </View>
 
-                <View
-                    style={
-                        isTablet
-                            ? { flexDirection: "row", flexWrap: "wrap", gap: colGap }
-                            : { gap: s(spacing.sm) }
-                    }
-                    onLayout={(e) => setGridW(e.nativeEvent.layout.width)}
-                >
-                    {orderedPackages.map((pkg, idx) => (
+                <ResponsiveCardGrid
+                    items={orderedPackages}
+                    availableWidth={W - hPad * 2}
+                    gap={colGap}
+                    renderItem={(pkg, width, idx) => (
                         <PackageCard
                             key={pkg.id}
                             pkg={pkg}
@@ -227,12 +218,12 @@ export default function PackageScreen({
                             popular={idx === 0}
                             s={s}
                             fs={fs}
-                            width={cardWidth}
+                            width={width}
                             loyaltyBalance={balanceNum}
                             loyaltySettings={loyaltySettings}
                         />
-                    ))}
-                </View>
+                    )}
+                />
             </ScrollView>
             {showScrollHint && (
                 <View

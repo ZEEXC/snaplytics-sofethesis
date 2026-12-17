@@ -10,6 +10,7 @@ import { useScale } from '../hooks/useScale';
 import { resolveCategoryImage } from '../constants/assets';
 import { effectivePackagePriceForClaim } from '../utils/loyaltyClaim';
 import { addonLineSubtotal } from '../utils/addonLines';
+import ResponsiveCardGrid from '../components/ResponsiveCardGrid';
 
 const SOURCE_LABELS = {
   customer_booking_history: "Booking Loyalty",
@@ -37,7 +38,6 @@ export default function CategoryScreen({
   const [scrollY, setScrollY] = useState(0);
   const [contentHeight, setContentHeight] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(0);
-  const [gridW, setGridW] = useState(0);
 
   if (loading) return <LoadingScreen message="Loading categories..." />;
   if (error)   return <ErrorScreen message={error} onRetry={refetch} />;
@@ -49,15 +49,6 @@ export default function CategoryScreen({
 
   const colGap  = s(spacing.lg);
   const hPad    = s(spacing.xl);
-  const availableGridW = gridW || W - hPad * 2;
-  // Use the available content width so Android landscape and split-screen tablets
-  // do not fall back to a single column just below the device-width breakpoint.
-  const numCols = availableGridW >= 680 ? 2 : 1;
-  const cardW   = numCols === 2 ? Math.floor((availableGridW - colGap) / 2) : undefined;
-  const categoryRows = [];
-  for (let i = 0; i < categories.length; i += numCols) {
-    categoryRows.push(categories.slice(i, i + numCols));
-  }
   const recs = recommendationData?.recommendations ?? [];
   const hasRecs = recs.length > 0;
   const isHistoryBased = (recommendationData?.total_bookings ?? 0) > 0;
@@ -164,31 +155,21 @@ export default function CategoryScreen({
         </Text>
       </View>
 
-        <View
-          style={{ gap: colGap }}
-          onLayout={(e) => setGridW(e.nativeEvent.layout.width)}
-        >
-          {categoryRows.map((row, rowIndex) => (
-            <View
-              key={`category-row-${rowIndex}`}
-              style={{
-                flexDirection: numCols === 2 ? 'row' : 'column',
-                gap: colGap,
-              }}
-            >
-              {row.map((cat) => (
-                <CategoryCard
-                  key={cat.id}
-                  category={cat}
-                  onPress={() => onSelectCategory(cat)}
-                  width={cardW}
-                  s={s}
-                  fs={fs}
-                />
-              ))}
-            </View>
-          ))}
-        </View>
+        <ResponsiveCardGrid
+          items={categories}
+          availableWidth={W - hPad * 2}
+          gap={colGap}
+          renderItem={(cat, width) => (
+            <CategoryCard
+              key={cat.id}
+              category={cat}
+              onPress={() => onSelectCategory(cat)}
+              width={width}
+              s={s}
+              fs={fs}
+            />
+          )}
+        />
       </ScrollView>
       {showScrollHint && (
         <View

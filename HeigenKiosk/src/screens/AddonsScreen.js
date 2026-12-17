@@ -14,6 +14,7 @@ import { colors, spacing, radii, shadow } from "../constants/theme";
 import { useScale } from "../hooks/useScale";
 import { effectivePackagePriceForClaim } from "../utils/loyaltyClaim";
 import { addonQty, sumAddonLineSubtotals, totalAddonUnits } from "../utils/addonLines";
+import ResponsiveCardGrid from "../components/ResponsiveCardGrid";
 
 export default function AddonsScreen({
     category,
@@ -25,11 +26,10 @@ export default function AddonsScreen({
     onBack,
     kioskSnapshot = null,
 }) {
-    const { s, fs, isTablet, W } = useScale();
+    const { s, fs, W } = useScale();
     const [scrollY, setScrollY] = useState(0);
     const [contentHeight, setContentHeight] = useState(0);
     const [viewportHeight, setViewportHeight] = useState(0);
-    const [gridW, setGridW] = useState(0);
     const [measuredFooterH, setMeasuredFooterH] = useState(0);
     const catName = category?.name;
     const fetchAddonsAndPopular = useCallback(async () => {
@@ -72,14 +72,10 @@ export default function AddonsScreen({
 
     const hPad = s(spacing.xl);
     const colGap = s(spacing.md);
-    // Measured grid width, not the window: on phone browsers W can be a few px wider than the
-    // content, which made two cards overflow and wrap to one half-width card per row.
-    const cardWidth = isTablet
-        ? Math.floor(((gridW || W - hPad * 2) - colGap) / 2)
-        : undefined;
+    const wideFooter = W - hPad * 2 >= 680;
     const footerH =
         measuredFooterH ||
-        (isTablet ? 68 : s(52) + s(spacing.lg) * 2 + s(spacing.xl) * 2 + s(52));
+        (wideFooter ? 68 : s(52) + s(spacing.lg) * 2 + s(spacing.xl) * 2 + s(52));
     const extraBottomSpace = s(spacing.xxxl);
     const maxScroll = Math.max(0, contentHeight - viewportHeight);
     const canScrollDown = maxScroll > s(8);
@@ -88,15 +84,11 @@ export default function AddonsScreen({
 
     function renderGrid(list, isPopular) {
         return (
-            <View
-                style={
-                    isTablet
-                        ? { flexDirection: "row", flexWrap: "wrap", gap: colGap }
-                        : { gap: s(spacing.sm) }
-                }
-                onLayout={(e) => setGridW(e.nativeEvent.layout.width)}
-            >
-                {list.map((addon) => {
+            <ResponsiveCardGrid
+                items={list}
+                availableWidth={W - hPad * 2}
+                gap={colGap}
+                renderItem={(addon, width) => {
                     const line = selectedAddons.find((a) => a.id === addon.id);
                     const qty = line ? addonQty(line) : 0;
                     return (
@@ -109,11 +101,11 @@ export default function AddonsScreen({
                             onDecrement={() => onDecrementAddon(addon)}
                             s={s}
                             fs={fs}
-                            width={cardWidth}
+                            width={width}
                         />
                     );
-                })}
-            </View>
+                }}
+            />
         );
     }
 
@@ -284,11 +276,11 @@ export default function AddonsScreen({
                     borderTopWidth: 1,
                     borderTopColor: colors.border,
                     paddingHorizontal: s(spacing.xl),
-                    paddingVertical: isTablet ? 14 : s(spacing.lg),
+                    paddingVertical: wideFooter ? 14 : s(spacing.lg),
                     ...shadow.lg,
                 }}
             >
-                {isTablet ? (
+                {wideFooter ? (
                     <View
                         style={{
                             flexDirection: "row",
