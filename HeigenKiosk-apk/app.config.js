@@ -11,7 +11,7 @@ module.exports = ({ config }) => ({
         apiBaseUrl:
             process.env.EXPO_PUBLIC_API_BASE_URL ||
             config?.extra?.apiBaseUrl ||
-            "https://snaplytics-sofethesis.onrender.com/api",
+            "https://tback.pinoyflex.tv/api",
         smtpHost: process.env.EXPO_PUBLIC_SMTP_HOST || "",
         smtpUser: process.env.EXPO_PUBLIC_SMTP_USER || "",
     },

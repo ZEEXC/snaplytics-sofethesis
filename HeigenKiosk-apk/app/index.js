@@ -21,7 +21,7 @@ const DEFAULT_KIOSK_URL = "https://thesis.pinoyflex.tv/kiosk/";
 const API_BASE_URL = String(
   Constants.expoConfig?.extra?.apiBaseUrl ||
     process.env.EXPO_PUBLIC_API_BASE_URL ||
-    "https://snaplytics-sofethesis.onrender.com/api",
+    "https://tback.pinoyflex.tv/api",
 ).replace(/\/+$/, "");
 const SETTINGS_URL = `${API_BASE_URL}/kiosk/settings/`;
 const URL_REFRESH_MS = 30_000;
