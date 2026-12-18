@@ -1,5 +1,10 @@
 // customer-api.js
 
+const CUSTOMER_API_BASE_URL =
+    window.HEIGEN_API_BASE ||
+    new URLSearchParams(window.location.search).get("heigenApiBase") ||
+    "http://127.0.0.1:8000/api";
+
 function toggleMobileSidebar(show) {
     const sidebar = document.getElementById("sidebar");
     const overlay = document.getElementById("mobileOverlay");
@@ -96,7 +101,7 @@ const app = {
     totalPages: 1,
 
     loadCustomers(page = 1) {
-        fetch(`${window.HEIGEN_API_BASE || "http://127.0.0.1:8000/api"}/customers/?page=${page}`)
+        fetch(`${CUSTOMER_API_BASE_URL}/customers/?page=${page}`)
             .then((res) => res.json())
             .then((data) => {
                 this.customers = data.results;
@@ -114,7 +119,7 @@ const app = {
     },
 
     viewCustomerDetails(customerId) {
-        fetch(`${window.HEIGEN_API_BASE || "http://127.0.0.1:8000/api"}/customers/${customerId}/`)
+        fetch(`${CUSTOMER_API_BASE_URL}/customers/${customerId}/`)
             .then((res) => res.json())
             .then((customer) => {
                 this.showCustomerSection(customer);

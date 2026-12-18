@@ -5,7 +5,9 @@
 // ============================================================================
 
 const API_BASE =
-    window.HEIGEN_API_BASE || "http://127.0.0.1:8000/api";
+    window.HEIGEN_API_BASE ||
+    new URLSearchParams(window.location.search).get("heigenApiBase") ||
+    "http://127.0.0.1:8000/api";
 const CUSTOMER_LIST_TIMEOUT_MS = 120000;
 
 // Shared GET cache: all page iframes share sessionStorage, so data fetched on one

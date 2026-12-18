@@ -1,8 +1,10 @@
-const { app, BrowserWindow, ipcMain } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain, session } = require("electron");
 const fs = require("fs");
 const path = require("path");
 const { spawn, spawnSync } = require("child_process");
 const http = require("http");
+const { injectKioskApiBase, loadApiBaseUrl } = require("./scripts/api-config");
+const { enablePersistentImageCache } = require("./scripts/image-cache");
 
 /** Window / packaged-app branding (same asset as electron-builder icon). */
 const APP_ICON_PATH = path.join(__dirname, "assets", "logo-c.png");
@@ -10,26 +12,25 @@ function windowIconOptions() {
     return fs.existsSync(APP_ICON_PATH) ? { icon: APP_ICON_PATH } : {};
 }
 
-/** Repo root that contains `Snaplytics/` and `.env` (defaults to parent of this app). */
+/** Monorepo root used by the source-checkout developer workflow. */
 function getMonorepoRoot() {
     const raw =
         process.env.HEIGEN_MONOREPO_ROOT || process.env.HEIGEN_REPO_ROOT || "";
     const t = String(raw).trim();
     if (t) return path.resolve(t);
-    // Packaged app: Snaplytics is shipped under process.resourcesPath (see electron-builder extraResources).
-    if (app.isPackaged) {
-        return path.resolve(process.resourcesPath);
-    }
     return path.resolve(path.join(__dirname, ".."));
 }
 
-require("dotenv").config({ path: path.join(getMonorepoRoot(), ".env") });
+if (!app.isPackaged) {
+    require("dotenv").config({ path: path.join(getMonorepoRoot(), ".env") });
+}
 
 let djangoProcess;
 let kioskServer;
 let mainWindow;
 let splashWindow;
 let djangoReady = false;
+let configuredApiBaseUrl = "";
 /** Matches the launch intro's backdrop (scripts/launch-intro.js) so the window never flashes white. */
 const LAUNCH_BACKGROUND = "#07141b";
 /** How long the splash card takes to grow into the app window (CSS animation inside the splash). */
@@ -51,19 +52,6 @@ const MAIN_WINDOW_WEB_PREFERENCES = {
     autoplayPolicy: "no-user-gesture-required",
 };
 function getBackendCommand() {
-    if (app.isPackaged) {
-        const executable = process.platform === "win32"
-            ? "heigen-backend.exe"
-            : "heigen-backend";
-        const bundledBackend = path.join(process.resourcesPath, "backend", executable);
-        if (fs.existsSync(bundledBackend)) {
-            return {
-                command: bundledBackend,
-                args: [],
-            };
-        }
-    }
-
     return {
         command: process.env.PYTHON_EXECUTABLE || "python",
         args: [path.join(getMonorepoRoot(), "Snaplytics", "manage.py"), "runserver"],
@@ -152,13 +140,12 @@ function startDjango() {
     });
 }
 
-function startBundledKiosk() {
+function startBundledKiosk(apiBaseUrl) {
     if (!app.isPackaged) return;
 
     const kioskRoot = path.join(process.resourcesPath, "kiosk");
     if (!fs.existsSync(path.join(kioskRoot, "index.html"))) {
-        console.error(`Bundled kiosk was not found: ${kioskRoot}`);
-        return;
+        throw new Error(`Bundled kiosk was not found: ${kioskRoot}`);
     }
 
     kioskServer = http.createServer((request, response) => {
@@ -177,8 +164,29 @@ function startBundledKiosk() {
             ".svg": "image/svg+xml",
             ".jpg": "image/jpeg",
             ".jpeg": "image/jpeg",
+            ".webp": "image/webp",
+            ".ttf": "font/ttf",
             ".woff": "font/woff",
             ".woff2": "font/woff2",
+        };
+
+        const sendFile = (servedPath, content) => {
+            const extension = path.extname(servedPath).toLowerCase();
+            let body = content;
+            if (extension === ".html") {
+                try {
+                    body = injectKioskApiBase(content.toString("utf8"), apiBaseUrl);
+                } catch (error) {
+                    console.error(error);
+                    response.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+                    response.end("Kiosk configuration could not be loaded.");
+                    return;
+                }
+            }
+            response.writeHead(200, {
+                "Content-Type": contentTypes[extension] || "application/octet-stream",
+            });
+            response.end(body);
         };
 
         fs.readFile(filePath, (error, content) => {
@@ -189,22 +197,20 @@ function startBundledKiosk() {
                         response.end("Kiosk asset not found");
                         return;
                     }
-                    response.writeHead(200, { "Content-Type": "text/html" });
-                    response.end(fallbackContent);
+                    sendFile(fallbackPath, fallbackContent);
                 });
                 return;
             }
-            response.writeHead(200, {
-                "Content-Type": contentTypes[path.extname(filePath).toLowerCase()] || "application/octet-stream",
-            });
-            response.end(content);
+            sendFile(filePath, content);
         });
     });
 
     kioskServer.on("error", (error) => {
-        if (error.code !== "EADDRINUSE") {
-            console.error("Bundled kiosk server failed:", error);
-        }
+        console.error("Bundled kiosk server failed:", error);
+        const detail = error.code === "EADDRINUSE"
+            ? "Port 8090 is already in use. Close the other service and restart Heigen Studio."
+            : error.message;
+        dialog.showErrorBox("Heigen Kiosk could not start", detail);
     });
     kioskServer.listen(8090, "127.0.0.1");
 }
@@ -278,7 +284,10 @@ function createWindow() {
         show: false,
         center: true,
         backgroundColor: LAUNCH_BACKGROUND,
-        webPreferences: MAIN_WINDOW_WEB_PREFERENCES,
+        webPreferences: {
+            ...MAIN_WINDOW_WEB_PREFERENCES,
+            additionalArguments: [`--heigen-api-base=${configuredApiBaseUrl}`],
+        },
     });
     // ?launch=handoff shows the intro's last frame, then flies the logo into the login card.
     // The intro rewrites the URL (drops ?launch) while loading, which Electron reports as an aborted
@@ -358,9 +367,24 @@ async function runLaunchSequence() {
 }
 
 app.whenReady().then(() => {
+    let apiBaseUrl;
+    try {
+        apiBaseUrl = app.isPackaged
+            ? loadApiBaseUrl(path.join(app.getPath("userData"), "settings.json"))
+            : process.env.HEIGEN_API_BASE || "http://127.0.0.1:8000/api";
+        if (app.isPackaged) {
+            enablePersistentImageCache(session.defaultSession);
+            startBundledKiosk(apiBaseUrl);
+        }
+    } catch (error) {
+        dialog.showErrorBox("Heigen Studio setup required", error.message);
+        app.quit();
+        return;
+    }
+    configuredApiBaseUrl = apiBaseUrl;
+    process.env.HEIGEN_API_BASE = apiBaseUrl;
     ipcMain.handle("heigen:get-ngrok-url", getNgrokPublicUrl);
-    startBundledKiosk();
-    if (process.env.HEIGEN_SKIP_DJANGO !== "1") {
+    if (!app.isPackaged && process.env.HEIGEN_SKIP_DJANGO !== "1") {
         startDjango();
     }
     // Django boots while the launch intro plays.

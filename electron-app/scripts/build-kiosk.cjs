@@ -13,6 +13,7 @@ const result = spawnSync(
         env: {
             ...process.env,
             EXPO_NO_DOCTOR: "1",
+            KIOSK_BASE_URL: "",
         },
         stdio: "inherit",
         // Node 20.12+/22 refuse to spawn .cmd files without a shell (EINVAL).

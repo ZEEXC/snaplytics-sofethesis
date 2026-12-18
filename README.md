@@ -37,6 +37,16 @@ Monorepo for Heigen Studio systems:
 
 ## Quick Start
 
+### Production Windows installer
+
+The customer installer packages the Electron staff app and web kiosk and
+connects to a centrally hosted HTTPS API. It is separate from the source
+checkout scripts below. See
+[Docs/windows-installer-production-plan.md](Docs/windows-installer-production-plan.md)
+for the production architecture and release gates, and
+[electron-app/README.md](electron-app/README.md#build-the-windows-installer)
+for building and configuring the installer.
+
 ### One-click Windows setup
 
 Install all backend, kiosk, and Electron dependencies by double-clicking

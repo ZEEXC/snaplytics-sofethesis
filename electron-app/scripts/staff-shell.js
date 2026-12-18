@@ -170,6 +170,10 @@ function staffShellNav(page, opts) {
     var clean = (page || "").replace(/^\.\//, "");
     if (!clean || !document.querySelector(".shell-frame-wrap")) return;
     var url = clean.indexOf("?") >= 0 ? clean + "&embed=1" : clean + "?embed=1";
+    var apiBase = String(window.HEIGEN_API_BASE || "").trim();
+    if (apiBase) {
+        url += "&heigenApiBase=" + encodeURIComponent(apiBase);
+    }
     var base = clean.split("?")[0];
     // Pages opened with parameters (e.g. a specific customer) are not cached
     var key = clean.indexOf("?") >= 0 ? "__transient" : base;

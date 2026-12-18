@@ -1,6 +1,6 @@
 {
   "name": "heigen-admin",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Heigen Studio staff admin (Electron)",
   "author": "Heigen Studio",
   "main": "main.js",
@@ -10,15 +10,17 @@
     "web:ngrok": "node scripts/web-server.cjs --ngrok",
     "web:cloudflare": "node scripts/web-server.cjs --cloudflare",
     "desktop:install-menu": "bash scripts/install-linux-menu.sh",
-    "dist": "node scripts/electron-dist.cjs",
-    "dist:dir": "node scripts/electron-dist.cjs --dir",
-    "dist:win": "node scripts/electron-dist.cjs --win",
-    "dist:win-cross": "node scripts/electron-dist.cjs --win portable zip",
-    "dist:linux": "node scripts/electron-dist.cjs --linux",
-    "dist:mac": "node scripts/electron-dist.cjs --mac",
+    "dist": "node scripts/package-release.cjs",
+    "dist:dir": "node scripts/package-release.cjs --dir",
+    "dist:win": "node scripts/package-release.cjs --win nsis",
+    "dist:win-cross": "node scripts/package-release.cjs --win portable zip",
+    "dist:linux": "node scripts/package-release.cjs --linux",
+    "dist:mac": "node scripts/package-release.cjs --mac",
     "build:assets": "node scripts/build-assets.cjs",
-    "watch:css": "node scripts/build-assets.cjs --watch",
-    "predist": "node scripts/build-assets.cjs"
+    "build:kiosk": "node scripts/build-kiosk.cjs",
+    "check:api-config": "node scripts/api-config.selfcheck.cjs",
+    "check:image-cache": "node scripts/image-cache.selfcheck.cjs",
+    "watch:css": "node scripts/build-assets.cjs --watch"
   },
   "build": {
     "appId": "com.heigenstudio.admin",
@@ -31,24 +33,27 @@
     "files": [
       "**/*",
       "!release/**",
-      "!**/*.map"
+      "!**/*.map",
+      "!**/.env",
+      "!**/.env.*",
+      "!**/*.selfcheck.cjs",
+      "!backend-build/**",
+      "!backend-dist/**",
+      "!Heigen-Admin.*",
+      "!README.md",
+      "!scripts/build-assets.cjs",
+      "!scripts/build-backend.cjs",
+      "!scripts/build-kiosk.cjs",
+      "!scripts/electron-dist.cjs",
+      "!scripts/package-release.cjs",
+      "!scripts/web-server.cjs"
     ],
     "extraResources": [
       {
-        "from": "../.env",
-        "to": ".env"
-      },
-      {
-        "from": "../Snaplytics",
-        "to": "Snaplytics",
+        "from": "../HeigenKiosk/dist",
+        "to": "kiosk",
         "filter": [
-          "**/*",
-          "!**/__pycache__/**",
-          "!**/*.pyc",
-          "!**/*.pyo",
-          "!.git/**",
-          "!**/venv/**",
-          "!**/.venv/**"
+          "**/*"
         ]
       }
     ],

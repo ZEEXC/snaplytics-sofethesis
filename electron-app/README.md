@@ -4,7 +4,44 @@
 
 - Node.js 22.13+ or 24.3+ (current LTS recommended; same as the kiosk)
 - npm 9+ (ships with modern Node.js)
-- Running backend API at `http://localhost:8000`
+- For source-checkout development, a backend API at `http://localhost:8000`
+
+These are maintainer requirements. The installed Windows application includes
+Electron and the static kiosk UI; end users do not need Node.js, npm, Python, or
+a local Django backend.
+
+## Build the Windows installer
+
+From this directory, run:
+
+```powershell
+npm ci
+npm run dist:win
+```
+
+The packaging command rebuilds the desktop assets and kiosk web export, then
+creates the NSIS installer in `release/`. It does not include the repository
+`.env` or Django source. The installer uses a centrally hosted HTTPS API. On first launch it creates
+`%APPDATA%\heigen-admin\settings.json` with
+`https://tback.pinoyflex.tv/api` as the default. Change `apiBaseUrl` there if
+you move the API, then restart the app:
+
+```json
+{
+  "apiBaseUrl": "https://tback.pinoyflex.tv/api"
+}
+```
+
+The packaged app caches successful remote image responses on disk for up to
+seven days, so saved images can be reused across pages and app restarts.
+Source-checkout development keeps its existing cache behavior.
+
+The API URL is a public endpoint, not a place for credentials. Keep database,
+email, and Django secrets on the backend host. The Android kiosk is released
+separately and must be configured for the same API.
+
+The current build is unsigned. Sign and verify the installer and executables
+with the organization's code-signing certificate before public distribution.
 
 ## Install Requirements
 

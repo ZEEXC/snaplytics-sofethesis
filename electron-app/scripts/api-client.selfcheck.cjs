@@ -6,7 +6,12 @@ const vm = require("node:vm");
 
 const SRC = fs.readFileSync(path.join(__dirname, "api-client.js"), "utf8");
 
-function setup({ failStore = false, failVersion = false } = {}) {
+function setup({
+    failStore = false,
+    failVersion = false,
+    locationSearch = "",
+    apiBaseUrl = "",
+} = {}) {
     const store = new Map();
     const sessionStorage = {
         getItem: (k) => (store.has(k) ? store.get(k) : null),
@@ -23,10 +28,13 @@ function setup({ failStore = false, failVersion = false } = {}) {
         },
     };
     const calls = {};
+    const urls = [];
     const state = { version: 1 };
     const seen = {};
     const fetch = async (url, opts) => {
-        const p = url.replace("http://127.0.0.1:8000/api", "");
+        urls.push(url);
+        const parsed = new URL(url, "http://127.0.0.1:8000");
+        const p = `${parsed.pathname}${parsed.search}`.replace(/^\/api/, "");
         calls[p] = (calls[p] || 0) + 1;
         seen[p] = opts;
         if (p === "/cache/version/") {
@@ -36,13 +44,23 @@ function setup({ failStore = false, failVersion = false } = {}) {
         if (opts.method !== "GET") return { ok: true, status: 204 };
         return { ok: true, status: 200, json: async () => ({ path: p, n: calls[p] }) };
     };
-    const ctx = { sessionStorage, fetch, AbortSignal, console, __now: 1_000_000 };
+    const ctx = {
+        sessionStorage,
+        fetch,
+        AbortSignal,
+        URL,
+        URLSearchParams,
+        console,
+        __now: 1_000_000,
+        location: { search: locationSearch },
+    };
     ctx.window = ctx;
+    if (apiBaseUrl) ctx.HEIGEN_API_BASE = apiBaseUrl;
     vm.createContext(ctx);
     vm.runInContext("Date.now = () => globalThis.__now;", ctx);
     vm.runInContext(SRC, ctx);
     sessionStorage.setItem("authToken", "tok-A");
-    return { ctx, calls, seen, state, store, tick: (ms) => (ctx.__now += ms) };
+    return { ctx, calls, urls, seen, state, store, tick: (ms) => (ctx.__now += ms) };
 }
 
 (async () => {
@@ -53,6 +71,20 @@ function setup({ failStore = false, failVersion = false } = {}) {
     assert.equal(JSON.stringify(b), JSON.stringify(a)); // vm realms differ: compare by value
     assert.equal(t.calls["/packages/"], 1);
     assert.equal(t.calls["/cache/version/"], 1);
+    assert.ok(
+        t.urls.includes("http://127.0.0.1:8000/api/cache/version/"),
+        "unconfigured development requests use the local API",
+    );
+
+    // Staff iframes receive the desktop API endpoint through their URL.
+    const routed = setup({
+        locationSearch: "?heigenApiBase=https%3A%2F%2Ftback.pinoyflex.tv%2Fapi",
+    });
+    await routed.ctx._request("GET", "/kiosk/settings/");
+    assert.ok(
+        routed.urls.includes("https://tback.pinoyflex.tv/api/kiosk/settings/"),
+        "kiosk settings requests use the configured hosted API",
+    );
 
     // A successful write clears the copies.
     await t.ctx._request("POST", "/bookings/", {});

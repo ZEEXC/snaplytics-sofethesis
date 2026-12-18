@@ -1,7 +1,9 @@
 // recommendations.js -- script for recommendations
 
 const API_BASE_URL =
-    window.HEIGEN_API_BASE || "http://localhost:8000/api";
+    window.HEIGEN_API_BASE ||
+    new URLSearchParams(window.location.search).get("heigenApiBase") ||
+    "http://localhost:8000/api";
 
 /**
  * Fetch recommendations for a customer

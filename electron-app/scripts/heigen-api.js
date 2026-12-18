@@ -4,7 +4,9 @@
 // API Configuration
 // ============================================
 const API_URL =
-    window.HEIGEN_API_BASE || "http://localhost:8000/api";
+    window.HEIGEN_API_BASE ||
+    new URLSearchParams(window.location.search).get("heigenApiBase") ||
+    "http://localhost:8000/api";
 
 // Global alert UI: load scripts/alert-modal.js before this file (or any script that calls window.heigenAlert / alert).
 // ============================================

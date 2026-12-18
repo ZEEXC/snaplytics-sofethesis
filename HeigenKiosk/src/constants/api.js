@@ -33,7 +33,11 @@ function getDefaultHost() {
     return '127.0.0.1';
 }
 
-const envBaseUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
+const runtimeBaseUrl =
+    Platform.OS === 'web' && typeof window !== 'undefined'
+        ? window.HEIGEN_API_BASE_URL
+        : '';
+const envBaseUrl = runtimeBaseUrl || process.env.EXPO_PUBLIC_API_BASE_URL;
 const envHost = process.env.EXPO_PUBLIC_API_HOST;
 const envPort = process.env.EXPO_PUBLIC_API_PORT || DEFAULT_API_PORT;
 // Same-origin /api only exists behind the export servers (web-server.cjs, web-ngrok.cjs).

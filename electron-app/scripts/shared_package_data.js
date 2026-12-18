@@ -1,5 +1,10 @@
 import { HEIGEN_MEDIA_PLACEHOLDER_DATA_URL } from "./package-placeholders.js";
 
+const API_BASE_URL =
+    window.HEIGEN_API_BASE ||
+    new URLSearchParams(window.location.search).get("heigenApiBase") ||
+    "http://localhost:8000/api";
+
 let cache = null;
 let addonCache = null;
 
@@ -17,7 +22,7 @@ async function fetchPackages() {
     if (cache) return cache;
 
     let all = [];
-    let url = `${window.HEIGEN_API_BASE || "http://localhost:8000/api"}/packages/`;
+    let url = `${API_BASE_URL}/packages/`;
 
     while (url) {
         const res = await fetch(url);
@@ -39,7 +44,7 @@ async function fetchAddons() {
     if (addonCache) return addonCache;
 
     let all = [];
-    let url = `${window.HEIGEN_API_BASE || "http://localhost:8000/api"}/addons/`;
+    let url = `${API_BASE_URL}/addons/`;
 
     while (url) {
         const res = await fetch(url);
