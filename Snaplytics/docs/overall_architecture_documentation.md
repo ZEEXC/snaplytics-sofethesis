@@ -71,7 +71,7 @@ Kiosk flow is transactional: collect selections and customer info, resolve recom
 
 ### 3.1 Development Runtime
 
-- On Windows, `install.bat` / `install-windows.bat` install Python 3.12, Node.js, and dependencies; `starter.bat` (or `HeigenStarter.exe`) starts and stops each service.
+- On Windows, `HeigenStarter.exe` is the single management entry point for installing dependencies and starting, stopping, and monitoring services; implementation scripts live under `tools/`.
 - Electron `main.js` starts Django via child process.
 - `manage.py runserver` listens on `0.0.0.0:8000` by default (`DJANGO_RUNSERVER_ADDR` overrides it), so Expo Go devices on the same network can reach the API.
 - Electron renderer and React Native app call backend over HTTP at `/api`.

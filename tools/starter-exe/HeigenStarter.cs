@@ -1,4 +1,4 @@
-// HeigenStarter.exe - backup launcher for starter.ps1 (same as starter.bat).
+// HeigenStarter.exe - Windows launcher for the Heigen Studio management window.
 // Build: tools\starter-exe\build.bat  (uses the C# compiler built into Windows).
 //
 //   HeigenStarter.exe            -> opens the Starter window (no console flash)
@@ -15,11 +15,16 @@ internal static class HeigenStarter
     private static int Main(string[] args)
     {
         string root = AppDomain.CurrentDomain.BaseDirectory;
-        string script = Path.Combine(root, "starter.ps1");
+        string script = Path.Combine(root, "tools", "starter.ps1");
+        if (!File.Exists(script))
+        {
+            // Support existing checkouts that still have the former root-level script.
+            script = Path.Combine(root, "starter.ps1");
+        }
         if (!File.Exists(script))
         {
             MessageBox.Show(
-                "starter.ps1 was not found next to HeigenStarter.exe:\n" + root +
+                "The Heigen Studio management files were not found next to HeigenStarter.exe:\n" + root +
                 "\n\nKeep HeigenStarter.exe in the project root folder.",
                 "Heigen Studio Starter", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;

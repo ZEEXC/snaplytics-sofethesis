@@ -47,20 +47,12 @@ for the production architecture and release gates, and
 [electron-app/README.md](electron-app/README.md#build-the-windows-installer)
 for building and configuring the installer.
 
-### One-click Windows setup
+### Windows development launcher
 
-Install all backend, kiosk, and Electron dependencies by double-clicking
-[`install.bat`](install.bat). The script
-creates `Snaplytics/.venv`, installs Python and npm dependencies, runs database
-migrations, and opens the backend, kiosk, and Electron app in separate windows.
-
-To install without launching the apps, use
-[`install-windows.bat`](install-windows.bat), then double-click
-[`start-all-windows.bat`](start-all-windows.bat).
-
-For a graphical launcher, double-click [`starter.bat`](starter.bat). It opens
-without a console window (startup errors appear in a dialog) and shows one row per service with a live status (Running / Starting / Stopped) and its own
-**Start**, **Stop**, and **Open** buttons:
+Double-click [`HeigenStarter.exe`](HeigenStarter.exe) for one window to install,
+repair, start, stop, and monitor the local services. The dark control panel
+shows each service as a card with a live status and **Start**, **Stop**, and
+**Open** buttons, plus global actions and an activity log:
 
 | Service | What it runs |
 | --- | --- |
@@ -70,24 +62,18 @@ without a console window (startup errors appear in a dialog) and shows one row p
 | Public link (ngrok) | `npm run web:ngrok` in `electron-app`: staff web at the public URL and the kiosk at `/kiosk/`. Starts the backend first if needed. **Open** copies and opens the public kiosk link. Requires the ngrok CLI with an auth token. |
 | Public link (Cloudflare) | `npm run web:cloudflare` in `electron-app`: same as ngrok, through a Cloudflare Quick Tunnel. No account or bandwidth cap; the link changes on every start. Installs `cloudflared` the first time. |
 
-It also has **Start All** (backend, kiosk, staff app), **Stop All** (everything,
-including ngrok), **Copy Expo Go URL**, **Install / Repair**, and an activity
-log. Status checks and start/stop run in the background, so the window stays
-responsive, and only one action runs at a time. Services run in their own
-windows, so closing the starter does not stop them.
-Install / Repair opens a visible command window that remains open so setup
-errors and diagnostics can be read.
+It also has **Start All**, **Stop All**, **Copy Expo Go URL**, **Install /
+Repair**, and an activity log. Closing the launcher leaves service windows
+running. Use **Stop All** before shutting down the local environment.
 
-Backup launcher: `HeigenStarter.exe` in the project root opens the same starter
-window without a console (useful if `.bat` files are blocked). Arguments work the
-same, e.g. `HeigenStarter.exe -Status`. Rebuild it with
-[`tools/starter-exe/build.bat`](tools/starter-exe/build.bat), which uses the C#
-compiler built into Windows.
+`HeigenStarter.exe` is a small C# Windows launcher; the management window and
+service controls are implemented in [`tools/starter.ps1`](tools/starter.ps1).
+Keep the EXE and `tools/` folder together in the repository root.
 
-To stop everything without the window, double-click
-[`stop-all-windows.bat`](stop-all-windows.bat). From a terminal you can also run
-`starter.bat -StartAll`, `-StopAll`, `-Status`, or control one service with
-`-Start <name>` / `-Stop <name>` (`backend`, `kiosk`, `staff`, `ngrok`, `cloudflare`).
+For terminal use, the same launcher supports `HeigenStarter.exe -StartAll`,
+`-StopAll`, `-Status`, `-Start <name>`, and `-Stop <name>` (`backend`, `kiosk`,
+`staff`, `ngrok`, `cloudflare`). Setup scripts are kept under `tools/`; use the
+launcher instead of running them individually.
 
 Requirements: Windows, Node.js 22.13+, 24.3+, or 26+, and Python 3.12. The
 installer looks for Python 3.12 through the Python launcher (`py -3.12`), then
@@ -260,7 +246,8 @@ working.
 - `cloudflared` is installed automatically the first time (winget, otherwise
   the signed download from
   [GitHub](https://github.com/cloudflare/cloudflared/releases/latest)).
-  `install.bat` also installs it. Set `CLOUDFLARED_PATH` to use another copy.
+  the launcher's Install / Repair action also installs it. Set
+  `CLOUDFLARED_PATH` to use another copy.
 - The link changes on every start. For a link that never changes, use a named
   Cloudflare Tunnel with your own domain.
 - Quick Tunnels are meant for testing: up to 200 requests in progress at once

@@ -1,6 +1,6 @@
 {
   "name": "heigen-admin",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Heigen Studio staff admin (Electron)",
   "author": "Heigen Studio",
   "main": "main.js",

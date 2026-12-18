@@ -2,6 +2,9 @@
 
 ## Unreleased - Shadow mode removed
 
+- Consolidated the Windows development workflow into `HeigenStarter.exe`:
+  install/repair and service controls are in one launcher; implementation
+  scripts live under `tools/`, replacing the separate root `.bat` entry points.
 - Renewal model `xgboost-v3` replaced by `xgboost-lr-v2`: logistic regression
   gives each customer a starting log-odds and 50 XGBoost trees correct it
   (`base_margin`). Inputs grow from 5 to 15 (average booking value and the

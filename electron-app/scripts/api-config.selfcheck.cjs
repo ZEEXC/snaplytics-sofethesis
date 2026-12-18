@@ -17,6 +17,12 @@ try {
         apiBaseUrl: DEFAULT_API_BASE_URL,
     });
 
+    fs.writeFileSync(settingsPath, JSON.stringify({ apiBaseUrl: "" }));
+    assert.equal(loadApiBaseUrl(settingsPath), DEFAULT_API_BASE_URL);
+    assert.deepEqual(JSON.parse(fs.readFileSync(settingsPath, "utf8")), {
+        apiBaseUrl: DEFAULT_API_BASE_URL,
+    });
+
     fs.writeFileSync(settingsPath, JSON.stringify({ apiBaseUrl: "https://api.example.com/api/" }));
     assert.equal(loadApiBaseUrl(settingsPath), "https://api.example.com/api");
 

@@ -21,7 +21,14 @@ function loadApiBaseUrl(settingsPath) {
         throw new Error(`Could not read settings file ${settingsPath}: ${error.message}`);
     }
 
-    const apiBaseUrl = String(settings.apiBaseUrl || DEFAULT_API_BASE_URL).trim();
+    const configuredApiBaseUrl = String(settings.apiBaseUrl || "").trim();
+    if (!configuredApiBaseUrl) {
+        settings.apiBaseUrl = DEFAULT_API_BASE_URL;
+        fs.writeFileSync(settingsPath, `${JSON.stringify(settings, null, 2)}\n`, "utf8");
+        return DEFAULT_API_BASE_URL;
+    }
+
+    const apiBaseUrl = configuredApiBaseUrl;
     let parsed;
     try {
         parsed = new URL(apiBaseUrl);

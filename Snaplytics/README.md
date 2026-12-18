@@ -44,7 +44,8 @@ API default: `http://localhost:8000/api/...`
 `runserver` with no address listens on `0.0.0.0:8000` so phones on the same
 Wi-Fi can reach it. Set `DJANGO_RUNSERVER_ADDR` to change the default.
 
-On Windows, `install.bat` in the repository root does all of this for you.
+On Windows, use `HeigenStarter.exe` in the repository root to install
+dependencies and manage the local services.
 
 ## Code layout
 

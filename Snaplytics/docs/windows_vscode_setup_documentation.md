@@ -36,13 +36,10 @@ Optional but recommended:
 
 ## 2.1 One-Click Setup (Recommended)
 
-From the repository root:
-
-- Double-click `install.bat` to install everything (Python and npm
-  dependencies, migrations) and open the backend, kiosk, and Electron app.
-- Or run `install-windows.bat` to install only, then `start-all-windows.bat`.
-- Use `starter.bat` (or `HeigenStarter.exe`) to start, stop, and open each
-  service, including the ngrok and Cloudflare public links.
+From the repository root, double-click `HeigenStarter.exe`. Use **Install /
+Repair** to install Python and npm dependencies and apply migrations, then use
+**Start All** to launch the backend, kiosk, and Electron app. The same window
+starts, stops, and opens individual services, including public links.
 
 The installer writes diagnostics to `install.log`. See the root `README.md`
 for details. Sections 5 to 7 describe the manual setup.

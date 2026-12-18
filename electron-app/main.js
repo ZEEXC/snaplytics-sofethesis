@@ -292,7 +292,14 @@ function createWindow() {
     // ?launch=handoff shows the intro's last frame, then flies the logo into the login card.
     // The intro rewrites the URL (drops ?launch) while loading, which Electron reports as an aborted
     // load; the page itself is fine, so ignore that rejection.
-    mainWindow.loadFile(path.join(__dirname, "index.html"), { query: { launch: "handoff" } }).catch(() => {});
+    mainWindow
+        .loadFile(path.join(__dirname, "index.html"), {
+            query: {
+                launch: "handoff",
+                heigenApiBase: configuredApiBaseUrl,
+            },
+        })
+        .catch(() => {});
 }
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

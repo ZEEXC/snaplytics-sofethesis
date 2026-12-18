@@ -81,9 +81,19 @@ function setup({
         locationSearch: "?heigenApiBase=https%3A%2F%2Ftback.pinoyflex.tv%2Fapi",
     });
     await routed.ctx._request("GET", "/kiosk/settings/");
+    await routed.ctx.apiClient.analytics.dashboard({
+        date_from: "2026-11-01",
+        date_to: "2026-11-30",
+    });
     assert.ok(
         routed.urls.includes("https://tback.pinoyflex.tv/api/kiosk/settings/"),
         "kiosk settings requests use the configured hosted API",
+    );
+    assert.ok(
+        routed.urls.includes(
+            "https://tback.pinoyflex.tv/api/analytics/dashboard/?date_from=2026-11-01&date_to=2026-11-30",
+        ),
+        "analytics requests use the configured hosted API",
     );
 
     // A successful write clears the copies.

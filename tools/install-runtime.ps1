@@ -3,8 +3,8 @@
     Installs Node.js, Python 3.12, or cloudflared for Heigen Studio.
 
 .DESCRIPTION
-    Called by install-windows.bat when a suitable Node.js or Python 3.12 is
-    not found. Each install tries, in order:
+    Called by tools/setup-windows.bat when a suitable Node.js or Python 3.12
+    is not found. Each install tries, in order:
     1. winget
     2. the official installer downloaded from nodejs.org or python.org,
        checked and installed silently

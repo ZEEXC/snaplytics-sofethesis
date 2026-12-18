@@ -170,7 +170,11 @@ function staffShellNav(page, opts) {
     var clean = (page || "").replace(/^\.\//, "");
     if (!clean || !document.querySelector(".shell-frame-wrap")) return;
     var url = clean.indexOf("?") >= 0 ? clean + "&embed=1" : clean + "?embed=1";
-    var apiBase = String(window.HEIGEN_API_BASE || "").trim();
+    var apiBase = String(
+        window.HEIGEN_API_BASE ||
+            new URLSearchParams(window.location.search).get("heigenApiBase") ||
+            "",
+    ).trim();
     if (apiBase) {
         url += "&heigenApiBase=" + encodeURIComponent(apiBase);
     }

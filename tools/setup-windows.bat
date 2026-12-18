@@ -4,8 +4,8 @@ setlocal EnableExtensions
 REM One-click setup for the Django backend, Expo kiosk, and Electron admin app.
 REM Missing or too-old Node.js / Python are installed by tools\install-runtime.ps1:
 REM winget when available, otherwise the official installer from nodejs.org / python.org.
-cd /d "%~dp0"
-set "ROOT=%CD%"
+for %%I in ("%~dp0..") do set "ROOT=%%~fI"
+cd /d "%ROOT%"
 set "BACKEND=%ROOT%\Snaplytics"
 set "PYTHON=%BACKEND%\.venv\Scripts\python.exe"
 set "LOG=%ROOT%\install.log"
@@ -168,7 +168,7 @@ if errorlevel 1 (
 echo.
 call :progress 100 "Installation complete"
 echo Installation complete.
-echo Run start-all-windows.bat to launch the backend, kiosk, and Electron app.
+echo Open HeigenStarter.exe and click Start All to launch the local services.
 exit /b 0
 
 :failed

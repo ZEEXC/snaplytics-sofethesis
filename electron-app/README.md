@@ -220,7 +220,8 @@ working.
 - `cloudflared` is installed automatically the first time (winget, otherwise
   the signed download from
   [GitHub](https://github.com/cloudflare/cloudflared/releases/latest)).
-  `install.bat` also installs it. Set `CLOUDFLARED_PATH` to use another copy.
+  The launcher's Install / Repair action also installs it. Set
+  `CLOUDFLARED_PATH` to use another copy.
 - The link changes on every start. For a link that never changes, use a named
   Cloudflare Tunnel with your own domain.
 - Quick Tunnels are meant for testing: up to 200 requests in progress at once
@@ -230,20 +231,17 @@ working.
 
 Requires **Node.js** and **npm** on your PATH (same as `npm start`).
 
-For a complete Windows setup, double-click
-`..\install.bat` from the repository root. It installs the
-backend, kiosk, and Electron dependencies, runs migrations, and starts all
-three local services. The Electron launcher skips its embedded Django process
-when started by `start-all-windows.bat`, so only one backend listens on port
-8000.
+For a complete Windows development setup, use `HeigenStarter.exe` from the
+repository root. Choose **Install / Repair**, then **Start All**. The launcher
+starts Django once and configures Electron to reuse it.
 
 | OS | What to do |
 |----|----------------|
-| **Windows** | Double-click `electron-app/Heigen-Admin.bat`, or copy a shortcut to your Desktop. |
+| **Windows** | Use `HeigenStarter.exe` from the repository root and click **Staff app**, or run `npm start` in this directory. |
 | **macOS** | Double-click `electron-app/Heigen-Admin.command` (opens Terminal briefly, then Electron). |
 | **Linux** | Run `chmod +x Heigen-Admin.sh` once, then double-click `Heigen-Admin.sh` if your file manager allows, **or** run `npm run desktop:install-menu` to add an app-menu entry (and a Desktop symlink when `~/Desktop` exists). |
 
-The launch scripts set `HEIGEN_MONOREPO_ROOT` to the parent folder of `electron-app` so Django can find `Snaplytics/`. Override with env `HEIGEN_MONOREPO_ROOT` (or legacy `HEIGEN_REPO_ROOT`) if your layout differs.
+The development launcher sets `HEIGEN_MONOREPO_ROOT` to the parent folder of `electron-app` so Django can find `Snaplytics/`. Override with env `HEIGEN_MONOREPO_ROOT` (or legacy `HEIGEN_REPO_ROOT`) if your layout differs.
 
 ## Packaged `.exe` / installers (electron-builder)
 

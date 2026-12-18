@@ -1,6 +1,6 @@
 @echo off
 setlocal
-REM Builds HeigenStarter.exe (backup launcher for starter.ps1) into the project root.
+REM Builds HeigenStarter.exe (Windows development management launcher) in the project root.
 set "CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if not exist "%CSC%" set "CSC=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe"
 if not exist "%CSC%" (

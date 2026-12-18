@@ -33,9 +33,8 @@ configurable to the same hosted API as the Windows client.
   source-checkout development retains its local API defaults.
 - The current installer build is unsigned; production publication still
   requires code signing and clean-machine verification.
-- `install-windows.bat` installs development runtimes and dependencies from
-  the source checkout. Keep it and `starter.bat` as developer/local tools;
-  they are not the customer installation path.
+- `HeigenStarter.exe` is the single development entry point. Its implementation
+  scripts live under `tools/`; they are not part of the customer installer.
 
 ## Target Installer
 

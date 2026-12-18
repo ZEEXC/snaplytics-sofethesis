@@ -1,18 +1,20 @@
 # Heigen Studio Starter
-# GUI:       starter.bat
-# Headless:  starter.ps1 -StartAll | -StopAll | -Status | -Start <svc> | -Stop <svc>
+# GUI:       HeigenStarter.exe
+# Headless:  HeigenStarter.exe -StartAll | -StopAll | -Status | -Start <svc> | -Stop <svc>
 #            (svc = backend, kiosk, staff, ngrok, cloudflare)
 param(
     [switch]$StartAll,
     [switch]$StopAll,
     [switch]$Status,
+    [switch]$ValidateUi,
     [ValidateSet('backend', 'kiosk', 'staff', 'ngrok', 'cloudflare')][string]$Start,
     [ValidateSet('backend', 'kiosk', 'staff', 'ngrok', 'cloudflare')][string]$Stop
 )
 
 $ErrorActionPreference = 'Stop'
-$headless = $StartAll -or $StopAll -or $Status -or $Start -or $Stop
-# starter.bat runs the window with no console, so show fatal errors in a dialog.
+$commandMode = $StartAll -or $StopAll -or $Status -or $Start -or $Stop
+$headless = $commandMode -or $ValidateUi
+# The EXE hides the GUI host console, so show fatal errors in a dialog.
 # Command-line runs keep the normal console error (break rethrows it).
 trap {
     if ($headless) { break }
@@ -20,7 +22,7 @@ trap {
     [void][System.Windows.Forms.MessageBox]::Show("$_", 'Heigen Starter', 'OK', 'Error')
     exit 1
 }
-$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$root = Split-Path -Parent $PSScriptRoot
 
 function Get-LanAddress {
     try {
@@ -353,7 +355,7 @@ function Get-AllStatus {
 # ---------------------------------------------------------------------------
 # Headless mode
 # ---------------------------------------------------------------------------
-if ($headless) {
+if ($commandMode) {
     . ([scriptblock]::Create($core))
     if ($Stop) { Stop-HeigenService -Key $Stop }
     if ($StopAll) { Stop-AllServices }
@@ -440,25 +442,38 @@ while (-not $sync.Quit) {
 
 $dot = [string][char]0x25CF
 $font = New-Object System.Drawing.Font('Segoe UI', 9)
-$bold = New-Object System.Drawing.Font('Segoe UI', 10, [System.Drawing.FontStyle]::Bold)
-$green = [System.Drawing.Color]::FromArgb(22, 128, 61)
-$gray = [System.Drawing.Color]::FromArgb(110, 110, 110)
-$amber = [System.Drawing.Color]::FromArgb(180, 110, 0)
+$smallFont = New-Object System.Drawing.Font('Segoe UI', 8)
+$bold = New-Object System.Drawing.Font('Segoe UI Semibold', 10)
+$titleFont = New-Object System.Drawing.Font('Segoe UI Semibold', 20)
+$green = [System.Drawing.Color]::FromArgb(81, 207, 142)
+$gray = [System.Drawing.Color]::FromArgb(151, 164, 184)
+$amber = [System.Drawing.Color]::FromArgb(255, 190, 92)
+$surface = [System.Drawing.Color]::FromArgb(20, 30, 48)
+$surfaceAlt = [System.Drawing.Color]::FromArgb(26, 38, 59)
+$primaryText = [System.Drawing.Color]::FromArgb(233, 239, 248)
+$muted = [System.Drawing.Color]::FromArgb(158, 171, 192)
+$accent = [System.Drawing.Color]::FromArgb(75, 145, 255)
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'Heigen Studio Starter'
+$form.Text = 'Heigen Studio'
 $form.StartPosition = 'CenterScreen'
 $form.MaximizeBox = $false
 $form.FormBorderStyle = 'FixedDialog'
+$form.BackColor = [System.Drawing.Color]::FromArgb(12, 19, 32)
+$form.ForeColor = $primaryText
 $form.Font = $font
+$form.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::Dpi
 
 function New-Label {
     param($Parent, [string]$Text, [int]$X, [int]$Y, [int]$W, [int]$H, $Font = $font)
     $label = New-Object System.Windows.Forms.Label
     $label.Text = $Text
     $label.Font = $Font
+    $label.ForeColor = $primaryText
+    $label.BackColor = [System.Drawing.Color]::Transparent
     $label.Location = New-Object System.Drawing.Point($X, $Y)
     $label.Size = New-Object System.Drawing.Size($W, $H)
+    $label.AutoEllipsis = $true
     $Parent.Controls.Add($label)
     return $label
 }
@@ -469,7 +484,14 @@ function New-Button {
     $button.Text = $Text
     $button.Tag = $Tag
     $button.Location = New-Object System.Drawing.Point($X, $Y)
-    $button.Size = New-Object System.Drawing.Size($W, 30)
+    $button.Size = New-Object System.Drawing.Size($W, 32)
+    $button.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
+    $button.FlatAppearance.BorderSize = 0
+    $button.BackColor = $surfaceAlt
+    $button.ForeColor = $primaryText
+    $button.Cursor = [System.Windows.Forms.Cursors]::Hand
+    $button.Font = $smallFont
+    $button.UseVisualStyleBackColor = $false
     $button.Add_Click($Action)
     $Parent.Controls.Add($button)
     return $button
@@ -502,10 +524,17 @@ function Open-ServiceUrl {
     Start-Process $services[$Key].Url
 }
 
-$heading = New-Label $form 'Heigen Studio' 20 12 400 36 (New-Object System.Drawing.Font('Segoe UI', 18, [System.Drawing.FontStyle]::Bold))
 $lanText = if ($lan) { "This PC on the network: $lan (phones must be on the same Wi-Fi)" } else { 'LAN address not detected - phones may not be able to connect.' }
-$subtitle = New-Label $form "Start, stop, and monitor the local services.  $lanText" 22 50 640 20
-$subtitle.ForeColor = $gray
+$header = New-Object System.Windows.Forms.Panel
+$header.Location = New-Object System.Drawing.Point(0, 0)
+$header.Size = New-Object System.Drawing.Size(780, 100)
+$header.BackColor = [System.Drawing.Color]::FromArgb(18, 30, 50)
+$form.Controls.Add($header)
+$heading = New-Label $header 'Heigen Studio' 22 15 500 34 $titleFont
+$subtitle = New-Label $header 'LOCAL DEVELOPMENT CONTROL CENTER' 25 57 420 18 $smallFont
+$subtitle.ForeColor = $muted
+$network = New-Label $header $lanText 25 76 730 18 $smallFont
+$network.ForeColor = $muted
 
 $details = @{
     backend = "http://localhost:8000/api/`nLAN: " + $(if ($lan) { "http://${lan}:8000/api/" } else { 'not detected' })
@@ -516,36 +545,47 @@ $details = @{
 }
 
 $rows = @{}
-$y = 80
+$y = 116
 foreach ($key in $services.Keys) {
     $panel = New-Object System.Windows.Forms.Panel
-    $panel.BorderStyle = 'FixedSingle'
-    $panel.Location = New-Object System.Drawing.Point(16, $y)
-    $panel.Size = New-Object System.Drawing.Size(648, 64)
+    $panel.BackColor = $surface
+    $panel.Location = New-Object System.Drawing.Point(20, $y)
+    $panel.Size = New-Object System.Drawing.Size(740, 70)
     $form.Controls.Add($panel)
 
-    New-Label $panel $services[$key].Name 8 7 210 20 $bold | Out-Null
-    $state = New-Label $panel "$dot Checking..." 8 34 210 20
-    $detail = New-Label $panel $details[$key] 220 7 250 48
-    $detail.ForeColor = $gray
+    New-Label $panel $services[$key].Name 14 10 220 22 $bold | Out-Null
+    $state = New-Label $panel "$dot CHECKING" 14 39 205 18 $smallFont
+    $state.ForeColor = $muted
+    $detail = New-Label $panel $details[$key] 238 12 278 46 $smallFont
+    $detail.ForeColor = $muted
 
     # Each button carries its service key in Tag; handlers read it via $this.
-    $startBtn = New-Button $panel 'Start' 474 16 54 { Send-Command "start:$($this.Tag)" } $key
-    $stopBtn = New-Button $panel 'Stop' 532 16 54 { Send-Command "stop:$($this.Tag)" } $key
+    $startBtn = New-Button $panel 'Start' 526 19 64 { Send-Command "start:$($this.Tag)" } $key
+    $startBtn.BackColor = [System.Drawing.Color]::FromArgb(35, 91, 74)
+    $startBtn.FlatAppearance.MouseOverBackColor = [System.Drawing.Color]::FromArgb(45, 115, 91)
+    $stopBtn = New-Button $panel 'Stop' 596 19 64 { Send-Command "stop:$($this.Tag)" } $key
+    $stopBtn.BackColor = [System.Drawing.Color]::FromArgb(74, 43, 53)
+    $stopBtn.FlatAppearance.MouseOverBackColor = [System.Drawing.Color]::FromArgb(100, 52, 63)
     $openBtn = $null
     if ($key -ne 'staff') {
-        $openBtn = New-Button $panel 'Open' 590 16 50 { Open-ServiceUrl -Key $this.Tag } $key
+        $openBtn = New-Button $panel 'Open' 666 19 60 { Open-ServiceUrl -Key $this.Tag } $key
+        $openBtn.BackColor = [System.Drawing.Color]::FromArgb(40, 58, 84)
+        $openBtn.FlatAppearance.MouseOverBackColor = [System.Drawing.Color]::FromArgb(52, 75, 108)
     }
     $rows[$key] = @{ State = $state; Detail = $detail; Start = $startBtn; Stop = $stopBtn; Open = $openBtn }
-    $y += 72
+    $y += 80
 }
 
-$y += 2
+$y += 10
 $allButtons = @(
-    (New-Button $form 'Start All' 16 $y 125 { Send-Command 'startall' }),
-    (New-Button $form 'Stop All' 147 $y 125 { Send-Command 'stopall' })
+    (New-Button $form 'Start All' 20 $y 120 { Send-Command 'startall' }),
+    (New-Button $form 'Stop All' 148 $y 120 { Send-Command 'stopall' })
 )
-New-Button $form 'Copy Expo Go URL' 278 $y 130 {
+$allButtons[0].BackColor = [System.Drawing.Color]::FromArgb(35, 91, 74)
+$allButtons[0].FlatAppearance.MouseOverBackColor = [System.Drawing.Color]::FromArgb(45, 115, 91)
+$allButtons[1].BackColor = [System.Drawing.Color]::FromArgb(74, 43, 53)
+$allButtons[1].FlatAppearance.MouseOverBackColor = [System.Drawing.Color]::FromArgb(100, 52, 63)
+New-Button $form 'Copy Expo Go URL' 276 $y 142 {
     if ($lan) {
         [System.Windows.Forms.Clipboard]::SetText("exp://${lan}:8090")
         Write-Log "Copied exp://${lan}:8090 - open it in Expo Go on the phone."
@@ -553,27 +593,32 @@ New-Button $form 'Copy Expo Go URL' 278 $y 130 {
         Write-Log 'LAN address not detected; connect this PC to Wi-Fi/Ethernet.'
     }
 } | Out-Null
-New-Button $form 'Install / Repair' 414 $y 125 {
-    $installer = Join-Path $root 'install-windows.bat'
+$installButton = New-Button $form 'Install / Repair' 426 $y 142 {
+    $installer = Join-Path $root 'tools\setup-windows.bat'
     Start-Process -FilePath 'cmd.exe' -WorkingDirectory $root -ArgumentList @('/k', "call `"$installer`"") | Out-Null
     Write-Log 'Installer opened in a separate window.'
-} | Out-Null
-New-Button $form 'Open Folder' 545 $y 119 { Start-Process explorer.exe $root } | Out-Null
+}
+$installButton.BackColor = $accent
+$installButton.ForeColor = [System.Drawing.Color]::White
+$installButton.FlatAppearance.MouseOverBackColor = [System.Drawing.Color]::FromArgb(98, 159, 255)
+New-Button $form 'Open Folder' 576 $y 184 { Start-Process explorer.exe $root } | Out-Null
 
-$y += 40
-New-Label $form 'Activity' 18 $y 80 18 $bold | Out-Null
-$busyLabel = New-Label $form '' 100 ($y + 1) 560 18
+$y += 48
+New-Label $form 'ACTIVITY' 22 $y 110 18 $bold | Out-Null
+$busyLabel = New-Label $form '' 138 ($y + 1) 610 18 $smallFont
 $busyLabel.ForeColor = $amber
 $logBox = New-Object System.Windows.Forms.TextBox
 $logBox.Multiline = $true
 $logBox.ReadOnly = $true
 $logBox.ScrollBars = 'Vertical'
-$logBox.BackColor = [System.Drawing.Color]::White
+$logBox.BorderStyle = [System.Windows.Forms.BorderStyle]::FixedSingle
+$logBox.BackColor = [System.Drawing.Color]::FromArgb(9, 15, 26)
+$logBox.ForeColor = [System.Drawing.Color]::FromArgb(189, 205, 225)
 $logBox.Font = New-Object System.Drawing.Font('Consolas', 9)
-$logBox.Location = New-Object System.Drawing.Point(16, ($y + 22))
-$logBox.Size = New-Object System.Drawing.Size(648, 150)
+$logBox.Location = New-Object System.Drawing.Point(20, ($y + 24))
+$logBox.Size = New-Object System.Drawing.Size(740, 156)
 $form.Controls.Add($logBox)
-$form.ClientSize = New-Object System.Drawing.Size(680, ($y + 22 + 150 + 14))
+$form.ClientSize = New-Object System.Drawing.Size(780, ($y + 24 + 156 + 18))
 
 $script:shownUrls = @{}
 
@@ -594,20 +639,20 @@ function Update-View {
         switch ($s.State) {
             'running' {
                 if ($key -in $publicKeys -and -not $sync.PublicUrls[$key]) {
-                    $row.State.Text = "$dot Starting... (building / connecting)"
+                    $row.State.Text = "$dot CONNECTING"
                     $row.State.ForeColor = $amber
                 } else {
-                    $row.State.Text = "$dot Running (PID $($s.Pids -join ', '))"
+                    $row.State.Text = "$dot RUNNING"
                     $row.State.ForeColor = $green
                 }
             }
             'starting' {
-                $row.State.Text = "$dot Starting... (see its window)"
+                $row.State.Text = "$dot STARTING"
                 $row.State.ForeColor = $amber
             }
             default {
-                $row.State.Text = "$dot Stopped"
-                $row.State.ForeColor = $gray
+                $row.State.Text = "$dot STOPPED"
+                $row.State.ForeColor = $muted
             }
         }
         $row.Start.Enabled = (-not $busy) -and $s.State -eq 'stopped'
@@ -643,5 +688,12 @@ $form.Add_FormClosing({
     $timer.Stop()
     $sync.Quit = $true
 })
+
+if ($ValidateUi) {
+    $form.PerformLayout()
+    $form.Dispose()
+    Write-Output 'Launcher UI construction: OK'
+    exit 0
+}
 
 [void]$form.ShowDialog()
