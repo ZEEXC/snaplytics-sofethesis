@@ -39,6 +39,33 @@ if (rc.status != null && rc.status >= 8) {
   process.exit(1);
 }
 
+let androidSdkRoot = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
+if (!androidSdkRoot) {
+  const localProperties = path.join(projectRoot, "android", "local.properties");
+  if (fs.existsSync(localProperties)) {
+    const sdkLine = fs
+      .readFileSync(localProperties, "utf8")
+      .split(/\r?\n/)
+      .find((line) => /^\s*sdk\.dir\s*=/.test(line));
+    if (sdkLine) {
+      androidSdkRoot = sdkLine
+        .slice(sdkLine.indexOf("=") + 1)
+        .trim()
+        .replace(/\\\\/g, "\\");
+    }
+  }
+}
+if (!androidSdkRoot) {
+  console.error(
+    "Android SDK not found. Set ANDROID_HOME, ANDROID_SDK_ROOT, or android/local.properties before building.",
+  );
+  process.exit(1);
+}
+fs.writeFileSync(
+  path.join(tempProject, "android", "local.properties"),
+  `sdk.dir=${androidSdkRoot.replace(/\\/g, "/")}\n`,
+);
+
 run("merge SMTP into .env", "node scripts/merge-smtp-env.js", projectRoot);
 
 const envSrc = path.join(projectRoot, ".env");

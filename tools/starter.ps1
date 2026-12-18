@@ -350,6 +350,26 @@ function Get-AllStatus {
     foreach ($key in $services.Keys) { $result[$key] = Get-ServiceState -Key $key -Snap $snap }
     return $result
 }
+
+function Invoke-ReleaseBuild {
+    param([ValidateSet('apk', 'installer')][string]$Artifact)
+    $buildScript = Join-Path $root 'tools\build-artifact.ps1'
+    Write-Log "Preparing $Artifact build. Missing build requirements will be installed when possible..."
+    $previousErrorActionPreference = $ErrorActionPreference
+    try {
+        # Native stderr is represented as error records in Windows PowerShell.
+        # Continue here so build-tool diagnostics are logged, not mistaken for build failure.
+        $ErrorActionPreference = 'Continue'
+        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $buildScript -Artifact $Artifact 2>&1 |
+            ForEach-Object { Write-Log ([string]$_) }
+        $exitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previousErrorActionPreference
+    }
+    if ($exitCode -ne 0) {
+        throw "$Artifact build failed with exit code $exitCode. See the build output in Activity."
+    }
+}
 '@
 
 # ---------------------------------------------------------------------------
@@ -414,6 +434,7 @@ while (-not $sync.Quit) {
             'stop'     { $sync.Busy = "Stopping $($services[$key].Name)..."; Stop-HeigenService -Key $key }
             'startall' { $sync.Busy = 'Starting all...'; Start-AllServices }
             'stopall'  { $sync.Busy = 'Stopping all...'; Stop-AllServices }
+            'build'    { $sync.Busy = "Building $key..."; Invoke-ReleaseBuild -Artifact $key }
         }
     } catch {
         Write-Log "ERROR: $($_.Exception.Message)"
@@ -550,30 +571,30 @@ foreach ($key in $services.Keys) {
     $panel = New-Object System.Windows.Forms.Panel
     $panel.BackColor = $surface
     $panel.Location = New-Object System.Drawing.Point(20, $y)
-    $panel.Size = New-Object System.Drawing.Size(740, 70)
+    $panel.Size = New-Object System.Drawing.Size(740, 62)
     $form.Controls.Add($panel)
 
-    New-Label $panel $services[$key].Name 14 10 220 22 $bold | Out-Null
-    $state = New-Label $panel "$dot CHECKING" 14 39 205 18 $smallFont
+    New-Label $panel $services[$key].Name 14 7 220 22 $bold | Out-Null
+    $state = New-Label $panel "$dot CHECKING" 14 35 205 18 $smallFont
     $state.ForeColor = $muted
-    $detail = New-Label $panel $details[$key] 238 12 278 46 $smallFont
+    $detail = New-Label $panel $details[$key] 238 8 278 46 $smallFont
     $detail.ForeColor = $muted
 
     # Each button carries its service key in Tag; handlers read it via $this.
-    $startBtn = New-Button $panel 'Start' 526 19 64 { Send-Command "start:$($this.Tag)" } $key
+    $startBtn = New-Button $panel 'Start' 526 15 64 { Send-Command "start:$($this.Tag)" } $key
     $startBtn.BackColor = [System.Drawing.Color]::FromArgb(35, 91, 74)
     $startBtn.FlatAppearance.MouseOverBackColor = [System.Drawing.Color]::FromArgb(45, 115, 91)
-    $stopBtn = New-Button $panel 'Stop' 596 19 64 { Send-Command "stop:$($this.Tag)" } $key
+    $stopBtn = New-Button $panel 'Stop' 596 15 64 { Send-Command "stop:$($this.Tag)" } $key
     $stopBtn.BackColor = [System.Drawing.Color]::FromArgb(74, 43, 53)
     $stopBtn.FlatAppearance.MouseOverBackColor = [System.Drawing.Color]::FromArgb(100, 52, 63)
     $openBtn = $null
     if ($key -ne 'staff') {
-        $openBtn = New-Button $panel 'Open' 666 19 60 { Open-ServiceUrl -Key $this.Tag } $key
+        $openBtn = New-Button $panel 'Open' 666 15 60 { Open-ServiceUrl -Key $this.Tag } $key
         $openBtn.BackColor = [System.Drawing.Color]::FromArgb(40, 58, 84)
         $openBtn.FlatAppearance.MouseOverBackColor = [System.Drawing.Color]::FromArgb(52, 75, 108)
     }
     $rows[$key] = @{ State = $state; Detail = $detail; Start = $startBtn; Stop = $stopBtn; Open = $openBtn }
-    $y += 80
+    $y += 68
 }
 
 $y += 10
@@ -603,7 +624,26 @@ $installButton.ForeColor = [System.Drawing.Color]::White
 $installButton.FlatAppearance.MouseOverBackColor = [System.Drawing.Color]::FromArgb(98, 159, 255)
 New-Button $form 'Open Folder' 576 $y 184 { Start-Process explorer.exe $root } | Out-Null
 
-$y += 48
+$y += 44
+$buildPanel = New-Object System.Windows.Forms.Panel
+$buildPanel.Location = New-Object System.Drawing.Point(20, $y)
+$buildPanel.Size = New-Object System.Drawing.Size(740, 58)
+$buildPanel.BackColor = $surface
+$form.Controls.Add($buildPanel)
+New-Label $buildPanel 'BUILD RELEASES' 13 7 180 19 $bold | Out-Null
+$buildHint = New-Label $buildPanel 'Checks and installs missing build tools when possible.' 14 31 375 18 $smallFont
+$buildHint.ForeColor = $muted
+$buildButtons = @(
+    (New-Button $buildPanel 'Build APK' 425 13 130 { Send-Command 'build:apk' }),
+    (New-Button $buildPanel 'Build Windows EXE' 565 13 160 { Send-Command 'build:installer' })
+)
+$buildButtons[0].BackColor = [System.Drawing.Color]::FromArgb(40, 58, 84)
+$buildButtons[0].FlatAppearance.MouseOverBackColor = [System.Drawing.Color]::FromArgb(52, 75, 108)
+$buildButtons[1].BackColor = $accent
+$buildButtons[1].ForeColor = [System.Drawing.Color]::White
+$buildButtons[1].FlatAppearance.MouseOverBackColor = [System.Drawing.Color]::FromArgb(98, 159, 255)
+
+$y += 68
 New-Label $form 'ACTIVITY' 22 $y 110 18 $bold | Out-Null
 $busyLabel = New-Label $form '' 138 ($y + 1) 610 18 $smallFont
 $busyLabel.ForeColor = $amber
@@ -659,6 +699,7 @@ function Update-View {
         $row.Stop.Enabled = (-not $busy) -and $s.State -ne 'stopped'
     }
     foreach ($b in $allButtons) { $b.Enabled = -not $busy }
+    foreach ($b in $buildButtons) { $b.Enabled = -not $busy }
 
     foreach ($key in $publicKeys) {
         $url = $sync.PublicUrls[$key]

@@ -66,6 +66,13 @@ It also has **Start All**, **Stop All**, **Copy Expo Go URL**, **Install /
 Repair**, and an activity log. Closing the launcher leaves service windows
 running. Use **Stop All** before shutting down the local environment.
 
+The **Build Releases** panel creates the kiosk release APK and the Windows
+installer EXE. It checks for Node.js, JDK 17+, and the Android SDK for APK
+builds, downloads missing Android SDK tools and packages, and installs missing
+npm dependencies for the Windows installer. Windows may ask for permission
+when a system runtime needs to be installed; an internet connection is required
+for first-time setup and builds.
+
 `HeigenStarter.exe` is a small C# Windows launcher; the management window and
 service controls are implemented in [`tools/starter.ps1`](tools/starter.ps1).
 Keep the EXE and `tools/` folder together in the repository root.
